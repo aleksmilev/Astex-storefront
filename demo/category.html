@@ -16,6 +16,7 @@ sc-for,sc-if{display:contents}
 </style>
 <link rel="stylesheet" href="prototype.css"></head>
 <body>
+<a class="skip-link" href="#main-content">Към основното съдържание</a>
 <div style="font-family: 'Sofia Sans', system-ui, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.45; color: #1a2433; background: #f3f5f8; min-height: 100vh; display: flex; flex-direction: column">
 
 <div style="border-bottom: 1px solid #dfe3ea">
@@ -43,7 +44,7 @@ sc-for,sc-if{display:contents}
 </span>
 </a>
 <form class="header-search" action="category.html" method="get" role="search">
-<label class="sr-only" for="q">Търсене в магазина</label><input id="q" name="q" type="search" placeholder="Продукт, марка или код"><button type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span>Търси</span></button></form>
+<label class="sr-only" for="q">Търсене в магазина</label><input id="q" name="q" type="search" placeholder="Търсете продукт, марка или код"><button type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span>Търси</span></button></form>
 <div class="header-actions"><a class="header-action" href="favorites.html" data-preview="favorites" aria-haspopup="dialog" aria-expanded="false" aria-controls="header-preview"><span class="action-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.7a5.3 5.3 0 0 0-7.5 0L12 7l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 22l8.8-8.8a5.3 5.3 0 0 0 0-7.5z"/></svg><span class="action-count" data-badge="favorites" hidden>0</span></span><span class="action-title">Любими</span></a><a class="header-action" href="account.html" data-preview="account" aria-haspopup="dialog" aria-expanded="false" aria-controls="header-preview"><span class="action-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg></span><span class="action-title">Вход</span></a><a class="header-action" href="cart.html" data-preview="cart" aria-haspopup="dialog" aria-expanded="false" aria-controls="header-preview"><span class="action-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"/></svg><span class="action-count" data-badge="cart" hidden>0</span></span><span class="action-title">Количка</span></a></div>
 </div></header>
 <nav class="store-nav" aria-label="Основна навигация"><div class="nav-inner">
@@ -53,7 +54,7 @@ sc-for,sc-if{display:contents}
 <div class="vat-switch"><span>Цени:</span><div><button type="button" aria-pressed="true">без ДДС</button><button type="button" aria-pressed="false">с ДДС</button></div></div>
 </div></nav>
 
-<main>
+<main id="main-content" tabindex="-1">
 <div style="max-width: 1368px; margin: 0 auto; padding: 8px 24px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-size: 14px; color: #5b6676">
 <a href="index.html" style="display: inline-flex; align-items: center; min-height: 44px">Начало</a><span aria-hidden="true">›</span><span style="font-weight: 700; color: #1a2433">Лаптопи</span>
 </div>
@@ -63,7 +64,7 @@ sc-for,sc-if{display:contents}
 </div>
 
 <div style="max-width: 1368px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px">
-<aside aria-label="Филтри" style="flex: 1 1 270px; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden">
+<aside id="catalog-filters" aria-label="Филтри" style="flex: 1 1 270px; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden">
 <div style="padding: 6px 18px; background: #181626; color: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase">Филтри</span><button type="button" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #c8f03c; font-size: 14px; font-weight: 700">Изчисти всички</button></div>
 <div style="padding: 14px 18px 8px; border-bottom: 1px solid #eef1f5">
 <h2 style="margin: 0 0 2px; font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #181626">Наличност</h2>
@@ -153,7 +154,7 @@ sc-for,sc-if{display:contents}
 
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <div style="padding: 8px 16px; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px" id="catalog-toolbar">
-<span style="font-size: 15px; font-weight: 700; color: #181626">8 от 9 продукта</span>
+<span role="status" aria-live="polite">Продукти</span>
 
 <button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid #c5ccd8; border-radius: 22px; background: #f3f5f8; color: #1a2433; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">В наличност<span aria-hidden="true" style="font-size: 18px; line-height: 1">×</span></button>
 
@@ -178,7 +179,7 @@ sc-for,sc-if{display:contents}
 <div style="flex: 1 1 360px; min-width: 0"><div style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; text-transform: uppercase">Оферти и нови цени по имейл</div><div style="margin-top: 4px; font-size: 15px">С абонамента приемате политиката за поверителност.</div></div>
 <div style="flex: 1 1 380px; min-width: 0; max-width: 520px; display: flex">
 <label for="nl" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Имейл за бюлетина</label>
-<input id="nl" type="email" placeholder="имейл на фирмата" style="flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: 6px 0 0 6px; font-size: 16px; color: #1a2433; background: #ffffff">
+<input id="nl" type="email" placeholder="Вашият имейл" style="flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: 6px 0 0 6px; font-size: 16px; color: #1a2433; background: #ffffff">
 <button type="button" style="height: 50px; padding: 0 24px; border: 0; border-radius: 0 6px 6px 0; background: #c8f03c; color: #181626; font-size: 15px; font-weight: 800">Абонирай се</button>
 </div>
 </div>
