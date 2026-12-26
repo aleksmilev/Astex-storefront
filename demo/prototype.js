@@ -67,20 +67,64 @@ function renderDynamic(){
  else {let info=INFO_PAGES[params.get('page')]||INFO_PAGES.about;document.title='Astex – '+info.title;let current=params.get('page') in INFO_PAGES?params.get('page'):'about';let nav=[['За Astex',['about','how','contact']],['Поръчки и обслужване',['returns','delivery','warranty','faq']],['Решения за фирми',['services','discount']],['Условия и данни',['terms','privacy','cookies']]].map(([heading,ids])=>'<h3>'+heading+'</h3>'+ids.map(id=>'<a '+(id===current?'aria-current="page"':'')+' href="info.html?page='+id+'">'+esc(INFO_PAGES[id].title)+'</a>').join('')).join('');main.innerHTML=shell(info.title,'<p class="muted" style="font-size:17px;margin-top:-10px;margin-bottom:25px">'+esc(info.lead)+'</p><div class="info-layout"><div class="panel info-content">'+(info.photo?'<img class="info-photo" src="assets/'+info.photo+(info.photo==='office'?'.png':'.jpg')+'" alt="'+esc(info.title)+'">':'')+info.sections.map(([t,h])=>'<h2>'+esc(t)+'</h2>'+h).join('')+'</div><aside class="panel"><h2>Информация</h2><nav class="info-nav">'+nav+'</nav><p><a class="btn" href="quote.html">Поискай оферта</a></p></aside></div>');$('#contact-form')?.addEventListener('submit',e=>{e.preventDefault();e.target.reset();toast('Благодарим! Съобщението е прието в демонстрационен режим.')})}
  priceRefresh()
 }
-const dialog=document.createElement('dialog');dialog.className='quick-dialog';dialog.setAttribute('aria-labelledby','quick-title');dialog.innerHTML='<div class="quick-head"><h2 id="quick-title"></h2><button class="dialog-close" type="button" aria-label="Затвори">×</button></div><div class="quick-body"></div>';document.body.append(dialog);
-let previewKind=null;
-function renderPreview(){if(!previewKind)return;let k=previewKind,body=$('.quick-body',dialog);$('#quick-title',dialog).textContent={cart:'Вашата количка',favorites:'Любими продукти',account:'Вход за фирми'}[k];
- if(k==='cart'){body.innerHTML=cart.length?itemRows(cart,'cart')+'<div class="line"><strong>Общо '+label()+'</strong><strong class="price">'+money(total(cart))+'</strong></div><div class="quick-actions"><a class="btn" href="cart.html">Виж количката</a><a class="btn secondary" href="checkout.html">Продължи към поръчка</a></div>':'<div class="empty"><h3>Количката е празна</h3><p class="muted">Добавете продукти от каталога.</p></div><a class="btn" href="cart.html">Към количката</a>'}
- else if(k==='favorites'){let ps=CATALOG.filter(p=>favorites.includes(p.id));body.innerHTML=(ps.length?ps.map(p=>'<div class="quick-favorite"><a href="product.html?id='+p.id+'">'+p.image+'</a><div><a href="product.html?id='+p.id+'"><strong>'+esc(p.name)+'</strong></a><div class="price">'+money(p.price)+'</div></div><button class="small" type="button" data-remove-favorite="'+p.id+'" aria-label="Премахни от любими">×</button></div>').join(''):'<div class="empty"><h3>Нямате запазени продукти</h3><p class="muted">Използвайте сърцето на продуктите, за да ги запазите.</p></div>')+'<div class="quick-actions"><a class="btn" href="favorites.html">Виж всички любими</a></div>'}
- else if(read('session',false)){ $('#quick-title',dialog).textContent='Моят профил';body.innerHTML='<p>Влезли сте в демонстрационния фирмен профил.</p><div class="quick-actions"><a class="btn" href="account.html">Моят профил</a><button type="button" class="btn secondary" data-logout>Изход</button></div>'}
- else{body.innerHTML='<form id="quick-login"><div class="form-grid">'+field('Имейл','email',true,true)+field('Парола','password',true,true)+'</div><p class="muted">Демо вход — използвайте тестови данни.</p><button class="btn" type="submit">Вход</button></form><div class="quick-actions"><a class="btn secondary" href="account.html">Към страницата за вход</a><a href="register.html" style="text-align:center;color:var(--accent);font-weight:700">Регистрация за фирми</a></div>';$('#quick-login',dialog).addEventListener('submit',e=>{e.preventDefault();write('session',true);sync();location.href='account.html'})}
+const dialog=document.createElement('section');
+dialog.className='quick-popover';dialog.id='header-preview';dialog.hidden=true;dialog.tabIndex=-1;
+dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','false');dialog.setAttribute('aria-labelledby','quick-title');
+dialog.innerHTML='<div class="quick-pointer" aria-hidden="true"></div><div class="quick-surface"><div class="quick-head"><span class="quick-symbol" aria-hidden="true"></span><div class="quick-heading"><h2 id="quick-title"></h2><p id="quick-subtitle"></p></div><button class="dialog-close" type="button" aria-label="Затвори">×</button></div><div class="quick-body"></div></div>';
+document.body.append(dialog);
+let previewKind=null,previewAnchor=null;
+const quickIcon=k=>$('[data-preview="'+k+'"] .action-icon svg').outerHTML;
+const smallIcon=(path)=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+const emptyPreview=(k,title,details)=>'<div class="quick-empty"><span class="quick-empty-icon">'+quickIcon(k)+'</span><h3>'+title+'</h3><p>'+details+'</p></div>';
+function positionPreview(){
+ if(!previewAnchor||dialog.hidden)return;
+ const r=previewAnchor.getBoundingClientRect();
+ if(r.bottom<0||r.top>innerHeight){closePreview();return}
+ const w=dialog.offsetWidth, gutter=12, center=r.left+r.width/2;
+ const left=Math.max(gutter,Math.min(center-w/2,document.documentElement.clientWidth-w-gutter)),top=Math.max(gutter,r.bottom+10);
+ dialog.style.left=left+'px';dialog.style.top=top+'px';
+ dialog.style.setProperty('--pointer-x',Math.max(20,Math.min(w-20,center-left))+'px');
+ dialog.style.setProperty('--quick-max',Math.max(120,innerHeight-top-12)+'px');
 }
-function toggleFavorite(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];sync();priceRefresh();if(page==='favorites.html')renderDynamic();window.renderBuy?.();if(dialog.open)renderPreview();toast(favorites.includes(id)?'Добавено в любими':'Премахнато от любими')}
-function setMenu(open){let trigger=$('.category-trigger');trigger.setAttribute('aria-expanded',String(open));$('#category-menu').hidden=!open}
+function closePreview(restore=false){
+ if(!previewAnchor)return;
+ const a=previewAnchor; a.setAttribute('aria-expanded','false');dialog.hidden=true;previewAnchor=null;previewKind=null;
+ if(restore)a.focus();
+}
+function renderPreview(){
+ if(!previewKind)return;
+ const k=previewKind,body=$('.quick-body',dialog);
+ const saved=CATALOG.filter(p=>favorites.includes(p.id)), signed=read('session',false);
+ dialog.dataset.kind=k;
+ $('.quick-symbol',dialog).innerHTML=quickIcon(k);
+ $('#quick-title',dialog).textContent={cart:'Вашата количка',favorites:'Любими продукти',account:signed?'Моят профил':'Вход за фирми'}[k];
+ $('#quick-subtitle',dialog).textContent=k==='cart'?(count(cart)===1?'1 продукт':count(cart)+' продукта'):k==='favorites'?(saved.length===1?'1 запазен продукт':saved.length+' запазени продукта'):'Фирмени клиенти';
+ if(k==='cart'){
+  body.innerHTML=cart.length?'<div class="quick-list">'+itemRows(cart,'cart')+'</div><div class="quick-footer"><div class="quick-total"><div><strong>Общо '+label()+'</strong><small>Доставка при потвърждение</small></div><strong class="price">'+money(total(cart))+'</strong></div><div class="quick-actions"><a class="btn" href="checkout.html">Продължи към поръчка</a><a class="btn secondary" href="cart.html">Виж количката</a></div></div>':emptyPreview('cart','Количката е празна','Добавете необходимото оборудване от каталога.')+'<div class="quick-footer"><a class="btn" href="category.html?all=1">Към каталога</a><a class="quick-text-link" href="cart.html">Към количката</a></div>';
+ }else if(k==='favorites'){
+  body.innerHTML=(saved.length?'<div class="quick-list">'+saved.map(p=>'<div class="quick-favorite"><a class="quick-thumb" href="product.html?id='+p.id+'">'+p.image+'</a><div class="quick-product-info"><a href="product.html?id='+p.id+'"><strong>'+esc(p.name)+'</strong></a><span class="quick-stock '+(p.stock?'available':'')+'">'+(p.stock?'В наличност':'По заявка')+'</span><strong class="price">'+money(p.price)+'</strong></div><button class="quick-remove" type="button" data-remove-favorite="'+p.id+'" aria-label="Премахни от любими">'+smallIcon('M6 6l12 12M18 6L6 18')+'</button></div>').join('')+'</div>':emptyPreview('favorites','Нямате запазени продукти','Изберете сърцето до продукт, за да го запазите тук.'))+'<div class="quick-footer"><a class="btn" href="favorites.html">Виж всички любими</a></div>';
+ }else if(signed){
+  body.innerHTML='<div class="quick-profile"><span class="quick-profile-avatar">'+quickIcon('account')+'</span><div><strong>Фирмен профил</strong><small>Демонстрационен профил</small></div></div><div class="quick-profile-links"><a href="account.html">'+quickIcon('account')+'Моят профил</a><a href="favorites.html">'+quickIcon('favorites')+'Любими продукти</a><a href="cart.html">'+quickIcon('cart')+'Количка</a></div><div class="quick-footer"><button type="button" class="btn secondary" data-logout>Изход</button></div>';
+ }else{
+  body.innerHTML='<div class="quick-account-intro"><strong>Вашето ИТ оборудване на едно място.</strong><p>Влезте за бърз достъп до фирмения си профил.</p></div><form id="quick-login" class="quick-login-form"><label class="field">Имейл<div class="quick-input">'+smallIcon('M3 5h18v14H3zM3 6l9 7 9-7')+'<input type="email" name="email" required placeholder="office@company.bg" autocomplete="off"></div></label><label class="field">Парола<div class="quick-input">'+smallIcon('M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3')+'<input type="password" name="password" required placeholder="Въведете парола" autocomplete="off"></div></label><button class="btn" type="submit">Вход</button><small class="quick-demo">Демонстрационен вход — използвайте тестови данни.</small></form><div class="quick-footer quick-register"><div><strong>Нямате фирмен профил?</strong><p>Създайте профил за вашата компания.</p></div><a class="btn secondary" href="register.html">Регистрация за фирми</a><a class="quick-text-link" href="account.html">Към страницата за вход</a></div>';
+  $('#quick-login',dialog).addEventListener('submit',e=>{e.preventDefault();write('session',true);sync();location.href='account.html'});
+ }
+ positionPreview();
+}
+function toggleFavorite(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];sync();priceRefresh();if(page==='favorites.html')renderDynamic();window.renderBuy?.();if(!dialog.hidden)renderPreview();toast(favorites.includes(id)?'Добавено в любими':'Премахнато от любими')}
+function setMenu(open){let trigger=$('.category-trigger');trigger.setAttribute('aria-expanded',String(open));$('#category-menu').hidden=!open;if(open)closePreview()}
 $('.category-trigger').addEventListener('click',()=>setMenu($('#category-menu').hidden));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#category-menu').hidden){setMenu(false);$('.category-trigger').focus()}});
-dialog.addEventListener('click',e=>{if(e.target===dialog||e.target.closest('.dialog-close'))dialog.close()});dialog.addEventListener('close',()=>{previewKind=null});
-$$('[data-preview]').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();setMenu(false);previewKind=a.dataset.preview;renderPreview();dialog.showModal()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!dialog.hidden){e.preventDefault();closePreview(true)}else if(!$('#category-menu').hidden){setMenu(false);$('.category-trigger').focus()}}});
+dialog.addEventListener('click',e=>{if(e.target.closest('.dialog-close'))closePreview(true)});
+$$('[data-preview]').forEach(a=>a.addEventListener('click',e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();setMenu(false);
+ if(previewAnchor===a){closePreview(true);return}
+ closePreview();previewAnchor=a;previewKind=a.dataset.preview;a.setAttribute('aria-expanded','true');dialog.hidden=false;renderPreview();dialog.focus({preventScroll:true});
+}));
+document.addEventListener('click',e=>{if(!dialog.hidden&&!dialog.contains(e.target)&&!e.target.closest('[data-preview]'))closePreview()});
+window.addEventListener('resize',positionPreview);
+window.addEventListener('scroll',positionPreview,{passive:true});
 document.addEventListener('click',e=>{
  let b=e.target.closest('button'),a=e.target.closest('a'),article=e.target.closest('article[data-product]');
  if(!e.target.closest('.category-wrap'))setMenu(false);
@@ -90,8 +134,8 @@ document.addEventListener('click',e=>{
   if(t==='без ДДС'||t==='с ДДС'){vat=t==='с ДДС';write('vat',vat);priceRefresh();window.renderBuy?.();renderDynamic();return}
   if(b.dataset.pqty){qty=Math.max(1,qty+Number(b.dataset.pqty));window.renderBuy?.();return}
   if(b.dataset.addMain){add(b.dataset.addMain,prod.id,qty,(ram||disk)?(ram?'32 GB':'16 GB')+' / '+(disk?'1 TB SSD':'512 GB SSD'):'',prod.price+(ram?70:0)+(disk?60:0));return}
-  if(b.dataset.list){let list=b.dataset.list==='cart'?cart:quote,item=list.find(x=>x.key===b.dataset.key);if(item){if(b.dataset.remove||item.qty+Number(b.dataset.delta)<1)list.splice(list.indexOf(item),1);else item.qty+=Number(b.dataset.delta);sync();renderDynamic();if(dialog.open)renderPreview()}return}
-  if(b.hasAttribute('data-logout')){write('session',false);sync();renderDynamic();if(dialog.open)renderPreview();return}
+  if(b.dataset.list){let list=b.dataset.list==='cart'?cart:quote,item=list.find(x=>x.key===b.dataset.key);if(item){if(b.dataset.remove||item.qty+Number(b.dataset.delta)<1)list.splice(list.indexOf(item),1);else item.qty+=Number(b.dataset.delta);sync();renderDynamic();if(!dialog.hidden)renderPreview()}return}
+  if(b.hasAttribute('data-logout')){write('session',false);sync();renderDynamic();if(!dialog.hidden)renderPreview();return}
   if(article){let id=article.dataset.product;if(aria==='Добави в любими'){toggleFavorite(id);return}
   if(aria.includes('запитване')||t.includes('запитване')){add('quote',id);return}
   if(t.includes('количката')||aria.includes('количката')){add('cart',id);return}}
