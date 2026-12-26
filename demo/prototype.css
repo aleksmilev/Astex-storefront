@@ -115,3 +115,5 @@ main aside[aria-label="Категории"]{border-color:var(--line)!important;b
 @media(max-width:400px){#catalog-grid,.home-grid{grid-template-columns:1fr!important}.product-image-link .product-photo{max-height:180px}.product-visual{aspect-ratio:16/10}.product-actions .btn{font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 .detail-visual{position:relative;display:flex;align-items:center;justify-content:center}.detail-visual .product-photo{display:block;width:100%;height:auto;max-height:400px;object-fit:contain}
+/* promotions: old price shown next to the selling price */
+.old-price{text-decoration:line-through;font-size:14px}

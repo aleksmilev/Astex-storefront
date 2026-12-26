@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Административен вход – Astex</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700;800&amp;family=Sofia+Sans+Condensed:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-portal">
+<main class="admin-portal-card">
+ <div class="admin-portal-logo"><b>ASTEX</b><span>ИТ за бизнеса</span></div>
+ <h1>Административен вход</h1>
+ <form id="login" novalidate>
+  <div class="admin-field"><label for="email">Имейл</label><input id="email" name="email" type="email" autocomplete="username"></div>
+  <div class="admin-field"><label for="password">Парола</label><div class="admin-pw"><input id="password" name="password" type="password" autocomplete="current-password"><button type="button" class="admin-button secondary" id="toggle" aria-pressed="false">Покажи паролата</button></div></div>
+  <p class="admin-error" id="error" role="alert" style="padding:0"></p>
+  <button class="admin-button primary" id="submit" type="submit" style="width:100%">Вход</button>
+ </form>
+ <a href="../index.html">Към потребителския сайт</a>
+ <p class="admin-portal-note">Демонстрационен режим: входът е симулиран в браузъра. Не е защита на данни. Тестов акаунт: admin@test.com / 123456.</p>
+</main>
+<script src="../cms-core.js"></script><script src="js/auth.js"></script><script src="js/portal.js"></script>
+</body>
+</html>
