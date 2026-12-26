@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astex – Начална страница</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700;800&amp;family=Sofia+Sans+Condensed:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+sc-for,sc-if{display:contents}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<link rel="stylesheet" href="prototype.css"></head>
+<body>
+<div style="font-family: 'Sofia Sans', system-ui, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.45; color: #1a2433; background: #f3f5f8; min-height: 100vh; display: flex; flex-direction: column">
+
+<div style="border-bottom: 1px solid #dfe3ea">
+<div style="max-width: 1368px; margin: 0 auto; padding: 0 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; font-size: 14px; color: #414d5f">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 8px 0">
+<span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"></path></svg>[ТЕЛЕФОН]</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg>Пон–Пет: [РАБОТНО ВРЕМЕ]</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"></path></svg>[ИМЕЙЛ]</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px">
+<a href="#how" style="display: inline-flex; align-items: center; min-height: 44px">За фирми</a>
+<a href="info.html?page=delivery" style="display: inline-flex; align-items: center; min-height: 44px">Доставка и плащане</a>
+<a href="info.html?page=warranty" style="display: inline-flex; align-items: center; min-height: 44px">Гаранция и сервиз</a>
+<a href="info.html?page=contact" style="display: inline-flex; align-items: center; min-height: 44px">Контакти</a>
+</div>
+</div>
+</div>
+
+<header style="background: #ffffff">
+<div style="max-width: 1368px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
+<a href="index.html" aria-label="Astex – начало" style="display: flex; align-items: center; gap: 12px; text-decoration: none">
+<span style="width: 48px; height: 48px; border-radius: 8px; background: #5b3fd6; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg viewbox="0 0 32 28" width="30" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7l7 7-7 7M17 21h9"></path></svg></span>
+<span style="display: flex; flex-direction: column; line-height: 1">
+<span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: 0.02em; color: #181626">ASTEX</span>
+<span style="margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #5b6676">ИТ за бизнеса</span>
+</span>
+</a>
+<div style="flex: 1 1 320px; min-width: 0; display: flex">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Търсене в магазина</label>
+<input id="q" type="search" placeholder="Търси по продукт, марка или продуктов код" style="flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 2px solid #5b3fd6; border-right: 0; border-radius: 6px 0 0 6px; font-size: 16px; color: #1a2433; background: #ffffff">
+<button type="button" style="height: 48px; padding: 0 22px; border: 0; border-radius: 0 6px 6px 0; background: #5b3fd6; color: #ffffff; font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>Търси</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px">
+<a href="account.html" style="display: flex; align-items: center; gap: 10px; min-height: 48px; text-decoration: none"><svg class="i" viewbox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21c0-3.5 3.6-6 8-6s8 2.5 8 6"></path></svg><span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-size: 13px; color: #5b6676">Вход за фирми</span><span style="font-size: 15px; font-weight: 700">Моят профил</span></span></a>
+<a href="quote.html" style="display: flex; align-items: center; gap: 10px; min-height: 48px; text-decoration: none" data-count="quote"><svg class="i" viewbox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg><span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-size: 13px; color: #5b6676">Запитване за оферта</span><span style="font-size: 15px; font-weight: 700">2 продукта</span></span></a>
+<a href="cart.html" style="display: flex; align-items: center; gap: 10px; min-height: 48px; text-decoration: none" data-count="cart"><svg class="i" viewbox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg><span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-size: 13px; color: #5b6676">Количка</span><span style="font-size: 15px; font-weight: 700">3 продукта</span></span></a>
+</div>
+</div>
+</header>
+
+<nav style="background: #181626; color: #ffffff">
+<div style="max-width: 1368px; margin: 0 auto; padding: 0 24px; min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px">
+<a href="category.html" style="flex: 0 1 270px; align-self: stretch; min-height: 56px; padding: 0 18px; display: flex; align-items: center; gap: 12px; background: #5b3fd6; font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>Категории</a>
+<a href="category.html?promo=1" style="display: inline-flex; align-items: center; min-height: 56px; font-size: 15px; font-weight: 700; color: #c8f03c">Промоции</a>
+<a href="packs.html" style="display: inline-flex; align-items: center; min-height: 56px; font-size: 15px; font-weight: 700">Готови пакети</a>
+<a href="category.html?cat=%D0%A1%D0%BE%D1%84%D1%82%D1%83%D0%B5%D1%80%20%D0%B8%20%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8" style="display: inline-flex; align-items: center; min-height: 56px; font-size: 15px; font-weight: 700">Софтуер и лицензи</a>
+<a href="info.html?page=services" style="display: inline-flex; align-items: center; min-height: 56px; font-size: 15px; font-weight: 700">Услуги и поддръжка</a>
+<a href="#how" style="display: inline-flex; align-items: center; min-height: 56px; font-size: 15px; font-weight: 700">Как работим</a>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 6px 0">
+<span style="font-size: 14px; color: #c9d1dc">Цени:</span>
+<div style="display: flex; border: 1px solid #5b6b82; border-radius: 6px; overflow: hidden">
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 14px; border: 0; font-size: 14px; font-weight: 700; background: #ffffff; color: #181626">без ДДС</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 14px; border: 0; font-size: 14px; font-weight: 700; background: transparent; color: #ffffff">с ДДС</button>
+</div>
+</div>
+</div>
+</nav>
+
+<main>
+<div style="max-width: 1368px; margin: 0 auto; padding: 24px 24px 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px">
+<aside aria-label="Категории" style="flex: 1 1 270px; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<a href="category.html?cat=%D0%9B%D0%B0%D0%BF%D1%82%D0%BE%D0%BF%D0%B8" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H5zM3 18h18"></path></svg>Лаптопи<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=%D0%9D%D0%B0%D1%81%D1%82%D0%BE%D0%BB%D0%BD%D0%B8%20%D0%BA%D0%BE%D0%BC%D0%BF%D1%8E%D1%82%D1%80%D0%B8" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v8H4zM7 17h5M9.5 13v4M18 5h3v14h-3zM19.5 8h.01"></path></svg>Настолни компютри<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=%D0%9C%D0%BE%D0%BD%D0%B8%D1%82%D0%BE%D1%80%D0%B8" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6M12 16v4"></path></svg>Монитори<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=%D0%A1%D1%8A%D1%80%D0%B2%D1%8A%D1%80%D0%B8%20%D0%B8%20%D1%81%D1%82%D0%BE%D1%80%D0%B8%D0%B4%D0%B6" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v7H4zM4 13h16v7H4zM7.5 7.5h.01M7.5 16.5h.01"></path></svg>Сървъри и сторидж<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=%D0%9C%D1%80%D0%B5%D0%B6%D0%BE%D0%B2%D0%BE%20%D0%BE%D0%B1%D0%BE%D1%80%D1%83%D0%B4%D0%B2%D0%B0%D0%BD%D0%B5" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0M12 18.5h.01M2.5 9a14 14 0 0 1 19 0"></path></svg>Мрежово оборудване<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=%D0%9F%D1%80%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B8%20%D0%B8%20%D0%9C%D0%A4%D0%A3" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H4V8h16v9h-3M7 14h10v6H7z"></path></svg>Принтери и МФУ<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=%D0%9F%D0%B5%D1%80%D0%B8%D1%84%D0%B5%D1%80%D0%B8%D1%8F%20%D0%B8%20%D0%B0%D0%BA%D1%81%D0%B5%D1%81%D0%BE%D0%B0%D1%80%D0%B8" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v8a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM12 7v3"></path></svg>Периферия и аксесоари<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=UPS%20%D0%B8%20%D0%B7%D0%B0%D1%85%D1%80%D0%B0%D0%BD%D0%B2%D0%B0%D0%BD%D0%B5" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"></path></svg>UPS и захранване<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=%D0%A1%D0%BE%D1%84%D1%82%D1%83%D0%B5%D1%80%20%D0%B8%20%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16M9.5 12.5l-2 2 2 2M14.5 12.5l2 2-2 2"></path></svg>Софтуер и лицензи<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="category.html?cat=%D0%A1%D0%B8%D0%B3%D1%83%D1%80%D0%BD%D0%BE%D1%81%D1%82%20%D0%B8%20%D0%B0%D1%80%D1%85%D0%B8%D0%B2%D0%B8%D1%80%D0%B0%D0%BD%D0%B5" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4"></path></svg>Сигурност и архивиране<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="websites.html" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1f5; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM3 12h18M12 3c3 3.5 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"></path></svg>Изработка на сайтове<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+<a href="info.html?page=services" style="flex-grow: 1; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M14 6a4 4 0 0 0-5 5l-5 5v3h3l5-5a4 4 0 0 0 5-5l-2.5 2.5L12 9z"></path></svg>Услуги и поддръжка<span aria-hidden="true" style="margin-left: auto; color: #5b6676">›</span></a>
+</aside>
+
+<section style="flex: 999 1 560px; min-width: 0; padding: 44px clamp(24px, 3.4vw, 48px); border-radius: 6px; background-color: #181626; background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 32px 32px; color: #ffffff; display: flex; flex-wrap: wrap; align-items: center; gap: 32px">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px">
+<span style="padding: 5px 12px; border-radius: 4px; background: #c8f03c; color: #181626; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">За фирми и офиси</span>
+<h1 style="margin: 0; font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: clamp(36px, 3.9vw, 56px); line-height: 1.02; text-transform: uppercase; text-wrap: balance">Техника и софтуер за целия офис с една оферта</h1>
+<p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.5; color: #d5dbe4">Изпратете списък или изберете готов пакет. Получавате оферта с цени без ДДС, фактура и доставка до офиса.</p>
+<div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 12px">
+<a href="quote.html" style="min-height: 50px; padding: 0 26px; border-radius: 6px; background: #c8f03c; color: #181626; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; text-decoration: none">Поискай оферта</a>
+<a href="packs.html" style="min-height: 50px; padding: 0 24px; border: 2px solid #8a97aa; border-radius: 6px; color: #ffffff; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none">Виж готовите пакети</a>
+</div>
+<div aria-hidden="true" style="margin-top: 8px; display: flex; gap: 6px"><span style="width: 28px; height: 4px; border-radius: 2px; background: #c8f03c"></span><span style="width: 12px; height: 4px; border-radius: 2px; background: #5b6b82"></span><span style="width: 12px; height: 4px; border-radius: 2px; background: #5b6b82"></span></div>
+</div>
+<svg viewbox="0 0 320 250" role="img" aria-label="Монитор, лаптоп и лист с оферта" fill="none" stroke="#e6ebf2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 1 320px; min-width: 0; max-width: 100%; height: auto">
+<rect x="40" y="12" width="210" height="136" rx="7" fill="#181626"></rect>
+<path d="M132 148l-6 28h38l-6-28M104 176h82"></path>
+<path d="M62 118h24V84H62zM96 118h24V62H96zM130 118h24V74h-24zM164 118h24V46h-24z" stroke="#5b6b82"></path>
+<rect x="8" y="150" width="128" height="80" rx="6" fill="#181626"></rect>
+<path d="M0 230h144l-6 10a5 5 0 0 1-4 2H10a5 5 0 0 1-4-2z" fill="#181626"></path>
+<rect x="206" y="92" width="104" height="146" rx="7" fill="#181626" stroke="#c8f03c"></rect>
+<text x="222" y="123" fill="#c8f03c" stroke="none" font-family="'Sofia Sans Condensed', 'Arial Narrow', sans-serif" font-size="19" font-weight="800" letter-spacing="1">ОФЕРТА</text>
+<path d="M222 142h44M276 142h18M222 160h36M276 160h18M222 178h48M276 178h18" stroke="#8a97aa"></path>
+<path d="M222 200h72" stroke="#c8f03c"></path>
+<path d="M222 218h30M270 218h24"></path>
+</svg>
+</section>
+</div>
+
+<div style="max-width: 1368px; margin: 0 auto; padding: 20px 24px 0">
+<div style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr))">
+<div style="padding: 18px 20px; display: flex; align-items: center; gap: 14px"><span style="width: 44px; height: 44px; flex: none; border-radius: 6px; background: color-mix(in srgb, #5b3fd6 10%, #ffffff); color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 12V4h8l8 8-8 8zM8.5 8.5h.01"></path></svg></span><div><div style="font-size: 15px; font-weight: 800; color: #181626">Оферта за фирми</div><div style="font-size: 14px; color: #5b6676">Цени без ДДС и отстъпки за количество</div></div></div>
+<div style="padding: 18px 20px; display: flex; align-items: center; gap: 14px"><span style="width: 44px; height: 44px; flex: none; border-radius: 6px; background: color-mix(in srgb, #5b3fd6 10%, #ffffff); color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"></path></svg></span><div><div style="font-size: 15px; font-weight: 800; color: #181626">Фактура за всяка поръчка</div><div style="font-size: 14px; color: #5b6676">Плащане по банков път</div></div></div>
+<div style="padding: 18px 20px; display: flex; align-items: center; gap: 14px"><span style="width: 44px; height: 44px; flex: none; border-radius: 6px; background: color-mix(in srgb, #5b3fd6 10%, #ffffff); color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7zM7.5 19a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3zM17.5 19a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3z"></path></svg></span><div><div style="font-size: 15px; font-weight: 800; color: #181626">Доставка до офиса</div><div style="font-size: 14px; color: #5b6676">[СРОК И ЦЕНА НА ДОСТАВКАТА]</div></div></div>
+<div style="padding: 18px 20px; display: flex; align-items: center; gap: 14px"><span style="width: 44px; height: 44px; flex: none; border-radius: 6px; background: color-mix(in srgb, #5b3fd6 10%, #ffffff); color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4"></path></svg></span><div><div style="font-size: 15px; font-weight: 800; color: #181626">Гаранция и сервиз</div><div style="font-size: 14px; color: #5b6676">Съдействие при рекламация</div></div></div>
+<div style="padding: 18px 20px; display: flex; align-items: center; gap: 14px"><span style="width: 44px; height: 44px; flex: none; border-radius: 6px; background: color-mix(in srgb, #5b3fd6 10%, #ffffff); color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M5 14v-2a7 7 0 0 1 14 0v2M5 13h3v5H5zM16 13h3v5h-3zM19 18v1a2 2 0 0 1-2 2h-4"></path></svg></span><div><div style="font-size: 15px; font-weight: 800; color: #181626">ИТ поддръжка</div><div style="font-size: 14px; color: #5b6676">Инсталация и абонаментна помощ</div></div></div>
+</div>
+</div>
+
+<section style="max-width: 1368px; margin: 0 auto; padding: 48px 24px 0">
+<div style="margin-bottom: 20px; border-bottom: 2px solid #dfe3ea; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 16px">
+<h2 style="margin: 0 0 -2px; padding-bottom: 10px; border-bottom: 3px solid #5b3fd6; font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.1; text-transform: uppercase; color: #181626">Топ продукти за офиса</h2>
+<a href="category.html" style="padding-bottom: 10px; font-size: 15px; font-weight: 700; color: #5b3fd6">Виж всички продукти</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px">
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1001">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1001">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M28 18h64a3 3 0 0 1 3 3v40H25V21a3 3 0 0 1 3-3zM14 61h92l-5 9a4 4 0 0 1-3.5 2h-75a4 4 0 0 1-3.5-2zM52 66h16"></path></svg>
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; background: #181626; color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.04em">ТОП</span>
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Лаптопи</span>
+<a href="product.html?id=AX-1001" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Лаптоп 15,6" за офис</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">Core i5 · 16 GB RAM · 512 GB SSD · Windows 11 Pro</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="689.0">689<span style="font-size: 18px">,00 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="689.0">с ДДС: 826,80 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1002">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1002">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M28 18h64a3 3 0 0 1 3 3v40H25V21a3 3 0 0 1 3-3zM14 61h92l-5 9a4 4 0 0 1-3.5 2h-75a4 4 0 0 1-3.5-2zM52 66h16"></path></svg>
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; background: #5b3fd6; color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.04em">НОВО</span>
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Лаптопи</span>
+<a href="product.html?id=AX-1002" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Лаптоп 14" бизнес клас</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">Core i7 · 16 GB RAM · 1 TB SSD · Windows 11 Pro</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="1049.0">1 049<span style="font-size: 18px">,00 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="1049.0">с ДДС: 1 258,80 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1003">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1003">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M30 34h60a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V38a4 4 0 0 1 4-4zM36 50h.01M46 50h12M76 44v12M84 44v12M38 66v6M82 66v6"></path></svg>
+
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Настолни компютри</span>
+<a href="product.html?id=AX-1003" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Компактен компютър Mini PC</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">Core i5 · 16 GB RAM · 512 GB SSD · VESA стойка</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="569.0">569<span style="font-size: 18px">,00 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="569.0">с ДДС: 682,80 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1004">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1004">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M18 12h84a3 3 0 0 1 3 3v46a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3zM52 64l-3 14h22l-3-14M40 78h40"></path></svg>
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; background: #181626; color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.04em">ТОП</span>
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Монитори</span>
+<a href="product.html?id=AX-1004" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Монитор 24" IPS Full HD</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">HDMI · DisplayPort · регулируема стойка</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="129.0">129<span style="font-size: 18px">,00 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="129.0">с ДДС: 154,80 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1005">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1005">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M18 12h84a3 3 0 0 1 3 3v46a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3zM52 64l-3 14h22l-3-14M40 78h40"></path></svg>
+
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Монитори</span>
+<a href="product.html?id=AX-1005" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Монитор 27" QHD с USB-C</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">USB-C 65 W · HDMI · вграден USB хъб</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="249.0">249<span style="font-size: 18px">,00 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="249.0">с ДДС: 298,80 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1006">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1006">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M38 34V14h44v20M38 63H25V39a5 5 0 0 1 5-5h60a5 5 0 0 1 5 5v24H82M38 54h44v22H38zM46 62h28M46 69h18"></path></svg>
+
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Принтери и МФУ</span>
+<a href="product.html?id=AX-1006" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Лазерно МФУ A4, черно-бяло</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">40 стр./мин · двустранен печат · LAN и Wi-Fi</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="319.0">319<span style="font-size: 18px">,00 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="319.0">с ДДС: 382,80 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1007">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1007">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M22 52h76a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V56a4 4 0 0 1 4-4zM34 52V22M86 52V22M30 62h.01M40 62h.01M50 62h.01M70 62h18"></path></svg>
+
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Мрежово оборудване</span>
+<a href="product.html?id=AX-1007" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Wi-Fi 6 рутер за малък офис</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">5 гигабитови порта · VPN · гост мрежа</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="119.0">119<span style="font-size: 18px">,00 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="119.0">с ДДС: 142,80 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1008">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1008">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M38 12h44a4 4 0 0 1 4 4v58a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4zM42 22h36v20H42zM42 48h36v20H42zM48 32h.01M48 58h.01"></path></svg>
+
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Сървъри и сторидж</span>
+<a href="product.html?id=AX-1008" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">NAS с 2 гнезда за дискове</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">Общи файлове и архив · без включени дискове</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #5b6676"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5b6676"></span>По заявка</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="279.0">279<span style="font-size: 18px">,00 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="279.0">с ДДС: 334,80 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+</div>
+</section>
+
+<section style="max-width: 1368px; margin: 0 auto; padding: 48px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px">
+<div style="padding: 28px clamp(20px, 2.3vw, 32px); border-radius: 6px; background: #c8f03c; color: #181626; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Софтуер и лицензи</span>
+<span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.05; text-transform: uppercase">Microsoft 365, антивирус и архивиране</span>
+<span style="font-size: 15px">Лицензи с фактура и помощ при активиране и настройка.</span>
+<a href="category.html?cat=%D0%A1%D0%BE%D1%84%D1%82%D1%83%D0%B5%D1%80%20%D0%B8%20%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8" style="margin-top: 6px; min-height: 44px; padding: 0 20px; border-radius: 6px; background: #181626; color: #ffffff; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none">Към лицензите</a>
+</div>
+<svg viewbox="0 0 24 24" fill="none" stroke="#181626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 1 120px; min-width: 0; height: auto"><path d="M4 5h16v14H4zM4 9h16M9.5 12.5l-2 2 2 2M14.5 12.5l2 2-2 2"></path></svg>
+</div>
+<div style="padding: 28px clamp(20px, 2.3vw, 32px); border: 1px solid #dfe3ea; border-radius: 6px; background: #ffffff; color: #181626; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #5b6676">Услуги и поддръжка</span>
+<span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.05; text-transform: uppercase">ИТ поддръжка и изработка на сайтове</span>
+<span style="font-size: 15px; color: #414d5f">Абонаментна помощ на място и от разстояние, фирмени сайтове и онлайн магазини.</span>
+<a href="websites.html" style="margin-top: 6px; min-height: 44px; padding: 0 20px; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none">Виж услугите</a>
+</div>
+<svg viewbox="0 0 24 24" fill="none" stroke="#5b3fd6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 1 120px; min-width: 0; height: auto"><path d="M5 14v-2a7 7 0 0 1 14 0v2M5 13h3v5H5zM16 13h3v5h-3zM19 18v1a2 2 0 0 1-2 2h-4"></path></svg>
+</div>
+</section>
+
+<section id="packs" style="max-width: 1368px; margin: 0 auto; padding: 48px 24px 0">
+<div style="margin-bottom: 20px; border-bottom: 2px solid #dfe3ea; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 16px">
+<h2 style="margin: 0 0 -2px; padding-bottom: 10px; border-bottom: 3px solid #5b3fd6; font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.1; text-transform: uppercase; color: #181626">Готови пакети за офис</h2>
+<span style="padding-bottom: 10px; font-size: 15px; color: #5b6676">Съставът се променя според нуждите ви</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px">
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 20px 24px; background: #181626; color: #ffffff; display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; text-transform: uppercase">Старт</span><span style="font-size: 15px; font-weight: 700; color: #c8f03c">5 работни места</span></div>
+<div style="flex-grow: 1; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px">
+<ul style="margin: 0; padding-left: 20px; list-style: square; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<li>5 лаптопа или компютъра с монитор</li>
+<li>Wi-Fi рутер и суич</li>
+<li>Мрежов принтер</li>
+<li>Microsoft 365 и антивирус за 5 потребители</li>
+<li>Инсталация и настройка на място</li>
+</ul>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 14px; color: #5b6676">Цена според избраната конфигурация</span><a href="quote.html" style="min-height: 46px; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none" data-pack="pack-1">Поискай оферта за пакета</a></div>
+</div>
+</article>
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 20px 24px; background: #181626; color: #ffffff; display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; text-transform: uppercase">Екип</span><span style="font-size: 15px; font-weight: 700; color: #c8f03c">10 работни места</span></div>
+<div style="flex-grow: 1; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px">
+<ul style="margin: 0; padding-left: 20px; list-style: square; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<li>10 лаптопа или компютъра с монитор</li>
+<li>Рутер, суич и 2 точки за достъп</li>
+<li>МФУ с двустранен печат</li>
+<li>Microsoft 365 и антивирус за 10 потребители</li>
+<li>NAS за общи файлове и архив</li>
+<li>Инсталация и настройка на място</li>
+</ul>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 14px; color: #5b6676">Цена според избраната конфигурация</span><a href="quote.html" style="min-height: 46px; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none" data-pack="pack-2">Поискай оферта за пакета</a></div>
+</div>
+</article>
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 20px 24px; background: #181626; color: #ffffff; display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; text-transform: uppercase">Офис</span><span style="font-size: 15px; font-weight: 700; color: #c8f03c">20 работни места</span></div>
+<div style="flex-grow: 1; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px">
+<ul style="margin: 0; padding-left: 20px; list-style: square; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<li>20 лаптопа или компютъра с монитор</li>
+<li>Комуникационен шкаф, суичове и точки за достъп</li>
+<li>2 МФУ с двустранен печат</li>
+<li>Microsoft 365 и антивирус за 20 потребители</li>
+<li>Сървър или NAS с архивиране и UPS</li>
+<li>Инсталация и настройка на място</li>
+</ul>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 14px; color: #5b6676">Цена според избраната конфигурация</span><a href="quote.html" style="min-height: 46px; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none" data-pack="pack-3">Поискай оферта за пакета</a></div>
+</div>
+</article>
+</div>
+</section>
+
+<section id="promo" style="max-width: 1368px; margin: 0 auto; padding: 48px 24px 0">
+<div style="margin-bottom: 20px; border-bottom: 2px solid #dfe3ea; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 16px">
+<h2 style="margin: 0 0 -2px; padding-bottom: 10px; border-bottom: 3px solid #5b3fd6; font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.1; text-transform: uppercase; color: #181626">Промоции</h2>
+<a href="category.html?promo=1" style="padding-bottom: 10px; font-size: 15px; font-weight: 700; color: #5b3fd6">Виж всички промоции</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px">
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1009">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1009">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M20 44h80a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V48a4 4 0 0 1 4-4zM28 54h10M46 54h10M64 54h6M80 54h.01M90 54h.01M60 44V28h22"></path></svg>
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; background: #c8f03c; color: #181626; font-size: 14px; font-weight: 800">−15%</span>
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Периферия</span>
+<a href="product.html?id=AX-1009" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Докинг станция USB-C</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">2 × HDMI · LAN · зареждане 100 W</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+<s style="font-size: 14px; color: #5b6676">139,00 €</s>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="118.15">118<span style="font-size: 18px">,15 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="118.15">с ДДС: 141,78 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1010">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1010">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M36 12h48a4 4 0 0 1 4 4v58a4 4 0 0 1-4 4H36a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4zM44 22h32v14H44zM63 46l-8 12h7l-2 10 8-12h-7z"></path></svg>
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; background: #c8f03c; color: #181626; font-size: 14px; font-weight: 800">−15%</span>
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">UPS и захранване</span>
+<a href="product.html?id=AX-1010" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">UPS 850 VA за работно място</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">4 гнезда · защита от токови удари</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+<s style="font-size: 14px; color: #5b6676">99,00 €</s>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="84.15">84<span style="font-size: 18px">,15 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="84.15">с ДДС: 100,98 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1011">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1011">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M14 34h92a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V38a4 4 0 0 1 4-4zM20 43h6v6h-6zM32 43h6v6h-6zM44 43h6v6h-6zM56 43h6v6h-6zM68 43h6v6h-6zM80 43h6v6h-6zM98 46h.01"></path></svg>
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; background: #c8f03c; color: #181626; font-size: 14px; font-weight: 800">−10%</span>
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Мрежово оборудване</span>
+<a href="product.html?id=AX-1011" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Суич 24 порта, гигабитов</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">За монтаж в шкаф · безшумен</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+<s style="font-size: 14px; color: #5b6676">159,00 €</s>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="143.1">143<span style="font-size: 18px">,10 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="143.1">с ДДС: 171,72 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+
+<article style="background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column" data-product="AX-1012">
+<div style="position: relative; aspect-ratio: 16 / 10; background: #eef1f5; display: flex; align-items: center; justify-content: center" data-image-link="AX-1012">
+<svg viewbox="0 0 120 90" fill="none" stroke="#33415a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 50%; height: auto"><path d="M10 34h70a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V38a4 4 0 0 1 4-4zM16 43h.01M26 43h.01M36 43h.01M46 43h.01M56 43h.01M66 43h.01M74 43h.01M22 53h46M100 36a8 8 0 0 1 8 8v12a8 8 0 0 1-16 0V44a8 8 0 0 1 8-8zM100 42v5"></path></svg>
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; background: #c8f03c; color: #181626; font-size: 14px; font-weight: 800">−20%</span>
+<button type="button" aria-label="Добави в любими" style="position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border: 1px solid #dfe3ea; border-radius: 50%; background: #ffffff; color: #33415a; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+</div>
+<div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6676">Периферия</span>
+<a href="product.html?id=AX-1012" style="font-size: 17px; font-weight: 700; line-height: 1.25; color: #181626">Безжична клавиатура и мишка</a>
+<span style="font-size: 14px; line-height: 1.4; color: #5b6676">Кирилица по БДС · USB приемник</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #0b7a4b"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0b7a4b"></span>В наличност</span>
+<div style="margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
+<s style="font-size: 14px; color: #5b6676">39,00 €</s>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.1; color: #181626" data-price="31.2">31<span style="font-size: 18px">,20 €</span></span><span style="font-size: 13px; font-weight: 700; color: #5b6676" data-vat-label="">без ДДС</span></div>
+<span style="font-size: 13px; color: #5b6676" data-alt-price="31.2">с ДДС: 37,44 €</span>
+</div>
+<div style="margin-top: 6px; display: flex; gap: 8px">
+<button type="button" style="flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #5b3fd6; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg>Добави в количката</button>
+<button type="button" aria-label="Добави в запитване за оферта" title="Добави в запитване за оферта" style="width: 44px; height: 44px; flex: none; border: 2px solid #5b3fd6; border-radius: 6px; background: #ffffff; color: #5b3fd6; display: flex; align-items: center; justify-content: center"><svg class="i" viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4"></path></svg></button>
+</div>
+</div>
+</article>
+
+</div>
+</section>
+
+<section id="how" style="max-width: 1368px; margin: 0 auto; padding: 48px 24px 56px">
+<div style="margin-bottom: 20px; border-bottom: 2px solid #dfe3ea; display: flex">
+<h2 style="margin: 0 0 -2px; padding-bottom: 10px; border-bottom: 3px solid #5b3fd6; font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.1; text-transform: uppercase; color: #181626">Как работим с фирми</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px">
+<div style="padding: 22px 24px; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #5b3fd6">1</span><span style="font-size: 18px; font-weight: 800; color: #181626">Изпращате запитване</span><span style="font-size: 15px; color: #414d5f">Добавяте продукти в запитването или ни пращате списък по имейл.</span></div>
+<div style="padding: 22px 24px; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #5b3fd6">2</span><span style="font-size: 18px; font-weight: 800; color: #181626">Получавате оферта</span><span style="font-size: 15px; color: #414d5f">С цени без ДДС, срок за доставка и отстъпка според количеството.</span></div>
+<div style="padding: 22px 24px; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #5b3fd6">3</span><span style="font-size: 18px; font-weight: 800; color: #181626">Потвърждавате и плащате</span><span style="font-size: 15px; color: #414d5f">По банков път срещу фактура.</span></div>
+<div style="padding: 22px 24px; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 6px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #5b3fd6">4</span><span style="font-size: 18px; font-weight: 800; color: #181626">Доставка и настройка</span><span style="font-size: 15px; color: #414d5f">До офиса, с инсталация при нужда.</span></div>
+</div>
+</section>
+</main>
+
+<div style="background: #5b3fd6; color: #ffffff">
+<div style="max-width: 1368px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px">
+<div style="flex: 1 1 360px; min-width: 0"><div style="font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; text-transform: uppercase">Оферти и нови цени по имейл</div><div style="margin-top: 4px; font-size: 15px">С абонамента приемате политиката за поверителност.</div></div>
+<div style="flex: 1 1 380px; min-width: 0; max-width: 520px; display: flex">
+<label for="nl" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Имейл за бюлетина</label>
+<input id="nl" type="email" placeholder="имейл на фирмата" style="flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: 6px 0 0 6px; font-size: 16px; color: #1a2433; background: #ffffff">
+<button type="button" style="height: 50px; padding: 0 24px; border: 0; border-radius: 0 6px 6px 0; background: #c8f03c; color: #181626; font-size: 15px; font-weight: 800">Абонирай се</button>
+</div>
+</div>
+</div>
+
+<footer style="flex: 1 0 auto; background: #181626; color: #d5dbe4">
+<div style="max-width: 1368px; margin: 0 auto; padding: 44px 24px 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 28px 32px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="margin-bottom: 8px; font-family: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: 0.02em; color: #ffffff">ASTEX</span>
+<span>[ИМЕ НА ФИРМАТА]</span>
+<span>ЕИК [ЕИК]</span>
+<span>[АДРЕС]</span>
+<span>[ТЕЛЕФОН]</span>
+<span>[ИМЕЙЛ]</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<span style="margin-bottom: 4px; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #ffffff">За клиенти</span>
+<a href="info.html?page=delivery" style="display: inline-flex; align-items: center; min-height: 44px">Доставка и плащане</a>
+<a href="info.html?page=warranty" style="display: inline-flex; align-items: center; min-height: 44px">Гаранция и рекламации</a>
+<a href="info.html?page=returns" style="display: inline-flex; align-items: center; min-height: 44px">Връщане на стока</a>
+<a href="info.html?page=faq" style="display: inline-flex; align-items: center; min-height: 44px">Често задавани въпроси</a>
+</div>
+<div style="display: flex; flex-direction: column">
+<span style="margin-bottom: 4px; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #ffffff">За фирми</span>
+<a href="quote.html" style="display: inline-flex; align-items: center; min-height: 44px">Поискай оферта</a>
+<a href="packs.html" style="display: inline-flex; align-items: center; min-height: 44px">Готови пакети</a>
+<a href="info.html?page=discount" style="display: inline-flex; align-items: center; min-height: 44px">Отстъпки за количество</a>
+<a href="info.html?page=terms" style="display: inline-flex; align-items: center; min-height: 44px">Общи условия за фирмени клиенти</a>
+</div>
+<div style="display: flex; flex-direction: column">
+<span style="margin-bottom: 4px; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #ffffff">Услуги</span>
+<a href="info.html?page=services" style="display: inline-flex; align-items: center; min-height: 44px">Инсталация и настройка</a>
+<a href="info.html?page=services" style="display: inline-flex; align-items: center; min-height: 44px">Абонаментна поддръжка</a>
+<a href="websites.html" style="display: inline-flex; align-items: center; min-height: 44px">Изработка на сайтове</a>
+<a href="info.html?page=services" style="display: inline-flex; align-items: center; min-height: 44px">Архивиране и сигурност</a>
+</div>
+<div style="display: flex; flex-direction: column">
+<span style="margin-bottom: 4px; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #ffffff">Информация</span>
+<a href="info.html?page=about" style="display: inline-flex; align-items: center; min-height: 44px">За нас</a>
+<a href="info.html?page=contact" style="display: inline-flex; align-items: center; min-height: 44px">Контакти</a>
+<a href="info.html?page=privacy" style="display: inline-flex; align-items: center; min-height: 44px">Политика за поверителност</a>
+<a href="info.html?page=cookies" style="display: inline-flex; align-items: center; min-height: 44px">Бисквитки</a>
+</div>
+</div>
+<div style="border-top: 1px solid #2a384d">
+<div style="max-width: 1368px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 14px; color: #aab4c3"><span>© 2026 [ИМЕ НА ФИРМАТА]</span><span>Всички цени са в евро</span></div>
+</div>
+</footer>
+
+</div>
+<script src="catalog.js"></script><script src="prototype.js" defer></script></body>
+</html>
