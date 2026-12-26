@@ -117,3 +117,5 @@ main aside[aria-label="Категории"]{border-color:var(--line)!important;b
 .detail-visual{position:relative;display:flex;align-items:center;justify-content:center}.detail-visual .product-photo{display:block;width:100%;height:auto;max-height:400px;object-fit:contain}
 /* promotions: old price shown next to the selling price */
 .old-price{text-decoration:line-through;font-size:14px}
+
+.profile-sidebar nav a.profile-exit{border-top:1px solid var(--line);border-radius:0;margin-top:7px;color:var(--muted)}.profile-sidebar nav a.profile-exit:hover{color:var(--accent);background:none}
