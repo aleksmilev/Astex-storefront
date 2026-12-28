@@ -1,0 +1,38 @@
+# Prod-like run on a laptop / CI smoke test:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.local.yaml --env-file deploy/local/.env ...
+# Uses locally built production images and a self-signed certificate (deploy/local/gen-certs.sh).
+services:
+  nginx:
+    build:
+      context: ..
+      dockerfile: docker/nginx.Dockerfile
+      args:
+        API_IMAGE: ${IMAGE_PREFIX:-ghcr.io/ORG}/astex-api:${TAG}
+        WEB_IMAGE: ${IMAGE_PREFIX:-ghcr.io/ORG}/astex-web:${TAG}
+    pull_policy: never
+    ports: !override
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - uploads:/var/www/uploads:ro
+      - ./local/certs:/etc/nginx/certs:ro
+      - ./local/cloudflare-realip.conf:/etc/nginx/conf.d/00-cloudflare-realip.conf:ro
+      - ./local/extra:/etc/nginx/extra:ro
+
+  php:
+    env_file: !override [./local/api.env]
+    build: { context: .., dockerfile: docker/api.Dockerfile, target: prod }
+    pull_policy: never
+  queue:
+    env_file: !override [./local/api.env]
+    pull_policy: never
+  scheduler:
+    env_file: !override [./local/api.env]
+    pull_policy: never
+
+  ssr:
+    build: { context: .., dockerfile: docker/web.Dockerfile, target: prod }
+    pull_policy: never
+
+  postgres:
+    ports: !override []

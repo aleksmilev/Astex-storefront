@@ -1,0 +1,65 @@
+name: astex-dev
+
+x-api: &api
+  build: { context: ., dockerfile: docker/api.Dockerfile, target: dev }
+  env_file: ./api/.env
+  volumes:
+    - ./api:/var/www/html
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  api:
+    <<: *api
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+    ports: ["127.0.0.1:8000:8000"]          # API + Filament at /admin
+
+  queue:
+    <<: *api
+    command: ["php", "artisan", "queue:listen", "--tries=1"]
+
+  scheduler:
+    <<: *api
+    command: ["php", "artisan", "schedule:work"]
+
+  web:
+    build: { context: ., dockerfile: docker/web.Dockerfile, target: dev }
+    working_dir: /app
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    volumes:
+      - ./web:/app
+      - web_node_modules:/app/node_modules
+    ports: ["127.0.0.1:4200:4200"]
+
+  postgres:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: astex
+      POSTGRES_USER: astex_admin
+      POSTGRES_PASSWORD: astex_admin
+      APP_DB_PASSWORD: astex
+      POSTGRES_INITDB_ARGS: "--locale-provider=icu --icu-locale=bg-BG --locale=C.UTF-8"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U astex_admin -d astex"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["127.0.0.1:8025:8025"]         # web UI; SMTP on mailpit:1025
+
+volumes:
+  pgdata:
+  web_node_modules:

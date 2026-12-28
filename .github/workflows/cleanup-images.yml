@@ -1,0 +1,19 @@
+name: cleanup-images
+on:
+  schedule:
+    - cron: "0 4 15 * *"
+  workflow_dispatch:
+permissions:
+  packages: write
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: [astex-api, astex-web, astex-nginx]
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ matrix.image }}
+          package-type: container
+          min-versions-to-keep: 30

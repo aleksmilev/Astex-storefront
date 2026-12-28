@@ -1,0 +1,125 @@
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+server_tokens off;
+client_max_body_size 25m;
+gzip on;
+gzip_comp_level 5;
+gzip_min_length 1024;
+gzip_types text/css application/javascript application/json image/svg+xml text/plain application/xml;
+
+# HTTP -> HTTPS
+server {
+    listen 80;
+    server_name ${DOMAIN} www.${DOMAIN} admin.${DOMAIN};
+    return 301 https://$host$request_uri;
+}
+
+# www -> apex
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name www.${DOMAIN};
+    ssl_certificate     /etc/nginx/certs/origin.pem;
+    ssl_certificate_key /etc/nginx/certs/origin.key;
+    return 301 https://${DOMAIN}$request_uri;
+}
+
+# Storefront: Angular SSR + /api and /sanctum to Laravel
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+    ssl_certificate     /etc/nginx/certs/origin.pem;
+    ssl_certificate_key /etc/nginx/certs/origin.key;
+    include /etc/nginx/extra/*.conf;
+
+    root /var/www/web;
+    set $php_upstream php:9000;
+    set $ssr_upstream http://ssr:4000;
+
+    location ~ ^/(api|sanctum)(/|$) {
+        rewrite ^ /index.php last;
+    }
+    location = /index.php {
+        internal;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;
+        fastcgi_pass $php_upstream;
+    }
+
+    location ^~ /storage/ {
+        alias /var/www/uploads/;
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    # Angular hashed bundles (verify the hash pattern against the real build output)
+    location ~* "-[A-Z0-9]{8}\.(?:js|css)$" {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri @ssr;
+    }
+
+    location @ssr {
+        proxy_pass $ssr_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }
+}
+
+# Admin: Filament, whole subdomain to Laravel
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name admin.${DOMAIN};
+    ssl_certificate     /etc/nginx/certs/origin.pem;
+    ssl_certificate_key /etc/nginx/certs/origin.key;
+    include /etc/nginx/extra/*.conf;
+
+    root /var/www/api-public;
+    set $php_upstream php:9000;
+
+    location ^~ /storage/ {
+        alias /var/www/uploads/;
+        expires 30d;
+        access_log off;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;
+        fastcgi_pass $php_upstream;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }
+}
+
+# Internal only (not published): Angular SSR calls Laravel here
+server {
+    listen 8080;
+    server_name _;
+    set $php_upstream php:9000;
+
+    location = /nginx-health { access_log off; return 200 "ok\n"; }
+
+    location / {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;
+        fastcgi_pass $php_upstream;
+    }
+}

@@ -1,0 +1,5 @@
+{
+  "/api": { "target": "http://api:8000", "secure": false },
+  "/sanctum": { "target": "http://api:8000", "secure": false },
+  "/storage": { "target": "http://api:8000", "secure": false }
+}

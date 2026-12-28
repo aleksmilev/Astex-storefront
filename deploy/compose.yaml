@@ -1,0 +1,130 @@
+name: astex
+
+x-api: &api
+  image: ${IMAGE_PREFIX:-ghcr.io/ORG}/astex-api:${TAG}
+  restart: unless-stopped
+  env_file: ./api.env
+  environment:
+    DB_PASSWORD: ${DB_PASSWORD}          # single source: /opt/astex/.env
+  volumes:
+    - uploads:/var/www/html/storage/app/public
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  nginx:
+    image: ${IMAGE_PREFIX:-ghcr.io/ORG}/astex-nginx:${TAG}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-example.bg}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - uploads:/var/www/uploads:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./nginx/cloudflare-realip.conf:/etc/nginx/conf.d/00-cloudflare-realip.conf:ro
+      - ./nginx/extra:/etc/nginx/extra:ro
+    depends_on:
+      php: { condition: service_healthy }
+      ssr: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 128m
+
+  php:
+    <<: *api
+    healthcheck:
+      # needs libfcgi-bin in the image and `ping.path = /ping` in fpm-pool.conf
+      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 900m
+
+  queue:
+    <<: *api
+    user: www-data
+    command: ["php", "artisan", "queue:work", "redis", "--sleep=3", "--tries=3", "--max-time=3600", "--memory=200"]
+    stop_grace_period: 120s
+    mem_limit: 256m
+
+  scheduler:
+    <<: *api
+    user: www-data
+    command: ["php", "artisan", "schedule:work"]
+    mem_limit: 128m
+
+  ssr:
+    image: ${IMAGE_PREFIX:-ghcr.io/ORG}/astex-web:${TAG}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      API_INTERNAL_URL: http://nginx:8080   # SSR -> Laravel without leaving the server
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 512m
+
+  postgres:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: astex
+      POSTGRES_USER: astex_admin
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD}
+      APP_DB_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--locale-provider=icu --icu-locale=bg-BG --locale=C.UTF-8"
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1GB              # VPS Pro: 2GB
+      - -c
+      - effective_cache_size=2560MB     # VPS Pro: 5GB
+      - -c
+      - work_mem=8MB                    # VPS Pro: 16MB
+      - -c
+      - maintenance_work_mem=256MB      # VPS Pro: 512MB
+      - -c
+      - max_connections=50
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - wal_compression=on
+      - -c
+      - log_min_duration_statement=500ms
+    shm_size: 256m
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U astex_admin -d astex"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 1536m
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 320m
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:

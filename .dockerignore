@@ -1,0 +1,10 @@
+.git
+.github
+demo
+temp
+**/node_modules
+api/vendor
+api/.env
+web/dist
+web/.angular
+deploy/local/certs

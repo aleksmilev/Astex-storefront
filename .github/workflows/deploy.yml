@@ -1,0 +1,88 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 1 * *"          # monthly rebuild so base images get security fixes
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing image tag to (re)deploy or roll back to; empty = build current commit"
+        required: false
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.tag == '' }}
+    uses: ./.github/workflows/ci.yml
+
+  push:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: vars
+        run: |
+          echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "prefix=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/api.Dockerfile
+          target: prod
+          push: true
+          pull: true
+          tags: ${{ steps.vars.outputs.prefix }}/astex-api:${{ steps.vars.outputs.tag }}
+          cache-from: type=gha,scope=api
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/web.Dockerfile
+          target: prod
+          push: true
+          pull: true
+          tags: ${{ steps.vars.outputs.prefix }}/astex-web:${{ steps.vars.outputs.tag }}
+          cache-from: type=gha,scope=web
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/nginx.Dockerfile
+          push: true
+          build-args: |
+            API_IMAGE=${{ steps.vars.outputs.prefix }}/astex-api:${{ steps.vars.outputs.tag }}
+            WEB_IMAGE=${{ steps.vars.outputs.prefix }}/astex-web:${{ steps.vars.outputs.tag }}
+          tags: ${{ steps.vars.outputs.prefix }}/astex-nginx:${{ steps.vars.outputs.tag }}
+
+  deploy:
+    needs: push
+    if: ${{ always() && (needs.push.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')) }}
+    runs-on: ubuntu-latest
+    environment: production        # required reviewers = manual approval
+    env:
+      TAG: ${{ inputs.tag || needs.push.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH setup
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Copy files and deploy
+        run: |
+          H="deploy@${{ secrets.DEPLOY_HOST }}"
+          scp deploy/compose.yaml "$H:/opt/astex/compose.yaml"
+          scp deploy/server/bin/deploy.sh "$H:/opt/astex/bin/deploy.sh"
+          ssh "$H" "chmod 750 /opt/astex/bin/deploy.sh && /opt/astex/bin/deploy.sh $TAG"
+      - name: Post-deploy check
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 "https://${{ vars.DOMAIN }}/api/health"
+          curl -fsS --retry 5 --retry-delay 5 "https://admin.${{ vars.DOMAIN }}/up"

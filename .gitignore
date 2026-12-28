@@ -1,1 +1,10 @@
 temp/
+deploy/local/certs/
+deploy/local/extra/
+deploy/local/cloudflare-realip.conf
+api/.env
+api/vendor/
+web/node_modules/
+web/dist/
+web/.angular/
+api.env
