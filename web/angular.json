@@ -30,7 +30,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": ["example.bg", "astex.localhost", "localhost"]
+              "allowedHosts": ["localhost"]
             },
             "ssr": {
               "entry": "src/server.ts"

@@ -11,9 +11,10 @@ The static demo in `demo/` includes a simulated admin panel (`demo/admin/portal.
 
 ## Local development
 ```
-cp api/.env.example api/.env
+make setup        # first time: api/.env, composer install, app key
 make up
 make fresh        # migrate + seed demo catalog
+make test         # runs against a separate astex_test database
 ```
 Storefront http://localhost:4200, admin http://localhost:8000/admin, mail http://localhost:8025.
 
@@ -27,5 +28,7 @@ Merge to `main` → CI → images pushed to GHCR (tag = short SHA) → manual ap
 Redeploy/rollback: run the `deploy` workflow with an existing tag.
 
 **Never press Rebuild at the host, and never run `docker compose down -v` on the server** (deletes the database and uploads).
+
+Server prerequisites: run `deploy/server/bootstrap.sh` as root. It installs the scripts, the nightly backup cron, the Cloudflare real-IP config and a firewall rule that lets only Cloudflare reach ports 80/443. Before the first deploy, `/opt/astex` also needs `.env`, `api.env` and `nginx/certs/origin.{pem,key}`; `deploy.sh` refuses to run without them.
 
 Required GitHub setup: `production` environment with reviewers, secrets `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, variable `DOMAIN`.

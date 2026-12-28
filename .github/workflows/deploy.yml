@@ -71,6 +71,9 @@ jobs:
       TAG: ${{ inputs.tag || needs.push.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate tag
+        run: |
+          [[ "$TAG" =~ ^[0-9a-f]{7,40}$ ]] || { echo "Invalid image tag: '$TAG'" >&2; exit 1; }
       - name: SSH setup
         run: |
           install -m 700 -d ~/.ssh
@@ -80,8 +83,9 @@ jobs:
         run: |
           H="deploy@${{ secrets.DEPLOY_HOST }}"
           scp deploy/compose.yaml "$H:/opt/astex/compose.yaml"
-          scp deploy/server/bin/deploy.sh "$H:/opt/astex/bin/deploy.sh"
-          ssh "$H" "chmod 750 /opt/astex/bin/deploy.sh && /opt/astex/bin/deploy.sh $TAG"
+          scp deploy/postgres/init/01-init.sh "$H:/opt/astex/postgres/init/01-init.sh"
+          scp deploy/server/bin/deploy.sh deploy/server/bin/backup.sh deploy/server/bin/cloudflare-ips.sh "$H:/opt/astex/bin/"
+          ssh "$H" "chmod 750 /opt/astex/bin/*.sh && chmod 755 /opt/astex/postgres/init/01-init.sh && /opt/astex/bin/deploy.sh '$TAG'"
       - name: Post-deploy check
         run: |
           curl -fsS --retry 5 --retry-delay 5 "https://${{ vars.DOMAIN }}/api/health"

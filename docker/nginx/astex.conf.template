@@ -7,6 +7,19 @@ gzip_comp_level 5;
 gzip_min_length 1024;
 gzip_types text/css application/javascript application/json image/svg+xml text/plain application/xml;
 
+# Unknown hostnames (scanners, requests to the bare IP): close without answering
+server {
+    listen 80 default_server;
+    server_name _;
+    return 444;
+}
+server {
+    listen 443 ssl default_server;
+    http2 on;
+    server_name _;
+    ssl_reject_handshake on;
+}
+
 # HTTP -> HTTPS
 server {
     listen 80;

@@ -5,6 +5,17 @@ exec 9>.deploy.lock
 flock -n 9 || { echo "Another deploy is running"; exit 1; }
 
 NEW="${1:?usage: deploy.sh TAG}"
+[[ "$NEW" =~ ^[0-9a-f]{7,40}$ ]] || { echo "Invalid image tag: '$NEW'" >&2; exit 1; }
+
+# Files Compose bind-mounts; a missing file would be created as a directory and break the container
+missing=0
+for f in .env api.env nginx/certs/origin.pem nginx/certs/origin.key nginx/cloudflare-realip.conf postgres/init/01-init.sh; do
+  [ -f "$f" ] || { echo "Missing required file: /opt/astex/$f" >&2; missing=1; }
+done
+[ -d nginx/extra ] || { echo "Missing required directory: /opt/astex/nginx/extra" >&2; missing=1; }
+[ -s nginx/cloudflare-realip.conf ] || echo "Warning: nginx/cloudflare-realip.conf is empty (run bin/cloudflare-ips.sh as root)" >&2
+[ "$missing" -eq 0 ] || exit 1
+
 PREV=$(grep '^TAG=' .env | cut -d= -f2)
 export TAG="$NEW"                       # shell variable wins over .env in Compose
 

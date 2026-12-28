@@ -1,0 +1,15 @@
+[Unit]
+Description=Astex: Cloudflare real-IP config and 80/443 allowlist (DOCKER-USER)
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/astex/bin/cloudflare-ips.sh
+# Retry if the network is not ready yet at boot
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

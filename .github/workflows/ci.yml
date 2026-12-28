@@ -19,7 +19,7 @@ jobs:
       postgres:
         image: postgres:18-bookworm
         env:
-          POSTGRES_DB: astex
+          POSTGRES_DB: astex_test          # phpunit.xml forces DB_DATABASE=astex_test
           POSTGRES_USER: astex
           POSTGRES_PASSWORD: astex
         ports: ["5432:5432"]
@@ -32,7 +32,7 @@ jobs:
     env:
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_DATABASE: astex
+      DB_DATABASE: astex_test
       DB_USERNAME: astex
       DB_PASSWORD: astex
       REDIS_HOST: 127.0.0.1
@@ -92,15 +92,15 @@ jobs:
           load: true
           cache-from: type=gha,scope=web
           cache-to: type=gha,scope=web,mode=max
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: docker/nginx.Dockerfile
-          build-args: |
-            API_IMAGE=ghcr.io/local/astex-api:ci
-            WEB_IMAGE=ghcr.io/local/astex-web:ci
-          tags: ghcr.io/local/astex-nginx:ci
-          load: true
+      # The buildx container builder cannot see images loaded into the local daemon,
+      # so nginx (FROM the api/web images above) is built with the daemon's own builder.
+      - name: Build nginx image
+        run: |
+          docker buildx build --builder default --load \
+            -f docker/nginx.Dockerfile \
+            --build-arg API_IMAGE=ghcr.io/local/astex-api:ci \
+            --build-arg WEB_IMAGE=ghcr.io/local/astex-web:ci \
+            -t ghcr.io/local/astex-nginx:ci .
       - name: Trivy (report only)
         uses: aquasecurity/trivy-action@master
         with:
