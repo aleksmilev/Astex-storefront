@@ -7,20 +7,18 @@ use App\Enums\DiscountKind;
 use App\Filament\Resources\ProductResource\Pages\CreateProduct;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\ProductResource\Pages\ListProducts;
+use App\Filament\Support\ImageUpload;
 use App\Filament\Support\Nav;
 use App\Filament\Support\PricePreview;
 use App\Filament\Support\ProductAttributeFields;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
-use App\Rules\AllowedImage;
 use App\Services\Catalog\ProductValidator;
 use App\Services\Catalog\ProductWriter;
-use App\Services\Media\ImageStorage;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
@@ -269,18 +267,7 @@ class ProductResource extends Resource
                     Hidden::make('width'),
                     Hidden::make('height'),
                     Hidden::make('variants'),
-                    FileUpload::make('path')
-                        ->label('Изображение')
-                        ->disk(config('media.disk'))
-                        ->fetchFileInformation(false)
-                        ->acceptedFileTypes(array_keys(config('media.allowed')))
-                        ->maxSize((int) (config('media.max_bytes') / 1024))
-                        ->rule(new AllowedImage)
-                        ->validationMessages(['mimetypes' => AllowedImage::TYPES_MESSAGE, 'max' => AllowedImage::SIZE_MESSAGE])
-                        ->placeholder('Изберете или плъзнете изображение')
-                        ->hint('JPG, PNG, WebP, AVIF · до 15 MB')
-                        ->uploadingMessage('Изчакайте обработката на изображението.')
-                        ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => app(ImageStorage::class)->store($file, 'products')->path)
+                    ImageUpload::make('path', 'products')
                         ->afterStateUpdated(function (Get $get, $state): void {
                             // FilePond has no confirm step: tell the admin when a stored image is being swapped.
                             if (filled($get('id')) && $state instanceof TemporaryUploadedFile) {
@@ -291,7 +278,7 @@ class ProductResource extends Resource
                         }),
                     TextInput::make('alt')
                         ->label('Алтернативен текст')
-                        ->helperText('Кратко описание за потребители на екранен четец.')
+                        ->helperText(ImageUpload::ALT_HINT)
                         ->extraInputAttributes(['maxlength' => 250]),
                 ]),
         ];
