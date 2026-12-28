@@ -1,1 +1,171 @@
-/* You can add global styles to this file, and also import other style files */
+@import './fonts.css';
+
+/*
+ * Global tokens and base styles, ported from the v0.5 layer of demo/prototype.css (line 99 on).
+ * The demo's !important overrides are NOT copied: component styles port the computed result.
+ * Breakpoints used by component CSS (max-width): 1100, 1050, 850, 760, 650, 400 (+ 390, 380, 370 for tiny phones).
+ */
+:root {
+  --accent: #5038c4;
+  --ink: #191826;
+  --line: #dce1e8;
+  --bg: #f7f8fa;
+  --muted: #505b6c;
+  --paper: #fff;
+  --lime: #c8f03c;
+  --success: #0b7a4b;
+  --warning: #94620c;
+  --danger: #9e2536;
+  --invalid: #a44c48;
+  --notice-bg: #eef1f7;
+  --tint-1: #f0edff;
+  --tint-2: #f2effd;
+  --tint-3: #eee9ff;
+  --text: #1a2433;
+  --footer: #181626;
+  --footer-base: #12101f;
+  --radius: 6px;
+  --radius-sm: 5px;
+  --radius-pop: 7px;
+  --container: 1368px;
+  --font-body: 'Sofia Sans', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-condensed: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+main {
+  line-height: 1.55;
+}
+
+main:focus {
+  outline: none;
+}
+
+main h1,
+main h2,
+main h3 {
+  margin-block: 0 0.5em;
+  font-family: var(--font-body);
+  font-weight: 750;
+  color: var(--ink);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+main h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.15;
+}
+
+main h2 {
+  font-size: clamp(21px, 2vw, 27px);
+  line-height: 1.25;
+}
+
+main h3 {
+  line-height: 1.35;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+@media (max-width: 760px) {
+  .container {
+    padding-inline: 16px;
+  }
+}
+
+/* Focus: visible everywhere, lime inside dark areas (nav, footer, hero). */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.on-dark :focus-visible,
+.on-dark:focus-visible {
+  outline-color: var(--lime);
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 12px 18px;
+  font-weight: 700;
+  color: var(--accent);
+  background: #fff;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
