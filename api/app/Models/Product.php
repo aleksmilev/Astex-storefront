@@ -121,6 +121,41 @@ class Product extends Model
             ->where(fn (Builder $q) => $q->whereNull('products.discount_ends_on')->orWhere('products.discount_ends_on', '>=', $today));
     }
 
+    /**
+     * Adds `promo_status` (none|scheduled|active|expired), the SQL twin of PriceCalculator::status() on the Sofia date.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeWithPromoStatus(Builder $query, ?string $today = null): void
+    {
+        $query->select('products.*')->selectRaw(self::PROMO_STATUS_SQL.' as promo_status', [$today ??= SofiaDate::today(), $today]);
+    }
+
+    /** Orders by promotion state (active, scheduled, expired, none), then name. Pass the same date as withPromoStatus. */
+    public function scopeOrderByPromoStatus(Builder $query, ?string $today = null): void
+    {
+        $today ??= SofiaDate::today();
+
+        $query->orderByRaw(
+            'CASE '.self::PROMO_STATUS_SQL." WHEN 'active' THEN 1 WHEN 'scheduled' THEN 2 WHEN 'expired' THEN 3 ELSE 4 END",
+            [$today, $today],
+        )->orderBy('products.name')->orderBy('products.id');
+    }
+
+    /** Filters by promotion state; `$status` is one of none|scheduled|active|expired. */
+    public function scopeWherePromoStatus(Builder $query, string $status, ?string $today = null): void
+    {
+        $today ??= SofiaDate::today();
+
+        $query->whereRaw('('.self::PROMO_STATUS_SQL.') = ?', [$today, $today, $status]);
+    }
+
+    private const PROMO_STATUS_SQL = "CASE
+        WHEN products.discount_kind IS NULL OR products.discount_value <= 0 THEN 'none'
+        WHEN products.discount_starts_on IS NOT NULL AND products.discount_starts_on > ?::date THEN 'scheduled'
+        WHEN products.discount_ends_on IS NOT NULL AND products.discount_ends_on < ?::date THEN 'expired'
+        ELSE 'active' END";
+
     public function discount(): Discount
     {
         return new Discount(

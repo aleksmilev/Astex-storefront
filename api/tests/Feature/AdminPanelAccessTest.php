@@ -12,7 +12,7 @@ class AdminPanelAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PLACEHOLDERS = ['home-page', 'promotions', 'packs', 'orders', 'inquiries'];
+    private const PLACEHOLDERS = ['home-page', 'packs', 'orders', 'inquiries'];
 
     public function test_guest_is_redirected_to_login(): void
     {
