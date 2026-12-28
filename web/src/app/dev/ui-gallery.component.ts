@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IconComponent } from '../shared/ui/icon/icon.component';
 import { LogoComponent } from '../shared/ui/logo/logo.component';
@@ -13,6 +20,13 @@ import { BadgeComponent } from '../shared/ui/badge/badge.component';
 import { ControlDirective, FieldComponent } from '../shared/ui/field/field.component';
 import { CheckboxComponent } from '../shared/ui/checkbox/checkbox.component';
 import { QtyStepperComponent } from '../shared/ui/qty-stepper/qty-stepper.component';
+import { PriceComponent } from '../shared/ui/price/price.component';
+import { PopoverComponent } from '../shared/ui/popover/popover.component';
+import { DialogComponent } from '../shared/ui/dialog/dialog.component';
+import { SkipLinkComponent } from '../shared/ui/skip-link/skip-link.component';
+import { ToastOutletComponent } from '../shared/ui/toast-outlet/toast-outlet.component';
+import { ToastService } from '../core/toast/toast.service';
+import { VatModeService } from '../core/vat-mode.service';
 import { bgEmail } from '../shared/forms/validators';
 import { firstError } from '../shared/forms/first-error';
 
@@ -34,6 +48,11 @@ import { firstError } from '../shared/forms/first-error';
     ControlDirective,
     CheckboxComponent,
     QtyStepperComponent,
+    PriceComponent,
+    PopoverComponent,
+    DialogComponent,
+    SkipLinkComponent,
+    ToastOutletComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -137,6 +156,71 @@ import { firstError } from '../shared/forms/first-error';
         />
       </div>
 
+      <h2>Цена, известия, прозорци</h2>
+      <astex-skip-link />
+      <p>
+        <button astexBtn="secondary" type="button" (click)="vat.toggle(!vat.incVat())">
+          Режим ДДС: {{ vat.incVat() ? 'с ДДС' : 'без ДДС' }}
+        </button>
+      </p>
+      <div class="row">
+        <astex-price [price]="{ ex_vat: 104900, inc_vat: 125880 }" size="card" />
+        <astex-price
+          [price]="{ ex_vat: 104900, inc_vat: 125880 }"
+          [old]="{ ex_vat: 123400, inc_vat: 148080 }"
+          size="buy"
+        />
+        <astex-price [price]="{ ex_vat: 4900, inc_vat: 5880 }" size="row" [perUnit]="true" />
+      </div>
+      <p class="row">
+        <button
+          astexBtn="secondary"
+          type="button"
+          (click)="toast.show('Продуктът е добавен в количката')"
+        >
+          Покажи известие
+        </button>
+        <button astexBtn="secondary" type="button" (click)="dialog.open()">Отвори диалог</button>
+        <button #popBtn astexBtn="secondary" type="button" (click)="popOpen.set(!popOpen())">
+          Количка (popover)
+        </button>
+        <button
+          #popBtnRight
+          class="pop-right"
+          astexBtn="secondary"
+          type="button"
+          (click)="popRightOpen.set(!popRightOpen())"
+        >
+          Край на екрана
+        </button>
+      </p>
+      <astex-popover
+        [anchor]="popAnchor()?.nativeElement ?? null"
+        [open]="popOpen()"
+        title="Вашата количка"
+        subtitle="2 продукта"
+        (closed)="popOpen.set(false)"
+      >
+        <p style="padding: 18px; margin: 0">Съдържание на прозореца.</p>
+      </astex-popover>
+      <astex-popover
+        [anchor]="popAnchorRight()?.nativeElement ?? null"
+        [open]="popRightOpen()"
+        title="Любими"
+        icon="heart"
+        (closed)="popRightOpen.set(false)"
+      >
+        <p style="padding: 18px; margin: 0">Прозорецът остава в рамките на екрана.</p>
+      </astex-popover>
+      <astex-dialog
+        #dialog
+        title="Изтриване от количката"
+        text="Сигурни ли сте, че искате да премахнете продукта?"
+        confirmLabel="Премахни"
+        (confirmed)="toast.show('Продуктът е премахнат')"
+      />
+      <astex-toast-outlet />
+
       <h2>Икони</h2>
       <ul class="icons">
         @for (name of iconNames; track name) {
@@ -149,6 +233,9 @@ import { firstError } from '../shared/forms/first-error';
     </section>
   `,
   styles: `
+    .pop-right {
+      margin-left: auto;
+    }
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -195,6 +282,14 @@ import { firstError } from '../shared/forms/first-error';
   `,
 })
 export class UiGalleryComponent {
+  protected readonly vat = inject(VatModeService);
+  protected readonly toast = inject(ToastService);
+  protected readonly popAnchor = viewChild('popBtn', { read: ElementRef<HTMLElement> });
+  protected readonly popAnchorRight = viewChild('popBtnRight', {
+    read: ElementRef<HTMLElement>,
+  });
+  protected readonly popOpen = signal(false);
+  protected readonly popRightOpen = signal(false);
   protected readonly iconNames = Object.keys(ICONS);
   protected readonly chips = signal(['Dell', 'HP', '500–999 €']);
   protected readonly qty = signal(1);
