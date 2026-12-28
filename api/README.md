@@ -1,3 +1,36 @@
+# Astex API
+
+Laravel 13 API and Filament admin for the Astex storefront. Run everything inside Docker (`make up`, `make test`, `make sh-api`); never install PHP on the host.
+
+## Admin (Filament) conventions
+
+Every admin screen in segments 04, 06, 12, 14 and 15 follows these rules.
+
+- **Navigation.** Group and sort come from `App\Filament\Support\Nav` (demo tab order). A placeholder page in `app/Filament/Pages/Placeholders` is replaced by the real resource and then deleted.
+- **Language.** Labels, messages and notifications are Bulgarian, copied from the demo where it has the text. Dates are shown in Europe/Sofia (`dd.mm.yy, HH:mm`); storage is UTC.
+- **Business rules live in services** (`app/Services/...`), not in Filament classes, so the API, admin and tests share them. See `App\Services\Admins\AdminManager` for the pattern.
+- **Audit every write** with `App\Services\Audit\AuditLogger::log($action, $entityType, $entityId, $summary, $changes)`. Vocabulary: actions `login logout password create update archive restore duplicate reorder status`; entity types `admin admin_user product category category_group pack home content info_page order inquiry`. Summaries are Bulgarian in the demo's wording ("Нов продукт: ...", "Поръчка #AX-...: Нова → Потвърдена"). Build `changes` with `AuditsChanges::diff($model)` and write an entry only when something changed. The logger never throws into the caller.
+- **Optimistic locking** on products, orders and inquiries: put `OptimisticLock::field()` in the form, `use OptimisticLock;` in the Edit page, and call `$this->assertFresh($record, $token)` in custom actions. Those tables need `timestampsTz(6)` and the model `HasMicrosecondTimestamps` (Eloquent writes whole seconds otherwise). Outside Filament use `OptimisticLockGuard`.
+- **Navigation badges** ("N нови"): register a counter with `NavBadge::register('orders.placed', fn () => ...)` in a service provider, `use HasNavBadge;` with `$navBadgeKey` on the resource, and call `NavBadge::forget($key)` when the counted state changes. Counts are cached 30 s; 0 shows nothing. Keys: `orders.placed` (segment 14), `requests.new` (segment 12).
+- **Bump cache versions** (`cache:catalog:v`, `cache:content:v`) on every catalog or content write (segments 04 and 06).
+- **No hard deletes** for catalog entities (archive instead). Admin accounts are deactivated, never deleted. Audit entries are immutable.
+- **Session limits.** `EnsureAdminSessionFresh` (idle 2 h, absolute 12 h, password change, inactive) runs on every panel request and is available as `admin.fresh` for `/api/editor/*`. Limits are in `config/admin.php`; `SESSION_LIFETIME` must stay at least as long as the idle limit.
+- **Passwords.** Admins: 12 to 200 characters and not the email (`App\Rules\AdminPassword`). There is no admin password reset by email: use `php artisan astex:admin-password {email}`.
+
+## Shared admin session (visual editor, segment 15)
+
+The storefront asks `GET /api/editor/session` (a stub until segment 15) whether an admin is signed in. That works only if the `astex_session` cookie set by the admin panel is also sent to the storefront's `/api` requests.
+
+| Environment | Setting | Result |
+|---|---|---|
+| Dev | `SESSION_DOMAIN` empty | Cookies are per host, not per port, so a login at `localhost:8000/admin` is also sent to `localhost:4200/api/...`. |
+| Prod | `SESSION_DOMAIN=.example.bg`, `SESSION_SECURE_COOKIE=true`, `ADMIN_DOMAIN=admin.example.bg` | The cookie from `admin.example.bg` reaches `example.bg/api/...`. |
+| Prodlike | `SESSION_DOMAIN=.astex.localhost`, `SESSION_SECURE_COOKIE=true` | Same as prod on `astex.localhost:8443`. Browsers may refuse a cookie domain on `.localhost`; if so the editor cannot be tried on prodlike, only in dev. Not verified yet. |
+
+Also list the storefront and admin hosts in `SANCTUM_STATEFUL_DOMAINS`. The route group for editor endpoints uses the `web` middleware plus `admin.fresh`.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

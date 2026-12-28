@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ShopConfigController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Route;
@@ -28,3 +29,13 @@ Route::get('/health', function () {
 });
 
 Route::get('/shop-config', ShopConfigController::class)->name('api.shop-config');
+
+/*
+ * STUB (segment 02): lets the storefront and the tests check that the admin session cookie reaches /api.
+ * Segment 15 owns the final shape and the other /api/editor/* routes.
+ */
+Route::middleware(['web', 'admin.fresh'])->get('/editor/session', function () {
+    $admin = Auth::guard('admin')->user();
+
+    return response()->json(['admin' => $admin ? ['name' => $admin->name] : null]);
+})->name('api.editor.session');
