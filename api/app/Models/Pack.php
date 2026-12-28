@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CleansUpImages;
+use App\Services\Media\ImageStorage;
 use Database\Factories\PackFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 /** A quote-only marketing card for a ready office pack. Not a priced product. */
 #[Fillable([
@@ -17,7 +18,14 @@ use Illuminate\Support\Facades\Storage;
 class Pack extends Model
 {
     /** @use HasFactory<PackFactory> */
+    use CleansUpImages;
+
     use HasFactory;
+
+    public static function imageColumns(): array
+    {
+        return ['image_path' => 'image_variants'];
+    }
 
     protected function casts(): array
     {
@@ -40,11 +48,11 @@ class Pack extends Model
         $query->orderBy('position')->orderBy('id');
     }
 
-    /** URL of a WebP variant, falling back to the original until variants exist (see ImageStorage in 03.5). */
+    /** URL of a WebP variant, falling back to the original until variants exist. */
     public function imageUrl(string $variant = 'card'): ?string
     {
         $path = $this->image_variants[$variant] ?? $this->image_path;
 
-        return $path ? Storage::disk('public')->url($path) : null;
+        return app(ImageStorage::class)->url($path);
     }
 }

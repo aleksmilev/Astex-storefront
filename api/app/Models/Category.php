@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\CategoryKind;
+use App\Models\Concerns\CleansUpImages;
 use App\Models\Concerns\HasCatalogSlug;
 use App\Services\Catalog\Slugger;
+use App\Services\Media\ImageStorage;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,9 +23,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
-    use HasCatalogSlug;
+    use CleansUpImages;
 
+    use HasCatalogSlug;
     use HasFactory;
+
+    public static function imageColumns(): array
+    {
+        return ['image_path' => 'image_variants'];
+    }
+
+    /** URL of a WebP variant, falling back to the original until variants exist. */
+    public function imageUrl(string $variant = 'card'): ?string
+    {
+        return app(ImageStorage::class)->url($this->image_variants[$variant] ?? $this->image_path);
+    }
 
     public function slugBase(): string
     {
