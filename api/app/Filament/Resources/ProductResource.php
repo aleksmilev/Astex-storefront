@@ -9,6 +9,7 @@ use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\ProductResource\Pages\ListProducts;
 use App\Filament\Support\Nav;
 use App\Filament\Support\PricePreview;
+use App\Filament\Support\ProductAttributeFields;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -31,6 +32,7 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -88,8 +90,8 @@ class ProductResource extends Resource
                     Tab::make('Основни данни')->key('basic')->schema(static::basicTab()),
                     Tab::make('Изображения')->key('images')->schema(static::imagesTab()),
                     Tab::make('Цени')->key('prices')->schema(static::pricesTab()),
-                    Tab::make('Опции')->key('options')->schema([]),
-                    Tab::make('Характеристики')->key('specs')->schema([]),
+                    Tab::make('Опции')->key('options')->schema(static::optionsTab()),
+                    Tab::make('Характеристики')->key('specs')->schema(static::specsTab()),
                 ]),
             Hidden::make('lock_updated_at')->dehydrated(false), // see OptimisticLock
         ]);
@@ -115,6 +117,14 @@ class ProductResource extends Resource
                 ->datalist(fn (): array => Brand::query()->orderBy('name')->pluck('name')->all()),
             Select::make('category_id')
                 ->label('Основна категория')
+                ->live()
+                ->afterStateUpdated(function (Get $get, $state): void {
+                    $foreign = ProductAttributeFields::filledKeysOutside((int) $state, $get('attribute_values') ?? []);
+
+                    if ($foreign !== []) {
+                        Notification::make()->title('Атрибутите, които не принадлежат на новата категория, ще бъдат премахнати.')->warning()->send();
+                    }
+                })
                 ->markAsRequired()
                 ->searchable()
                 ->native(false)
@@ -178,6 +188,69 @@ class ProductResource extends Resource
     }
 
     /** @return list<Component> */
+    private static function optionsTab(): array
+    {
+        return [
+            View::make('filament.products.hint')->viewData(['text' => 'Опциите се показват на страницата на продукта и се добавят към цената преди отстъпката за количество. Първият избор е по подразбиране.']),
+            Repeater::make('options')
+                ->hiddenLabel()
+                ->reorderable()
+                ->maxItems(ProductValidator::MAX_OPTION_GROUPS)
+                ->validationMessages(['max' => 'Допустими са най-много 6 групи опции.'])
+                ->addActionLabel('Добави група')
+                ->itemLabel(fn (?int $index): string => 'Група '.(($index ?? 0) + 1))
+                ->deleteAction(fn (Action $action) => $action->requiresConfirmation()
+                    ->modalHeading('Премахване на група')
+                    ->modalDescription('Групата опции ще бъде премахната от продукта.')
+                    ->modalSubmitActionLabel('Премахни'))
+                ->defaultItems(0)
+                ->schema([
+                    Hidden::make('id'),
+                    TextInput::make('label')->label('Име на групата')->extraInputAttributes(['maxlength' => 60]),
+                    Repeater::make('choices')
+                        ->hiddenLabel()
+                        ->reorderable()
+                        ->minItems(1)
+                        ->maxItems(ProductValidator::MAX_CHOICES)
+                        ->validationMessages([
+                            'min' => 'Всяка група опции трябва да има поне един избор.',
+                            'max' => 'Допустими са най-много 10 избора в група.',
+                        ])
+                        ->addActionLabel('Добави избор')
+                        ->itemLabel(fn (?int $index): string => $index === 0 ? 'Избор (по подразбиране)' : 'Избор')
+                        ->defaultItems(1)
+                        ->grid(1)
+                        ->schema([
+                            Hidden::make('id'),
+                            Grid::make(2)->schema([
+                                TextInput::make('label')->label('Избор')->extraInputAttributes(['maxlength' => 60]),
+                                TextInput::make('extra')->label('Доплащане без ДДС (€)')->inputMode('decimal')->default('0,00'),
+                            ]),
+                        ]),
+                ]),
+        ];
+    }
+
+    /** @return list<Component> */
+    private static function specsTab(): array
+    {
+        return [
+            View::make('filament.products.hint')->viewData(['text' => 'Редовете стават списък с характеристики на страницата на продукта и кратко описание в картата.']),
+            Repeater::make('spec_lines')
+                ->hiddenLabel()
+                ->reorderable()
+                ->maxItems(ProductValidator::MAX_SPECS)
+                ->validationMessages(['max' => 'Допустими са най-много 60 характеристики.'])
+                ->addActionLabel('Добави характеристика')
+                ->defaultItems(0)
+                ->simple(TextInput::make('line')->placeholder('Характеристика')->extraInputAttributes(['maxlength' => 400, 'aria-label' => 'Характеристика'])),
+            Section::make('Атрибути на категорията')
+                ->schema(fn (Get $get): array => ProductAttributeFields::for((int) $get('category_id')))
+                ->visible(fn (Get $get): bool => ProductAttributeFields::definitions((int) $get('category_id'))->isNotEmpty()),
+        ];
+    }
+
+    /** @return list<Component> */
     private static function imagesTab(): array
     {
         return [
@@ -187,6 +260,7 @@ class ProductResource extends Resource
                 ->helperText('Първото изображение е основно и се показва в картата на продукта.')
                 ->reorderable()
                 ->maxItems(ProductValidator::MAX_IMAGES)
+                ->validationMessages(['max' => 'Допустими са най-много 12 изображения.'])
                 ->addActionLabel('Добави изображение')
                 ->itemLabel(fn (?int $index): string => $index === 0 ? 'Основно изображение' : 'Изображение '.(($index ?? 0) + 1))
                 ->defaultItems(0)

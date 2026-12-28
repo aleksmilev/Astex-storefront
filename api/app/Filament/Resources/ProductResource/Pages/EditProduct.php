@@ -80,7 +80,7 @@ class EditProduct extends EditRecord
         /** @var Product $record */
         $writer = app(ProductWriter::class);
 
-        // Fields no tab edits yet (options, specs until 04.5) keep their stored values.
+        // Anything the form did not submit (e.g. a hidden attributes section) keeps its stored value.
         $data = array_replace($writer->formData($record), ProductFormState::toWriter($data));
 
         try {

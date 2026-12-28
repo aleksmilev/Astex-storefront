@@ -51,7 +51,7 @@ class ProductEditorTest extends TestCase
 
     public function test_create_has_the_new_product_defaults(): void
     {
-        Product::factory()->create(['sku' => 'AX-2010']);
+        Product::factory()->create(['sku' => 'AX-2010', 'category_id' => $this->category->id]);
 
         Livewire::test(CreateProduct::class)
             ->assertFormSet(['sku' => 'AX-2011', 'category_id' => $this->category->id, 'in_stock' => true])

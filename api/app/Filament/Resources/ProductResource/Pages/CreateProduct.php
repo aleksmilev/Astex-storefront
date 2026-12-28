@@ -81,7 +81,7 @@ class CreateProduct extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        // Duplicates carry the source's options and specs, which no tab edits yet (04.5).
+        // Duplicates start from the source's data; the form overrides what it edits.
         $data = array_replace($this->duplicateSource() ? app(ProductWriter::class)->duplicateData($this->duplicateSource()) : [], ProductFormState::toWriter($data));
 
         try {
