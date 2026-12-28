@@ -1,11 +1,32 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { routes } from './app.routes';
-import { provideClientHydration } from '@angular/platform-browser';
+import { API_BASE_URL } from './core/api/api-base';
+import { isPersonal } from './core/api/personal';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes), provideClientHydration()
-  ]
+    // Browser: same origin, relative URLs. The server config overrides this with API_INTERNAL_URL
+    // and rewrites requests in its HttpBackend (see app.config.server.ts).
+    { provide: API_BASE_URL, useValue: '' },
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
+    ),
+    provideHttpClient(
+      withFetch(),
+      withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+    ),
+    // Public GET responses fetched during SSR are reused on hydration; personal data is never cached.
+    provideClientHydration(
+      withHttpTransferCacheOptions({
+        includePostRequests: false,
+        filter: (req) => !isPersonal(req.url),
+      }),
+    ),
+  ],
 };

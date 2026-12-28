@@ -1,5 +1,17 @@
 # AstexWeb
 
+## API access and dev proxy
+
+- The browser calls the API on the same origin (`/api/...`, `/sanctum/...`). In dev, `proxy.conf.json` forwards
+  `/api`, `/sanctum` and `/storage` to `http://api:8000` with `changeOrigin: false`, so Laravel sees
+  `localhost:4200` as the host (it is in `SANCTUM_STATEFUL_DOMAINS`) and its cookies land on `localhost:4200`
+  (`cookieDomainRewrite: ""`).
+- During SSR the same relative URLs are rewritten to `API_INTERNAL_URL` (dev `http://api:8000`, prod `http://nginx:8080`)
+  by `core/api/api-base.interceptor.ts`. SSR is anonymous: no visitor cookies are forwarded except for
+  `GET /api/content*` and `/api/editor/session`.
+- Use `ApiService` (`core/api/api.service.ts`) for all calls. It handles the CSRF cookie, one retry after a 419,
+  and maps errors to `ApiError`. Personal endpoints (see `core/api/personal.ts`) refuse to run on the server.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 
 ## Development server
