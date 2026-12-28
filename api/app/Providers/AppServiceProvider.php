@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\Pricing\PriceCalculator;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Filament shows dates in business time; storage stays UTC.
+        FilamentTimezone::set(config('shop.business_timezone'));
     }
 }

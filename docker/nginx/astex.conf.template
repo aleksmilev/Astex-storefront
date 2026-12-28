@@ -110,7 +110,7 @@ server {
     }
 
     location / {
-        try_files $uri $uri/ /index.php?$query_string;
+        try_files $uri /index.php?$query_string;   # no $uri/: "/" must reach PHP, not a directory listing (403)
     }
 
     location = /index.php {

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Database\Factories\AdminFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,10 +18,16 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  */
 #[Fillable(['name', 'email', 'password', 'is_active', 'last_login_at', 'password_changed_at'])]
 #[Hidden(['password', 'remember_token'])]
-class Admin extends Authenticatable
+class Admin extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<AdminFactory> */
     use HasFactory;
+
+    /** Inactive admins never get into the panel (their open sessions end in EnsureAdminSessionFresh). */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_active;
+    }
 
     protected function casts(): array
     {
