@@ -44,6 +44,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make(Nav::GROUP_SHOP),
                 NavigationGroup::make(Nav::GROUP_ADMIN),
             ])
+            ->unsavedChangesAlerts()
             ->maxContentWidth(Width::Full)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.hooks.theme'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.hooks.login-storefront-link'))

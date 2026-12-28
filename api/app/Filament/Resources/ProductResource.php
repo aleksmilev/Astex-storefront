@@ -6,13 +6,28 @@ use App\Filament\Resources\ProductResource\Pages\CreateProduct;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\ProductResource\Pages\ListProducts;
 use App\Filament\Support\Nav;
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Product;
+use App\Rules\AllowedImage;
+use App\Services\Catalog\ProductValidator;
 use App\Services\Catalog\ProductWriter;
+use App\Services\Media\ImageStorage;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
@@ -22,6 +37,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /** The product list (segment 04.2) and, from 04.3, the five-tab editor. Never deletes: products are archived. */
 class ProductResource extends Resource
@@ -54,7 +70,99 @@ class ProductResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([]);
+        return $schema->components([
+            Tabs::make('product')
+                ->persistTabInQueryString('tab')
+                ->columnSpanFull()
+                ->tabs([
+                    Tab::make('Основни данни')->key('basic')->schema(static::basicTab()),
+                    Tab::make('Изображения')->key('images')->schema(static::imagesTab()),
+                    // Task 04.4 replaces this with the full prices tab; the price field lives here until then.
+                    Tab::make('Цени')->key('prices')->schema([
+                        TextInput::make('price')->label('Цена без ДДС (€)')->inputMode('decimal')->markAsRequired()->maxWidth('xs'),
+                    ]),
+                    Tab::make('Опции')->key('options')->schema([]),
+                    Tab::make('Характеристики')->key('specs')->schema([]),
+                ]),
+            Hidden::make('lock_updated_at')->dehydrated(false), // see OptimisticLock
+        ]);
+    }
+
+    /** @return list<Component> */
+    private static function basicTab(): array
+    {
+        // Required/length rules are enforced by ProductValidator (demo wording), not by Filament rules.
+        return [
+            TextInput::make('name')->label('Име на продукта')->markAsRequired()->extraInputAttributes(['maxlength' => 220]),
+            TextInput::make('sku')
+                ->label('Код / SKU')
+                ->markAsRequired()
+                ->extraInputAttributes(['maxlength' => 80])
+                ->disabled(fn (?Product $record): bool => $record !== null)
+                ->dehydrated()
+                ->helperText(fn (?Product $record): ?string => $record ? 'Кодът на съществуващ продукт не се променя.' : null),
+            TextInput::make('brand')
+                ->label('Марка')
+                ->markAsRequired()
+                ->extraInputAttributes(['maxlength' => 60])
+                ->datalist(fn (): array => Brand::query()->orderBy('name')->pluck('name')->all()),
+            Select::make('category_id')
+                ->label('Основна категория')
+                ->markAsRequired()
+                ->searchable()
+                ->native(false)
+                ->options(fn (): array => Category::query()->listing()->ordered()->get()
+                    ->mapWithKeys(fn (Category $c) => [$c->id => $c->name.($c->is_archived ? ' (архив)' : '')])->all()),
+            ToggleButtons::make('in_stock')->label('Наличност')->boolean('В наличност', 'По заявка')->inline(),
+            TextInput::make('warranty')->label('Гаранция')->extraInputAttributes(['maxlength' => 60]),
+            Textarea::make('description')->label('Пълно описание')->markAsRequired()->rows(10)->extraInputAttributes(['maxlength' => 12000]),
+        ];
+    }
+
+    /** @return list<Component> */
+    private static function imagesTab(): array
+    {
+        return [
+            Repeater::make('images')
+                ->label('Изображения')
+                ->hiddenLabel()
+                ->helperText('Първото изображение е основно и се показва в картата на продукта.')
+                ->reorderable()
+                ->maxItems(ProductValidator::MAX_IMAGES)
+                ->addActionLabel('Добави изображение')
+                ->itemLabel(fn (?int $index): string => $index === 0 ? 'Основно изображение' : 'Изображение '.(($index ?? 0) + 1))
+                ->defaultItems(0)
+                ->schema([
+                    Hidden::make('id'),
+                    Hidden::make('width'),
+                    Hidden::make('height'),
+                    Hidden::make('variants'),
+                    FileUpload::make('path')
+                        ->label('Изображение')
+                        ->disk(config('media.disk'))
+                        ->fetchFileInformation(false)
+                        ->acceptedFileTypes(array_keys(config('media.allowed')))
+                        ->maxSize((int) (config('media.max_bytes') / 1024))
+                        ->rule(new AllowedImage)
+                        ->validationMessages(['mimetypes' => AllowedImage::TYPES_MESSAGE, 'max' => AllowedImage::SIZE_MESSAGE])
+                        ->placeholder('Изберете или плъзнете изображение')
+                        ->hint('JPG, PNG, WebP, AVIF · до 15 MB')
+                        ->uploadingMessage('Изчакайте обработката на изображението.')
+                        ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => app(ImageStorage::class)->store($file, 'products')->path)
+                        ->afterStateUpdated(function (Get $get, $state): void {
+                            // FilePond has no confirm step: tell the admin when a stored image is being swapped.
+                            if (filled($get('id')) && $state instanceof TemporaryUploadedFile) {
+                                Notification::make()->title('Замяна на изображение')
+                                    ->body('Новото изображение ще замени текущото при запазване на промените.')
+                                    ->warning()->send();
+                            }
+                        }),
+                    TextInput::make('alt')
+                        ->label('Алтернативен текст')
+                        ->helperText('Кратко описание за потребители на екранен четец.')
+                        ->extraInputAttributes(['maxlength' => 250]),
+                ]),
+        ];
     }
 
     public static function table(Table $table): Table
