@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM php:8.4-fpm-alpine AS base
+FROM php:8.6-fpm-alpine AS base
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 # fcgi: cgi-fcgi for the PHP-FPM healthcheck; icu-data-full: Alpine ships only English ICU data by default (bg-BG needed)
 RUN install-php-extensions pdo_pgsql pgsql intl bcmath gd zip redis opcache pcntl exif \
