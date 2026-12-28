@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Support\Nav;
 use App\Models\Admin;
+use App\Rules\AdminPassword;
 use App\Services\Audit\AuditLogger;
 use App\Support\SofiaDate;
 use Carbon\CarbonImmutable;
@@ -25,10 +26,6 @@ use Illuminate\Validation\ValidationException;
  */
 class MyAccount extends Page
 {
-    private const MIN_LENGTH = 12;
-
-    private const MAX_LENGTH = 200;
-
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 
@@ -116,12 +113,8 @@ class MyAccount extends Page
             $this->fail('password_confirmation', 'Паролите не съвпадат.');
         }
 
-        if (mb_strlen($new) < self::MIN_LENGTH || mb_strlen($new) > self::MAX_LENGTH) {
-            $this->fail('password', 'Паролата трябва да е поне 12 знака.');
-        }
-
-        if (mb_strtolower($new) === mb_strtolower($admin->email)) {
-            $this->fail('password', 'Паролата не може да съвпада с имейла.');
+        if ($message = AdminPassword::violation($new, $admin->email)) {
+            $this->fail('password', $message);
         }
 
         RateLimiter::clear($limiterKey);
