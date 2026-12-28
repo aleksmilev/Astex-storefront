@@ -1,9 +1,17 @@
 <?php
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,10 +21,59 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // SPA cookie auth: requests from the stateful domains (SANCTUM_STATEFUL_DOMAINS) use the session and CSRF.
+        $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        $wantsJson = fn (Request $request): bool => $request->is('api/*') || $request->expectsJson();
+
+        $exceptions->shouldRenderJsonWhen($wantsJson);
+
+        $json = fn (string $message, int $status): JsonResponse => response()->json(['message' => $message], $status);
+
+        // Laravel converts ModelNotFound, Authorization and TokenMismatch exceptions into
+        // HTTP exceptions (404, 403, 419) before these renderers run. Validation errors keep
+        // the framework's 422 {message, errors} shape; the messages come from lang/bg.
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) use ($wantsJson, $json) {
+            return $wantsJson($request) ? $json('Не е намерено.', 404) : null;
+        });
+        $exceptions->render(function (AuthenticationException $e, Request $request) use ($wantsJson, $json) {
+            return $wantsJson($request) ? $json('Необходим е вход.', 401) : null;
+        });
+        $exceptions->render(function (AccessDeniedHttpException $e, Request $request) use ($wantsJson, $json) {
+            return $wantsJson($request) ? $json('Нямате достъп.', 403) : null;
+        });
+        $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) use ($wantsJson, $json) {
+            return $wantsJson($request) ? $json('Методът не е разрешен.', 405) : null;
+        });
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) use ($wantsJson) {
+            return $wantsJson($request)
+                ? response()->json(['message' => 'Твърде много опити. Опитайте отново след малко.'], 429, $e->getHeaders())
+                : null;
+        });
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($wantsJson, $json) {
+            if (! $wantsJson($request)) {
+                return null;
+            }
+
+            return match ($e->getStatusCode()) {
+                401 => $json('Необходим е вход.', 401),
+                403 => $json('Нямате достъп.', 403),
+                419 => $json('Сесията е изтекла. Презаредете страницата.', 419),
+                default => $e->getStatusCode() >= 500
+                    ? $json('Възникна грешка. Опитайте отново.', $e->getStatusCode())
+                    : null,
+            };
+        });
+        // Anything else is a 500. With APP_DEBUG=true the framework's debug output stays.
+        $exceptions->render(function (Throwable $e, Request $request) use ($wantsJson, $json) {
+            if (! $wantsJson($request)
+                || config('app.debug')
+                || $e instanceof ValidationException
+                || $e instanceof HttpExceptionInterface) {
+                return null;
+            }
+
+            return $json('Възникна грешка. Опитайте отново.', 500);
+        });
     })->create();

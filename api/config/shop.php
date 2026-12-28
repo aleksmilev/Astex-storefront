@@ -1,0 +1,27 @@
+<?php
+
+/*
+ * Shop rules. Money is integer EUR cents, excluding VAT. See general plan sections 4.1 and 5.
+ */
+return [
+
+    'currency' => 'EUR',
+
+    // VAT rate in basis points (2000 = 20 %).
+    'vat_rate_bp' => 2000,
+
+    // Quantity discount per cart line: [min quantity, discount in basis points], highest tier first.
+    'quantity_tiers' => [[10, 500], [5, 300]],
+
+    // Flat delivery fee in cents, excluding VAT. Pickup is free.
+    'shipping_cents' => 590,
+
+    // Business dates (promotions, filters, "today") use this zone. Timestamps are stored in UTC.
+    'business_timezone' => 'Europe/Sofia',
+
+    'order_prefix' => 'AX-',
+    'inquiry_prefix' => 'RQ-',
+
+    'notify_email' => env('SHOP_NOTIFY_EMAIL'),
+
+];
