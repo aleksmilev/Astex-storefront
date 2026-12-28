@@ -19,4 +19,8 @@
     .astex-price s { opacity: .6; margin-left: .25rem; font-size: .875rem; }
     .astex-price small { opacity: .7; }
     .astex-chips { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .astex-price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; }
+    .astex-price-line s { opacity: .6; }
+    .astex-tiers { border-collapse: collapse; font-size: .875rem; }
+    .astex-tiers th, .astex-tiers td { text-align: left; padding: .25rem 1rem .25rem 0; font-variant-numeric: tabular-nums; }
 </style>

@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\DiscountDisplay;
+use App\Enums\DiscountKind;
 use App\Filament\Resources\ProductResource\Pages\CreateProduct;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\ProductResource\Pages\ListProducts;
 use App\Filament\Support\Nav;
+use App\Filament\Support\PricePreview;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -15,19 +18,26 @@ use App\Services\Catalog\ProductWriter;
 use App\Services\Media\ImageStorage;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
@@ -77,10 +87,7 @@ class ProductResource extends Resource
                 ->tabs([
                     Tab::make('Основни данни')->key('basic')->schema(static::basicTab()),
                     Tab::make('Изображения')->key('images')->schema(static::imagesTab()),
-                    // Task 04.4 replaces this with the full prices tab; the price field lives here until then.
-                    Tab::make('Цени')->key('prices')->schema([
-                        TextInput::make('price')->label('Цена без ДДС (€)')->inputMode('decimal')->markAsRequired()->maxWidth('xs'),
-                    ]),
+                    Tab::make('Цени')->key('prices')->schema(static::pricesTab()),
                     Tab::make('Опции')->key('options')->schema([]),
                     Tab::make('Характеристики')->key('specs')->schema([]),
                 ]),
@@ -116,6 +123,57 @@ class ProductResource extends Resource
             ToggleButtons::make('in_stock')->label('Наличност')->boolean('В наличност', 'По заявка')->inline(),
             TextInput::make('warranty')->label('Гаранция')->extraInputAttributes(['maxlength' => 60]),
             Textarea::make('description')->label('Пълно описание')->markAsRequired()->rows(10)->extraInputAttributes(['maxlength' => 12000]),
+        ];
+    }
+
+    /** @return list<Component> */
+    private static function pricesTab(): array
+    {
+        $live = fn (Get $get): array => PricePreview::build($get('price'), $get('discount') ?? []);
+
+        return [
+            View::make('filament.products.hint')->viewData(['text' => 'Цените се въвеждат без ДДС. Намалението се прилага върху основната цена.']),
+            TextInput::make('price')
+                ->label('Цена без ДДС (€)')
+                ->inputMode('decimal')
+                ->markAsRequired()
+                ->live(onBlur: true)
+                ->maxWidth('xs'),
+            View::make('filament.products.price-preview')->viewData(fn (Get $get): array => ['preview' => $live($get)]),
+            Section::make('Отстъпки за количество (автоматични)')
+                ->compact()
+                ->schema([View::make('filament.products.tier-table')->viewData(fn (): array => ['tiers' => array_reverse(config('shop.quantity_tiers'))])]),
+            Toggle::make('discount.on')->label('Настроено намаление')->live(),
+            Group::make([
+                Radio::make('discount.kind')
+                    ->label('Начин на изчисляване')
+                    ->options(['percent' => DiscountKind::Percent->label(), 'amount' => DiscountKind::Amount->label()])
+                    ->inline()
+                    ->live()
+                    ->afterStateUpdated(fn (Set $set) => $set('discount.value_input', '')),
+                TextInput::make('discount.value_input')
+                    ->label('Стойност на намалението')
+                    ->inputMode('decimal')
+                    ->live(onBlur: true)
+                    ->maxWidth('xs'),
+                Radio::make('discount.display')
+                    ->label('Показване на етикета')
+                    ->options(['percent' => DiscountDisplay::Percent->label(), 'amount' => DiscountDisplay::Amount->label()])
+                    ->inline()
+                    ->live(),
+                DatePicker::make('discount.starts_on')
+                    ->label('Начална дата')
+                    ->helperText('Празно = веднага')
+                    ->native(false)->displayFormat('d.m.Y')->format('Y-m-d')
+                    ->live(),
+                DatePicker::make('discount.ends_on')
+                    ->label('Крайна дата')
+                    ->helperText('Празно = без крайна дата')
+                    ->native(false)->displayFormat('d.m.Y')->format('Y-m-d')
+                    ->live(),
+            ])
+                ->visible(fn (Get $get): bool => (bool) $get('discount.on'))
+                ->dehydratedWhenHidden(),
         ];
     }
 

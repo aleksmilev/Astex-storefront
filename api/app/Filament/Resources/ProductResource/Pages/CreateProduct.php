@@ -42,7 +42,7 @@ class CreateProduct extends CreateRecord
 
     protected function errorFieldAliases(): array
     {
-        return ['price_cents' => 'price'];
+        return ['price_cents' => 'price', 'discount.value' => 'discount.value_input'];
     }
 
     private function duplicateSource(): ?Product
@@ -71,7 +71,7 @@ class CreateProduct extends CreateRecord
             'category_id' => Category::query()->active()->listing()->ordered()->value('categories.id'),
             'in_stock' => true,
             'price_cents' => 0,
-            'discount' => ['on' => false],
+            'discount' => ['on' => false, 'kind' => 'percent', 'display' => 'percent'],
             'images' => [],
             'options' => [],
             'spec_lines' => [''],
@@ -81,7 +81,7 @@ class CreateProduct extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        // Duplicates carry the source's options, discount and specs, which no tab edits yet (04.4, 04.5).
+        // Duplicates carry the source's options and specs, which no tab edits yet (04.5).
         $data = array_replace($this->duplicateSource() ? app(ProductWriter::class)->duplicateData($this->duplicateSource()) : [], ProductFormState::toWriter($data));
 
         try {

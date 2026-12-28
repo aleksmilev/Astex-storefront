@@ -31,7 +31,7 @@ class EditProduct extends EditRecord
 
     protected function errorFieldAliases(): array
     {
-        return ['price_cents' => 'price'];
+        return ['price_cents' => 'price', 'discount.value' => 'discount.value_input'];
     }
 
     protected function getHeaderActions(): array
@@ -80,7 +80,7 @@ class EditProduct extends EditRecord
         /** @var Product $record */
         $writer = app(ProductWriter::class);
 
-        // Fields no tab edits yet (discount, options, specs until 04.4/04.5) keep their stored values.
+        // Fields no tab edits yet (options, specs until 04.5) keep their stored values.
         $data = array_replace($writer->formData($record), ProductFormState::toWriter($data));
 
         try {

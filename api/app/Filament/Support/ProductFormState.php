@@ -17,6 +17,13 @@ final class ProductFormState
     {
         $writerData['price'] = Money::toDecimalString((int) ($writerData['price_cents'] ?? 0));
 
+        $discount = $writerData['discount'] ?? [];
+        $value = (int) ($discount['value'] ?? 0);
+        $discount['value_input'] = $value === 0 ? '' : (($discount['kind'] ?? 'percent') === 'amount' ? Money::toDecimalString($value) : PricePreview::percentText($value));
+        unset($discount['value']);
+        $discount += ['on' => false, 'kind' => 'percent', 'display' => 'percent', 'starts_on' => null, 'ends_on' => null];
+        $writerData['discount'] = $discount;
+
         return $writerData;
     }
 
@@ -32,6 +39,13 @@ final class ProductFormState
             $form['price_cents'] = null;
         }
         unset($form['price']);
+
+        if (isset($form['discount'])) {
+            $discount = $form['discount'];
+            $discount['value'] = PricePreview::parseValue((string) ($discount['value_input'] ?? ''));
+            unset($discount['value_input']);
+            $form['discount'] = $discount;
+        }
 
         $form['images'] = array_values(array_filter($form['images'] ?? [], fn ($image) => filled($image['path'] ?? null)));
 
