@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminSessionFresh;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // SPA cookie auth: requests from the stateful domains (SANCTUM_STATEFUL_DOMAINS) use the session and CSRF.
         $middleware->statefulApi();
+
+        // Admin session limits; also guards /api/editor/* (segment 15).
+        $middleware->alias(['admin.fresh' => EnsureAdminSessionFresh::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $wantsJson = fn (Request $request): bool => $request->is('api/*') || $request->expectsJson();

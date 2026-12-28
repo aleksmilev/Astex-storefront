@@ -7,4 +7,5 @@
     .astex-welcome-links { display: flex; flex-wrap: wrap; gap: .5rem; }
     .astex-login-back { margin-top: 1rem; text-align: center; font-size: .875rem; }
     .astex-login-back a { color: var(--primary-600, #5038c4); text-decoration: underline; }
+    .astex-login-notice { margin-bottom: 1rem; padding: .75rem 1rem; border-radius: 6px; font-size: .875rem; background: #fef3c7; color: #78350f; }
 </style>

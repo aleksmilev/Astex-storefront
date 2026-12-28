@@ -9,6 +9,13 @@ return [
     'path' => env('ADMIN_PATH', 'admin'),
 
     /*
+    | Session limits for admins. SESSION_LIFETIME (minutes, .env) must be >= idle_minutes, or Laravel drops
+    | the session first. Customer sessions (segment 13) do not use these; they rely on remember-me.
+    */
+    'idle_minutes' => (int) env('ADMIN_IDLE_MINUTES', 120),
+    'absolute_minutes' => (int) env('ADMIN_ABSOLUTE_MINUTES', 720),
+
+    /*
     | Initial admin created by AdminSeeder. In local/testing the seeder falls back to
     | admin@test.com / test-admin-123456 when these are empty. In any other environment
     | all three values are required.

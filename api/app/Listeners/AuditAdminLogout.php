@@ -15,7 +15,7 @@ class AuditAdminLogout
 
     public function handle(Logout $event): void
     {
-        if ($event->guard === 'admin' && $event->user instanceof Admin) {
+        if ($event->guard === 'admin' && $event->user instanceof Admin && ! request()->attributes->get('audit.skip_logout')) {
             $this->audit->log('logout', 'admin', (string) $event->user->getKey(), 'Изход', admin: $event->user);
         }
     }
