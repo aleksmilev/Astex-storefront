@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\CategoryKind;
 use App\Enums\DiscountDisplay;
 use App\Enums\DiscountKind;
+use App\Models\Concerns\HasCatalogSlug;
 use App\Models\Concerns\HasMicrosecondTimestamps;
+use App\Services\Catalog\Slugger;
 use App\Services\Pricing\Discount;
 use App\Services\Pricing\PriceCalculator;
 use App\Services\Pricing\ProductPrice;
@@ -31,10 +33,16 @@ use LogicException;
 ])]
 class Product extends Model
 {
+    use HasCatalogSlug;
+
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
-
     use HasMicrosecondTimestamps;
+
+    public function slugBase(): string
+    {
+        return app(Slugger::class)->productSlug($this->name, $this->sku);
+    }
 
     protected static function booted(): void
     {
