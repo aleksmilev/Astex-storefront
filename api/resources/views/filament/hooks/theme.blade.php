@@ -11,4 +11,7 @@
     .astex-audit-changes { display: grid; gap: .5rem; font-size: .875rem; }
     .astex-audit-changes table { width: 100%; border-collapse: collapse; }
     .astex-audit-changes th, .astex-audit-changes td { text-align: left; padding: .375rem .5rem; border-bottom: 1px solid rgba(128,128,128,.25); vertical-align: top; word-break: break-word; }
+    .astex-muted { opacity: .7; font-size: .875rem; margin-top: .25rem; }
+    .astex-account-logout { margin-top: 1rem; }
+    .astex-account-form { display: grid; gap: 1rem; max-width: 32rem; }
 </style>
