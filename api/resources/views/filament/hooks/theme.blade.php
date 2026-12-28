@@ -14,4 +14,9 @@
     .astex-muted { opacity: .7; font-size: .875rem; margin-top: .25rem; }
     .astex-account-logout { margin-top: 1rem; }
     .astex-account-form { display: grid; gap: 1rem; max-width: 32rem; }
+    .astex-thumb { width: 4rem; height: 4rem; display: grid; place-items: center; border-radius: 6px; background: rgba(128,128,128,.12); overflow: hidden; font-size: .6875rem; text-align: center; opacity: .9; }
+    .astex-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .astex-price s { opacity: .6; margin-left: .25rem; font-size: .875rem; }
+    .astex-price small { opacity: .7; }
+    .astex-chips { display: flex; flex-wrap: wrap; gap: .25rem; }
 </style>

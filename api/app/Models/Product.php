@@ -148,8 +148,37 @@ class Product extends Model
         return implode(' · ', $this->spec_lines ?? []);
     }
 
+    /**
+     * SQL twin of `price()->selling` for sorting: the price minus the savings of a promotion that is active
+     * on `$today` (Sofia date), with the same rounding as PriceCalculator.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeOrderBySellingPrice(Builder $query, string $direction = 'asc', ?string $today = null): void
+    {
+        $today ??= SofiaDate::today();
+        $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+        $query->orderByRaw(
+            "products.price_cents - CASE
+                WHEN products.discount_kind IS NOT NULL AND products.discount_value > 0
+                     AND (products.discount_starts_on IS NULL OR products.discount_starts_on <= ?)
+                     AND (products.discount_ends_on IS NULL OR products.discount_ends_on >= ?)
+                THEN CASE WHEN products.discount_kind = 'amount'
+                          THEN LEAST(products.price_cents, products.discount_value)
+                          ELSE ROUND(products.price_cents::numeric * LEAST(10000, products.discount_value) / 10000) END
+                ELSE 0 END {$direction}",
+            [$today, $today],
+        );
+    }
+
+    /** True when some option choice has a surcharge. Uses the loaded `optionGroups.choices` when present. */
     public function hasPricedOptions(): bool
     {
+        if ($this->relationLoaded('optionGroups') && $this->optionGroups->every(fn ($g) => $g->relationLoaded('choices'))) {
+            return $this->optionGroups->contains(fn ($g) => $g->choices->contains(fn ($c) => $c->extra_cents > 0));
+        }
+
         return $this->optionGroups()
             ->whereHas('choices', fn (Builder $c) => $c->where('extra_cents', '>', 0))
             ->exists();
