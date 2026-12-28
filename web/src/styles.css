@@ -181,3 +181,24 @@ main h3 {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Form controls inside astex-field (demo `.field input`). */
+.astex-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  color: var(--text);
+  font-weight: 400;
+  background: #fff;
+  border: 1px solid #c5ccd8;
+  border-radius: var(--radius-sm);
+}
+
+textarea.astex-control {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.astex-control[aria-invalid='true'] {
+  border-color: var(--invalid);
+}
