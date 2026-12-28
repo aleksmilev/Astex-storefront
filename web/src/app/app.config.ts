@@ -1,4 +1,6 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeBg from '@angular/common/locales/bg';
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
@@ -6,9 +8,12 @@ import { routes } from './app.routes';
 import { API_BASE_URL } from './core/api/api-base';
 import { isPersonal } from './core/api/personal';
 
+registerLocaleData(localeBg);
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    { provide: LOCALE_ID, useValue: 'bg' },
     // Browser: same origin, relative URLs. The server config overrides this with API_INTERNAL_URL
     // and rewrites requests in its HttpBackend (see app.config.server.ts).
     { provide: API_BASE_URL, useValue: '' },
