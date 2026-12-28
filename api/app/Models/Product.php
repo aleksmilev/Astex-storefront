@@ -13,6 +13,7 @@ use App\Support\SofiaDate;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -58,8 +59,16 @@ class Product extends Model
             'discount_starts_on' => 'immutable_date:Y-m-d',
             'discount_ends_on' => 'immutable_date:Y-m-d',
             'spec_lines' => 'array',
-            'attribute_values' => 'array',
         ];
+    }
+
+    /** Always a JSON object: PHP would encode an empty array as `[]`, which the search trigger and facet queries reject. */
+    protected function attributeValues(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => $value === null ? [] : (json_decode($value, true) ?: []),
+            set: fn (?array $value) => json_encode($value ?: new \stdClass, JSON_UNESCAPED_UNICODE),
+        );
     }
 
     /** @return BelongsTo<Brand, $this> */

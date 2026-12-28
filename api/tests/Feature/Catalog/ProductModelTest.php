@@ -10,6 +10,7 @@ use App\Support\SofiaDate;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Tests\TestCase;
 
@@ -117,6 +118,14 @@ class ProductModelTest extends TestCase
 
         // jsonb does not keep key order.
         $this->assertEquals($values, $p->fresh()->attribute_values);
+    }
+
+    public function test_empty_attribute_values_are_stored_as_a_json_object(): void
+    {
+        $p = Product::factory()->create(['attribute_values' => []]);
+
+        $this->assertSame('{}', DB::table('products')->where('id', $p->id)->value('attribute_values'));
+        $this->assertSame([], $p->fresh()->attribute_values);
     }
 
     public function test_promo_active_scope_agrees_with_the_discount_status_at_boundaries(): void
