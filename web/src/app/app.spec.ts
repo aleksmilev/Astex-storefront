@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
+  it('renders the skip link first, then the shell with the main landmark', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.firstElementChild!.tagName).toBe('ASTEX-SKIP-LINK');
+    const main = el.querySelector('main#main')!;
+    expect(main.getAttribute('tabindex')).toBe('-1');
+    expect(el.querySelector('astex-toast-outlet')).not.toBeNull();
   });
 });

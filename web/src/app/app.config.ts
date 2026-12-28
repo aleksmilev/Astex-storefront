@@ -2,8 +2,14 @@ import { registerLocaleData } from '@angular/common';
 import localeBg from '@angular/common/locales/bg';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import {
+  TitleStrategy,
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+} from '@angular/router';
 import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
+import { AstexTitleStrategy } from './core/title/astex-title-strategy';
 import { routes } from './app.routes';
 import { API_BASE_URL } from './core/api/api-base';
 import { isPersonal } from './core/api/personal';
@@ -17,6 +23,7 @@ export const appConfig: ApplicationConfig = {
     // Browser: same origin, relative URLs. The server config overrides this with API_INTERNAL_URL
     // and rewrites requests in its HttpBackend (see app.config.server.ts).
     { provide: API_BASE_URL, useValue: '' },
+    { provide: TitleStrategy, useExisting: AstexTitleStrategy },
     provideRouter(
       routes,
       withComponentInputBinding(),

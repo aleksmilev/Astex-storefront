@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ShellComponent } from './layout/shell/shell.component';
+import { SkipLinkComponent } from './shared/ui/skip-link/skip-link.component';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [SkipLinkComponent, ShellComponent],
   selector: 'app-root',
-  template: '<router-outlet />',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <astex-skip-link />
+    <astex-shell />
+  `,
 })
 export class App {}

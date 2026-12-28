@@ -4,7 +4,7 @@
 # SMOKE_IMAGE:   path of a seeded image under /storage/ (optional)
 set -euo pipefail
 D="${1:-astex.localhost}"
-PRODUCT="${SMOKE_PRODUCT:-Hello, astex-web}"
+PRODUCT="${SMOKE_PRODUCT:-Начална страница}"
 P="${HTTPS_PORT:-8443}"
 C=(curl -fsSk --max-time 20 --resolve "$D:$P:127.0.0.1" --resolve "admin.$D:$P:127.0.0.1")
 

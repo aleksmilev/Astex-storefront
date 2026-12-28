@@ -23,7 +23,6 @@ import { QtyStepperComponent } from '../shared/ui/qty-stepper/qty-stepper.compon
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { PopoverComponent } from '../shared/ui/popover/popover.component';
 import { DialogComponent } from '../shared/ui/dialog/dialog.component';
-import { SkipLinkComponent } from '../shared/ui/skip-link/skip-link.component';
 import { ToastOutletComponent } from '../shared/ui/toast-outlet/toast-outlet.component';
 import { ToastService } from '../core/toast/toast.service';
 import { VatModeService } from '../core/vat-mode.service';
@@ -51,7 +50,6 @@ import { firstError } from '../shared/forms/first-error';
     PriceComponent,
     PopoverComponent,
     DialogComponent,
-    SkipLinkComponent,
     ToastOutletComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -157,7 +155,6 @@ import { firstError } from '../shared/forms/first-error';
       </div>
 
       <h2>Цена, известия, прозорци</h2>
-      <astex-skip-link />
       <p>
         <button astexBtn="secondary" type="button" (click)="vat.toggle(!vat.incVat())">
           Режим ДДС: {{ vat.incVat() ? 'с ДДС' : 'без ДДС' }}
