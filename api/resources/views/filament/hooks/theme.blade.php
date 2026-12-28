@@ -5,4 +5,6 @@
     .astex-welcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
     .astex-welcome-title { font-size: 1.25rem; font-weight: 700; }
     .astex-welcome-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .astex-login-back { margin-top: 1rem; text-align: center; font-size: .875rem; }
+    .astex-login-back a { color: var(--primary-600, #5038c4); text-decoration: underline; }
 </style>
