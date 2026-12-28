@@ -11,8 +11,8 @@ services:
         WEB_IMAGE: ${IMAGE_PREFIX:-ghcr.io/ORG}/astex-web:${TAG}
     pull_policy: never
     ports: !override
-      - "127.0.0.1:80:80"
-      - "127.0.0.1:443:443"
+      - "127.0.0.1:${HTTP_PORT:-80}:80"
+      - "127.0.0.1:${HTTPS_PORT:-443}:443"
     volumes:
       - uploads:/var/www/uploads:ro
       - ./local/certs:/etc/nginx/certs:ro

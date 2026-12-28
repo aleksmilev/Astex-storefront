@@ -13,13 +13,13 @@ seed:      ; $(DEV) exec api php artisan db:seed
 fresh:     ; $(DEV) exec api php artisan migrate:fresh --seed
 test:      ; $(DEV) exec api php artisan test
 
-# Production images + production Compose on this machine (https://astex.localhost)
+# Production images + production Compose on this machine (https://astex.localhost:8443)
 prodlike:
 	./deploy/local/gen-certs.sh
 	$(PROD) build php ssr
 	$(PROD) build nginx
 	$(PROD) up -d postgres redis --wait
-	$(PROD) run --rm php php artisan migrate --force --seed
+	$(PROD) run --rm php php artisan migrate --force
 	$(PROD) up -d --wait
 prodlike-down: ; $(PROD) down        # never add -v on the server; here it is only local data
 smoke:     ; ./deploy/local/smoke.sh

@@ -19,7 +19,7 @@ Storefront http://localhost:4200, admin http://localhost:8000/admin, mail http:/
 
 ## Prod-like run (production images, production Compose, self-signed TLS)
 ```
-make prodlike && make smoke    # https://astex.localhost, https://admin.astex.localhost
+make prodlike && make smoke    # https://astex.localhost:8443, https://admin.astex.localhost:8443
 ```
 
 ## Deploys

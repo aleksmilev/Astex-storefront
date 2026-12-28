@@ -22,7 +22,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY api/ .
 RUN composer dump-autoload --optimize --no-dev \
  && php artisan package:discover --ansi \
- && php artisan filament:assets \
+ && if php artisan list --raw | grep -q '^filament:assets'; then php artisan filament:assets; fi \
  && mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs \
  && chown -R www-data:www-data storage bootstrap/cache
 COPY docker/php/entrypoint.sh /usr/local/bin/astex-entrypoint
