@@ -1,0 +1,714 @@
+{
+  "products": [
+    {
+      "sku": "AX-1001",
+      "name": "Lenovo ThinkPad E16 Gen 2 16\"",
+      "category": "Лаптопи",
+      "brand": "Lenovo",
+      "spec_lines": [
+        "Core Ultra 5 125U",
+        "16 GB RAM",
+        "512 GB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 689,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "Lenovo ThinkPad E16 Gen 2 16\" е подходящ избор за професионална среда. Core Ultra 5 125U · 16 GB RAM · 512 GB SSD · Windows 11 Pro. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "thinkpad.jpg",
+      "image_alt": "Lenovo ThinkPad E16 Gen 2 16\""
+    },
+    {
+      "sku": "AX-1002",
+      "name": "HP ProBook 440 G11 14\"",
+      "category": "Лаптопи",
+      "brand": "HP",
+      "spec_lines": [
+        "Core Ultra 5 125U",
+        "16 GB RAM",
+        "512 GB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 1049,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "HP ProBook 440 G11 14\" е подходящ избор за професионална среда. Core Ultra 5 125U · 16 GB RAM · 512 GB SSD · Windows 11 Pro. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "hp.jpg",
+      "image_alt": "HP ProBook 440 G11 14\""
+    },
+    {
+      "sku": "AX-1003",
+      "name": "Lenovo ThinkCentre M70q Gen 4 Tiny",
+      "category": "Настолни компютри",
+      "brand": "Lenovo",
+      "spec_lines": [
+        "Core i5-13400T",
+        "16 GB RAM",
+        "512 GB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 569,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "Lenovo ThinkCentre M70q Gen 4 Tiny е подходящ избор за професионална среда. Core i5-13400T · 16 GB RAM · 512 GB SSD · Windows 11 Pro. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "mini.png",
+      "image_alt": "Lenovo ThinkCentre M70q Gen 4 Tiny"
+    },
+    {
+      "sku": "AX-1004",
+      "name": "Dell P2425H 24\" IPS Full HD",
+      "category": "Монитори",
+      "brand": "Dell",
+      "spec_lines": [
+        "1920 × 1080",
+        "100 Hz",
+        "HDMI",
+        "DisplayPort",
+        "USB хъб"
+      ],
+      "price": 129,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "Dell P2425H 24\" IPS Full HD е подходящ избор за професионална среда. 1920 × 1080 · 100 Hz · HDMI · DisplayPort · USB хъб. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "monitor.jpg",
+      "image_alt": "Dell P2425H 24\" IPS Full HD"
+    },
+    {
+      "sku": "AX-1005",
+      "name": "Dell P2723DE 27\" QHD USB-C",
+      "category": "Монитори",
+      "brand": "Dell",
+      "spec_lines": [
+        "2560 × 1440",
+        "IPS",
+        "USB-C 90 W",
+        "DisplayPort"
+      ],
+      "price": 249,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "Dell P2723DE 27\" QHD USB-C е подходящ избор за професионална среда. 2560 × 1440 · IPS · USB-C 90 W · DisplayPort. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "monitor27.png",
+      "image_alt": "Dell P2723DE 27\" QHD USB-C"
+    },
+    {
+      "sku": "AX-1006",
+      "name": "Brother MFC-L2860DW A4",
+      "category": "Принтери и МФУ",
+      "brand": "Brother",
+      "spec_lines": [
+        "34 стр./мин",
+        "двустранен печат",
+        "LAN",
+        "Wi-Fi"
+      ],
+      "price": 319,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Brother MFC-L2860DW A4 е подходящ избор за професионална среда. 34 стр./мин · двустранен печат · LAN · Wi-Fi. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "printer.png",
+      "image_alt": "Brother MFC-L2860DW A4"
+    },
+    {
+      "sku": "AX-1007",
+      "name": "TP-Link Archer AX55 AX3000",
+      "category": "Мрежово оборудване",
+      "brand": "TP-Link",
+      "spec_lines": [
+        "Wi-Fi 6",
+        "4 гигабитови LAN порта",
+        "USB 3.0"
+      ],
+      "price": 119,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "TP-Link Archer AX55 AX3000 е подходящ избор за професионална среда. Wi-Fi 6 · 4 гигабитови LAN порта · USB 3.0. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "router.png",
+      "image_alt": "TP-Link Archer AX55 AX3000"
+    },
+    {
+      "sku": "AX-1008",
+      "name": "Synology DiskStation DS224+",
+      "category": "Сървъри и сторидж",
+      "brand": "Synology",
+      "spec_lines": [
+        "2 гнезда за дискове",
+        "2 GB RAM",
+        "2 × GbE",
+        "без дискове"
+      ],
+      "price": 279,
+      "promo": false,
+      "in_stock": false,
+      "warranty": "24 месеца",
+      "description": "Synology DiskStation DS224+ е подходящ избор за професионална среда. 2 гнезда за дискове · 2 GB RAM · 2 × GbE · без дискове. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "nas.png",
+      "image_alt": "Synology DiskStation DS224+"
+    },
+    {
+      "sku": "AX-1009",
+      "name": "Dell WD19S USB-C Dock 130W",
+      "category": "Периферия и аксесоари",
+      "brand": "Dell",
+      "spec_lines": [
+        "DisplayPort",
+        "HDMI",
+        "USB-C",
+        "RJ-45",
+        "130 W адаптер"
+      ],
+      "price": 118.15,
+      "promo": true,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "Dell WD19S USB-C Dock 130W е подходящ избор за професионална среда. DisplayPort · HDMI · USB-C · RJ-45 · 130 W адаптер. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "dock.png",
+      "image_alt": "Dell WD19S USB-C Dock 130W"
+    },
+    {
+      "sku": "AX-1010",
+      "name": "APC Back-UPS BX950MI 950 VA",
+      "category": "UPS и захранване",
+      "brand": "APC",
+      "spec_lines": [
+        "950 VA / 520 W",
+        "AVR",
+        "защита от пренапрежение"
+      ],
+      "price": 84.15,
+      "promo": true,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "APC Back-UPS BX950MI 950 VA е подходящ избор за професионална среда. 950 VA / 520 W · AVR · защита от пренапрежение. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "ups.png",
+      "image_alt": "APC Back-UPS BX950MI 950 VA"
+    },
+    {
+      "sku": "AX-1011",
+      "name": "TP-Link TL-SG1024D 24-port",
+      "category": "Мрежово оборудване",
+      "brand": "TP-Link",
+      "spec_lines": [
+        "24 × Gigabit Ethernet",
+        "19\" rack",
+        "без вентилатор"
+      ],
+      "price": 143.1,
+      "promo": true,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "TP-Link TL-SG1024D 24-port е подходящ избор за професионална среда. 24 × Gigabit Ethernet · 19\" rack · без вентилатор. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "switch.png",
+      "image_alt": "TP-Link TL-SG1024D 24-port"
+    },
+    {
+      "sku": "AX-1012",
+      "name": "Logitech MK270 Wireless Combo",
+      "category": "Периферия и аксесоари",
+      "brand": "Logitech",
+      "spec_lines": [
+        "Безжична клавиатура и мишка",
+        "USB приемник",
+        "кирилица"
+      ],
+      "price": 31.2,
+      "promo": true,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Logitech MK270 Wireless Combo е подходящ избор за професионална среда. Безжична клавиатура и мишка · USB приемник · кирилица. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "keyboard.png",
+      "image_alt": "Logitech MK270 Wireless Combo"
+    },
+    {
+      "sku": "AX-1013",
+      "name": "Acer Aspire 5 A515 15,6\"",
+      "category": "Лаптопи",
+      "brand": "Acer",
+      "spec_lines": [
+        "Core i3",
+        "8 GB RAM",
+        "256 GB SSD",
+        "без ОС"
+      ],
+      "price": 429,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Acer Aspire 5 A515 15,6\" е подходящ избор за професионална среда. Core i3 · 8 GB RAM · 256 GB SSD · без ОС. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "acer.png",
+      "image_alt": "Acer Aspire 5 A515 15,6\""
+    },
+    {
+      "sku": "AX-1014",
+      "name": "Dell Latitude 5440 14\"",
+      "category": "Лаптопи",
+      "brand": "Dell",
+      "spec_lines": [
+        "Core i5-1335U",
+        "16 GB RAM",
+        "512 GB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 879,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "Dell Latitude 5440 14\" е подходящ избор за професионална среда. Core i5-1335U · 16 GB RAM · 512 GB SSD · Windows 11 Pro. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "dell.png",
+      "image_alt": "Dell Latitude 5440 14\""
+    },
+    {
+      "sku": "AX-1015",
+      "name": "ASUS Vivobook 16 X1605 16\"",
+      "category": "Лаптопи",
+      "brand": "ASUS",
+      "spec_lines": [
+        "Core i5",
+        "16 GB RAM",
+        "512 GB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 739,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "ASUS Vivobook 16 X1605 16\" е подходящ избор за професионална среда. Core i5 · 16 GB RAM · 512 GB SSD · Windows 11 Pro. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "asus.png",
+      "image_alt": "ASUS Vivobook 16 X1605 16\""
+    },
+    {
+      "sku": "AX-1016",
+      "name": "Lenovo ThinkPad E16 Gen 2 16\" – 1 TB",
+      "category": "Лаптопи",
+      "brand": "Lenovo",
+      "spec_lines": [
+        "Core Ultra 7",
+        "16 GB RAM",
+        "1 TB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 929,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "Lenovo ThinkPad E16 Gen 2 16\" – 1 TB е подходящ избор за професионална среда. Core Ultra 7 · 16 GB RAM · 1 TB SSD · Windows 11 Pro. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "thinkpad.jpg",
+      "image_alt": "Lenovo ThinkPad E16 Gen 2 16\" – 1 TB"
+    },
+    {
+      "sku": "AX-1017",
+      "name": "HP Envy x360 14\" 2-в-1",
+      "category": "Лаптопи",
+      "brand": "HP",
+      "spec_lines": [
+        "Core Ultra 5",
+        "16 GB RAM",
+        "512 GB SSD",
+        "сензорен екран"
+      ],
+      "price": 1129,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "36 месеца",
+      "description": "HP Envy x360 14\" 2-в-1 е подходящ избор за професионална среда. Core Ultra 5 · 16 GB RAM · 512 GB SSD · сензорен екран. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "convertible.png",
+      "image_alt": "HP Envy x360 14\" 2-в-1"
+    },
+    {
+      "sku": "AX-1018",
+      "name": "Acer Aspire 5 A515 15,6\" – Business",
+      "category": "Лаптопи",
+      "brand": "Acer",
+      "spec_lines": [
+        "Core i5",
+        "8 GB RAM",
+        "512 GB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 584.1,
+      "promo": true,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Acer Aspire 5 A515 15,6\" – Business е подходящ избор за професионална среда. Core i5 · 8 GB RAM · 512 GB SSD · Windows 11 Pro. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "acer.png",
+      "image_alt": "Acer Aspire 5 A515 15,6\" – Business"
+    },
+    {
+      "sku": "AX-1099",
+      "name": "Dell Latitude 5440 14\" – 32 GB",
+      "category": "Лаптопи",
+      "brand": "Dell",
+      "spec_lines": [
+        "Core i5",
+        "32 GB RAM",
+        "1 TB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 999,
+      "promo": false,
+      "in_stock": false,
+      "warranty": "36 месеца",
+      "description": "Dell Latitude 5440 14\" – 32 GB е подходящ избор за професионална среда. Core i5 · 32 GB RAM · 1 TB SSD · Windows 11 Pro. Доставя се с фактура и възможност за предварителна настройка от екипа на Astex.",
+      "image": "dell.png",
+      "image_alt": "Dell Latitude 5440 14\" – 32 GB"
+    },
+    {
+      "sku": "AX-1101",
+      "name": "Lenovo ThinkCentre M70q Gen 4 Tiny – 32 GB",
+      "category": "Настолни компютри",
+      "brand": "Lenovo",
+      "spec_lines": [
+        "Core i7",
+        "32 GB RAM",
+        "1 TB SSD",
+        "Windows 11 Pro"
+      ],
+      "price": 799,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Lenovo ThinkCentre M70q Gen 4 Tiny – 32 GB. Core i7 · 32 GB RAM · 1 TB SSD · Windows 11 Pro. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "mini.png",
+      "image_alt": "Lenovo ThinkCentre M70q Gen 4 Tiny – 32 GB"
+    },
+    {
+      "sku": "AX-1102",
+      "name": "Dell P2425H 24\" – комплект 2 бр.",
+      "category": "Монитори",
+      "brand": "Dell",
+      "spec_lines": [
+        "2 × IPS Full HD",
+        "100 Hz",
+        "регулируеми стойки"
+      ],
+      "price": 249,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Dell P2425H 24\" – комплект 2 бр.. 2 × IPS Full HD · 100 Hz · регулируеми стойки. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "monitor.jpg",
+      "image_alt": "Dell P2425H 24\" – комплект 2 бр."
+    },
+    {
+      "sku": "AX-1103",
+      "name": "Dell P2723DE 27\" – комплект 2 бр.",
+      "category": "Монитори",
+      "brand": "Dell",
+      "spec_lines": [
+        "2 × QHD",
+        "USB-C 90 W",
+        "Ethernet"
+      ],
+      "price": 489,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Dell P2723DE 27\" – комплект 2 бр.. 2 × QHD · USB-C 90 W · Ethernet. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "monitor27.png",
+      "image_alt": "Dell P2723DE 27\" – комплект 2 бр."
+    },
+    {
+      "sku": "AX-1104",
+      "name": "Brother MFC-L2860DW + тонер",
+      "category": "Принтери и МФУ",
+      "brand": "Brother",
+      "spec_lines": [
+        "Лазерно МФУ",
+        "допълнителен тонер",
+        "автоматичен дуплекс"
+      ],
+      "price": 369,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Brother MFC-L2860DW + тонер. Лазерно МФУ · допълнителен тонер · автоматичен дуплекс. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "printer.png",
+      "image_alt": "Brother MFC-L2860DW + тонер"
+    },
+    {
+      "sku": "AX-1105",
+      "name": "TP-Link Archer AX55 – комплект 2 бр.",
+      "category": "Мрежово оборудване",
+      "brand": "TP-Link",
+      "spec_lines": [
+        "2 × Wi-Fi 6 AX3000",
+        "4 × Gigabit LAN"
+      ],
+      "price": 229,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "TP-Link Archer AX55 – комплект 2 бр.. 2 × Wi-Fi 6 AX3000 · 4 × Gigabit LAN. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "router.png",
+      "image_alt": "TP-Link Archer AX55 – комплект 2 бр."
+    },
+    {
+      "sku": "AX-1106",
+      "name": "Synology DS224+ с 2 × 4 TB NAS HDD",
+      "category": "Сървъри и сторидж",
+      "brand": "Synology",
+      "spec_lines": [
+        "8 TB суров капацитет",
+        "RAID 1",
+        "2 × GbE"
+      ],
+      "price": 599,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Synology DS224+ с 2 × 4 TB NAS HDD. 8 TB суров капацитет · RAID 1 · 2 × GbE. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "nas.png",
+      "image_alt": "Synology DS224+ с 2 × 4 TB NAS HDD"
+    },
+    {
+      "sku": "AX-1107",
+      "name": "Synology DS224+ – архивиране за офис",
+      "category": "Сигурност и архивиране",
+      "brand": "Synology",
+      "spec_lines": [
+        "NAS с 2 × 8 TB HDD",
+        "централизирано архивиране"
+      ],
+      "price": 849,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "12 месеца",
+      "description": "Synology DS224+ – архивиране за офис. NAS с 2 × 8 TB HDD · централизирано архивиране. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "nas.png",
+      "image_alt": "Synology DS224+ – архивиране за офис"
+    },
+    {
+      "sku": "AX-1108",
+      "name": "TP-Link TL-SG1024D – комплект 2 бр.",
+      "category": "Мрежово оборудване",
+      "brand": "TP-Link",
+      "spec_lines": [
+        "2 × 24 гигабитови порта",
+        "rack монтаж"
+      ],
+      "price": 269,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "TP-Link TL-SG1024D – комплект 2 бр.. 2 × 24 гигабитови порта · rack монтаж. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "switch.png",
+      "image_alt": "TP-Link TL-SG1024D – комплект 2 бр."
+    },
+    {
+      "sku": "AX-1109",
+      "name": "Dell WD19S – комплект 5 бр.",
+      "category": "Периферия и аксесоари",
+      "brand": "Dell",
+      "spec_lines": [
+        "5 × USB-C докинг станция",
+        "130 W"
+      ],
+      "price": 549,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Dell WD19S – комплект 5 бр.. 5 × USB-C докинг станция · 130 W. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "dock.png",
+      "image_alt": "Dell WD19S – комплект 5 бр."
+    },
+    {
+      "sku": "AX-1110",
+      "name": "APC BX950MI – комплект 2 бр.",
+      "category": "UPS и захранване",
+      "brand": "APC",
+      "spec_lines": [
+        "2 × 950 VA",
+        "AVR",
+        "резервно захранване"
+      ],
+      "price": 159,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "APC BX950MI – комплект 2 бр.. 2 × 950 VA · AVR · резервно захранване. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "ups.png",
+      "image_alt": "APC BX950MI – комплект 2 бр."
+    },
+    {
+      "sku": "AX-1111",
+      "name": "Logitech MK270 – комплект 5 бр.",
+      "category": "Периферия и аксесоари",
+      "brand": "Logitech",
+      "spec_lines": [
+        "5 комплекта клавиатура и мишка",
+        "USB"
+      ],
+      "price": 149,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "24 месеца",
+      "description": "Logitech MK270 – комплект 5 бр.. 5 комплекта клавиатура и мишка · USB. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "keyboard.png",
+      "image_alt": "Logitech MK270 – комплект 5 бр."
+    },
+    {
+      "sku": "AX-1112",
+      "name": "Microsoft 365 Business Standard",
+      "category": "Софтуер и лицензи",
+      "brand": "Microsoft",
+      "spec_lines": [
+        "Годишен лиценз",
+        "1 потребител",
+        "Office, Teams, Exchange"
+      ],
+      "price": 149,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "12 месеца",
+      "description": "Microsoft 365 Business Standard. Годишен лиценз · 1 потребител · Office, Teams, Exchange. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "software.png",
+      "image_alt": "Microsoft 365 Business Standard"
+    },
+    {
+      "sku": "AX-1113",
+      "name": "Microsoft 365 Business Standard – 5 потребители",
+      "category": "Софтуер и лицензи",
+      "brand": "Microsoft",
+      "spec_lines": [
+        "Годишен абонамент",
+        "5 потребители",
+        "настройка"
+      ],
+      "price": 699,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "12 месеца",
+      "description": "Microsoft 365 Business Standard – 5 потребители. Годишен абонамент · 5 потребители · настройка. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "software.png",
+      "image_alt": "Microsoft 365 Business Standard – 5 потребители"
+    },
+    {
+      "sku": "AX-1114",
+      "name": "Bitdefender GravityZone Business Security",
+      "category": "Сигурност и архивиране",
+      "brand": "Bitdefender",
+      "spec_lines": [
+        "Годишен лиценз",
+        "5 устройства",
+        "централизирано управление"
+      ],
+      "price": 129,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "12 месеца",
+      "description": "Bitdefender GravityZone Business Security. Годишен лиценз · 5 устройства · централизирано управление. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "security.png",
+      "image_alt": "Bitdefender GravityZone Business Security"
+    },
+    {
+      "sku": "AX-1115",
+      "name": "Bitdefender GravityZone Business Security – 10 устройства",
+      "category": "Софтуер и лицензи",
+      "brand": "Bitdefender",
+      "spec_lines": [
+        "Годишен лиценз",
+        "10 устройства",
+        "защита на крайни точки"
+      ],
+      "price": 229,
+      "promo": false,
+      "in_stock": true,
+      "warranty": "12 месеца",
+      "description": "Bitdefender GravityZone Business Security – 10 устройства. Годишен лиценз · 10 устройства · защита на крайни точки. Решение за фирмени клиенти с фактура и съдействие при внедряване.",
+      "image": "security.png",
+      "image_alt": "Bitdefender GravityZone Business Security – 10 устройства"
+    }
+  ],
+  "options": {
+    "AX-1001": [
+      {
+        "label": "Памет (RAM)",
+        "choices": [
+          {
+            "label": "16 GB",
+            "extra_cents": 0
+          },
+          {
+            "label": "32 GB",
+            "extra_cents": 7000
+          }
+        ]
+      },
+      {
+        "label": "Диск",
+        "choices": [
+          {
+            "label": "512 GB SSD",
+            "extra_cents": 0
+          },
+          {
+            "label": "1 TB SSD",
+            "extra_cents": 6000
+          }
+        ]
+      }
+    ]
+  },
+  "packs": [
+    {
+      "key": "pack-1",
+      "name": "Офис пакет Старт",
+      "title": "Старт",
+      "seats": "5 работни места",
+      "image": "hero.jpg",
+      "image_alt": "Оборудван офис",
+      "items": [
+        "5 лаптопа или компютъра с монитор",
+        "Wi-Fi рутер и суич",
+        "Мрежов принтер",
+        "Microsoft 365 и антивирус за 5 потребители",
+        "Инсталация и настройка на място"
+      ],
+      "note": "Цена според избраната конфигурация",
+      "cta_label": "Поискай оферта за пакета"
+    },
+    {
+      "key": "pack-2",
+      "name": "Офис пакет Екип",
+      "title": "Екип",
+      "seats": "10 работни места",
+      "image": "office.png",
+      "image_alt": "Оборудван офис",
+      "items": [
+        "10 лаптопа или компютъра с монитор",
+        "Рутер, суич и 2 точки за достъп",
+        "МФУ с двустранен печат",
+        "Microsoft 365 и антивирус за 10 потребители",
+        "NAS за общи файлове и архив",
+        "Инсталация и настройка на място"
+      ],
+      "note": "Цена според избраната конфигурация",
+      "cta_label": "Поискай оферта за пакета"
+    },
+    {
+      "key": "pack-3",
+      "name": "Офис пакет Офис",
+      "title": "Офис",
+      "seats": "20 работни места",
+      "image": "server.jpg",
+      "image_alt": "Оборудван офис",
+      "items": [
+        "20 лаптопа или компютъра с монитор",
+        "Комуникационен шкаф, суичове и точки за достъп",
+        "2 МФУ с двустранен печат",
+        "Microsoft 365 и антивирус за 20 потребители",
+        "Сървър или NAS с архивиране и UPS",
+        "Инсталация и настройка на място"
+      ],
+      "note": "Цена според избраната конфигурация",
+      "cta_label": "Поискай оферта за пакета"
+    }
+  ]
+}
