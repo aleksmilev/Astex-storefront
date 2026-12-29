@@ -17,5 +17,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'profil', renderMode: RenderMode.Client },
   { path: 'profil/**', renderMode: RenderMode.Client },
   { path: 'abonament', renderMode: RenderMode.Client },
+  { path: 'katalog', renderMode: RenderMode.Server },
+  { path: 'katalog/:categorySlug', renderMode: RenderMode.Server },
+  { path: 'promotsii', renderMode: RenderMode.Server },
+  { path: 'tarsene', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server },
 ];

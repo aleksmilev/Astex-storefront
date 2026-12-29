@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, throwError } from 'rxjs';
+import { Observable, catchError, finalize, map, of, shareReplay, throwError } from 'rxjs';
 import { ApiService, toApiError } from '../../core/api/api.service';
 import { Card } from '../../data/baskets.api';
 import {
@@ -51,6 +51,7 @@ export function toFacets(facets: ApiFacet[]): Facet[] {
 @Injectable({ providedIn: 'root' })
 export class CatalogApi {
   private readonly api = inject(ApiService);
+  private readonly inflight = new Map<string, Observable<CategoryResult>>();
 
   listProducts(pool: Pool, state: ListingState): Observable<ListingResponse> {
     return this.api.get<ApiListing>('/api/products', toApiParams(pool, state)).pipe(
@@ -69,8 +70,23 @@ export class CatalogApi {
     );
   }
 
-  /** A 404 is a result (`renamed` with the new slug, or `missing`); other errors are rethrown. */
+  /**
+   * A 404 is a result (`renamed` with the new slug, or `missing`); other errors are rethrown. The route's data
+   * resolver and its title resolver ask at the same moment: concurrent calls share one request.
+   */
   getCategory(slug: string): Observable<CategoryResult> {
+    let request = this.inflight.get(slug);
+    if (!request) {
+      request = this.fetchCategory(slug).pipe(
+        finalize(() => this.inflight.delete(slug)),
+        shareReplay({ bufferSize: 1, refCount: true }),
+      );
+      this.inflight.set(slug, request);
+    }
+    return request;
+  }
+
+  private fetchCategory(slug: string): Observable<CategoryResult> {
     return this.api.get<ApiCategory>(`/api/categories/${encodeURIComponent(slug)}`).pipe(
       map((res): CategoryResult => {
         if (res.kind === 'page') {

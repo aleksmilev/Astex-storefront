@@ -8,11 +8,8 @@ import { HIDE_NEWSLETTER_PATHS, newsletterData, routes } from './app.routes';
 import { serverRoutes } from './app.routes.server';
 import { RenderMode } from '@angular/ssr';
 
+// The listing pages (/katalog, /katalog/:slug, /promotsii, /tarsene) need the API: see features/catalog.
 const pages: [string, string][] = [
-  ['/katalog', 'Всички продукти'],
-  ['/katalog/laptopi', 'Категория'],
-  ['/promotsii', 'Промоции'],
-  ['/tarsene', 'Резултати от търсене'],
   ['/produkt/x', 'Продукт'],
   ['/paketi', 'Готови офис пакети'],
   ['/izrabotka-na-saitove', 'Изработка на сайтове'],
@@ -70,6 +67,12 @@ describe('server routes', () => {
       'abonament',
     ]) {
       expect(mode(p), p).toBe(RenderMode.Client);
+    }
+  });
+
+  it('renders the listing pages on the server', () => {
+    for (const p of ['katalog', 'katalog/:categorySlug', 'promotsii', 'tarsene']) {
+      expect(mode(p), p).toBe(RenderMode.Server);
     }
   });
 

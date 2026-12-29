@@ -1,7 +1,10 @@
 import { isDevMode } from '@angular/core';
 import { Route, Routes } from '@angular/router';
 import { homeResolver } from './features/home/home.resolver';
+import { categoryResolver, categoryTitle, searchGuard } from './features/catalog/listing.resolvers';
 import { infoResolver, infoTitle } from './features/info/info.resolver';
+
+const listingPage = () => import('./features/catalog/listing.page').then((m) => m.ListingPage);
 
 const stub = () => import('./pages/stub/stub-page.component').then((m) => m.StubPageComponent);
 
@@ -54,10 +57,28 @@ export const routes: Routes = [
     loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
     resolve: { home: homeResolver },
   },
-  page('katalog', 'Всички продукти'),
-  page('katalog/:categorySlug', 'Категория'),
-  page('promotsii', 'Промоции'),
-  page('tarsene', 'Резултати от търсене'),
+  {
+    path: 'katalog',
+    title: 'Всички продукти',
+    loadComponent: listingPage,
+    data: { pool: 'all' },
+  },
+  {
+    path: 'katalog/:categorySlug',
+    title: categoryTitle,
+    loadComponent: listingPage,
+    data: { pool: 'category' },
+    resolve: { category: categoryResolver },
+  },
+  { path: 'promotsii', title: 'Промоции', loadComponent: listingPage, data: { pool: 'promo' } },
+  {
+    path: 'tarsene',
+    title: 'Резултати от търсене',
+    loadComponent: listingPage,
+    data: { pool: 'search' },
+    canActivate: [searchGuard],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+  },
   page('produkt/:slug', 'Продукт'),
   page('paketi', 'Готови офис пакети'),
   page('izrabotka-na-saitove', 'Изработка на сайтове'),
