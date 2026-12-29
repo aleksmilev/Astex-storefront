@@ -16,7 +16,6 @@ const pages: [string, string][] = [
   ['/produkt/x', 'Продукт'],
   ['/paketi', 'Готови офис пакети'],
   ['/izrabotka-na-saitove', 'Изработка на сайтове'],
-  ['/info/dostavka', 'Информация'],
   ['/zapitvane', 'Запитване за оферта'],
   ['/kolichka', 'Количка'],
   ['/lyubimi', 'Любими продукти'],
