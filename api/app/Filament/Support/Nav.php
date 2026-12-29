@@ -18,6 +18,10 @@ final class Nav
 
     public const HOME = 30;
 
+    public const INFO_PAGES = 34;
+
+    public const SITE_TEXTS = 36;
+
     public const PROMOTIONS = 40;
 
     public const PACKS = 50;

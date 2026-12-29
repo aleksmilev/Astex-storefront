@@ -16,6 +16,11 @@
     .astex-account-form { display: grid; gap: 1rem; max-width: 32rem; }
     .astex-thumb { width: 4rem; height: 4rem; display: grid; place-items: center; border-radius: 6px; background: rgba(128,128,128,.12); overflow: hidden; font-size: .6875rem; text-align: center; opacity: .9; }
     .astex-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .astex-info-preview { padding: .75rem 1rem; border: 1px solid rgba(128,128,128,.25); border-radius: 6px; font-size: .875rem; overflow-x: auto; }
+    .astex-info-preview p, .astex-info-preview ul, .astex-info-preview ol, .astex-info-preview table { margin: 0 0 .5rem; }
+    .astex-info-preview ul { list-style: disc; padding-left: 1.25rem; }
+    .astex-info-preview ol { list-style: decimal; padding-left: 1.25rem; }
+    .astex-info-preview th, .astex-info-preview td { border: 1px solid rgba(128,128,128,.3); padding: .25rem .5rem; text-align: left; }
     .astex-home-row { display: flex; align-items: center; gap: .75rem; }
     .astex-price s { opacity: .6; margin-left: .25rem; font-size: .875rem; }
     .astex-price small { opacity: .7; }
