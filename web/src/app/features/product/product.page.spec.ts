@@ -6,7 +6,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { RESPONSE_INIT } from '@angular/core';
-import { Meta } from '@angular/platform-browser';
+import { By, Meta } from '@angular/platform-browser';
+import { ProductBuyBoxComponent } from './product-buy-box.component';
 import { AstexTitleStrategy } from '../../core/title/astex-title-strategy';
 import { productResolver, productTitle } from './product.resolvers';
 import { ProductPage } from './product.page';
@@ -143,5 +144,21 @@ describe('ProductPage', () => {
     await nav;
     expect(init.status).toBe(301);
     expect(TestBed.inject(Router).url).toBe('/produkt/novo-ax-1001');
+  });
+
+  it('re-reads the product when the buy box asks for a reload, and shows not-found if it is gone', async () => {
+    const { ctrl } = setup();
+    const harness = await open('/produkt/lenovo-ax-1001', ctrl, { body: product });
+    const box = harness.fixture.debugElement.query(By.directive(ProductBuyBoxComponent));
+    box.componentInstance.reload.emit();
+    await vi.waitFor(() =>
+      ctrl
+        .expectOne('/api/products/lenovo-ax-1001')
+        .flush({ message: 'Продуктът не е наличен.' }, { status: 404, statusText: 'nf' }),
+    );
+    harness.detectChanges();
+    expect((harness.routeNativeElement as HTMLElement).querySelector('h2')!.textContent).toBe(
+      'Продуктът не е наличен',
+    );
   });
 });

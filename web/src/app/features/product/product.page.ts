@@ -11,6 +11,8 @@ import { SeoService } from '../../core/seo/seo.service';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { ProductGalleryComponent } from '../../shared/ui/gallery/product-gallery.component';
+import { EMPTY, catchError } from 'rxjs';
+import { ProductApi } from './product-api.service';
 import { defaultChoiceIds } from './product-options.component';
 import { ProductBuyBoxComponent } from './product-buy-box.component';
 import { ProductSummaryComponent } from './product-summary.component';
@@ -33,7 +35,7 @@ import { ProductDetail } from './product.model';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (product(); as p) {
+    @if (current(); as p) {
       <div class="container page" [attr.data-product-id]="p.id">
         <astex-breadcrumb
           [items]="[
@@ -58,6 +60,7 @@ import { ProductDetail } from './product.model';
             class="detail-buy"
             [product]="p"
             [selectedChoiceIds]="selectedChoiceIds()"
+            (reload)="reload()"
           />
         </div>
         <div class="lower">
@@ -156,17 +159,36 @@ import { ProductDetail } from './product.model';
 })
 export class ProductPage {
   private readonly seo = inject(SeoService);
+  private readonly api = inject(ProductApi);
 
   /** Route data `product` (component input binding). */
   readonly product = input<ProductDetail | null>(null);
 
+  /** The product on screen: the route's, replaced by a fresh copy after `reload()`. */
+  protected readonly current = linkedSignal<ProductDetail | null>(() => this.product());
+
   /** Chosen option choice ids in group order (the buy box prices from them, task 10.4). */
   readonly selectedChoiceIds = linkedSignal(() =>
-    defaultChoiceIds(this.product()?.option_groups ?? []),
+    defaultChoiceIds(this.current()?.option_groups ?? []),
   );
 
   constructor() {
     // Unknown products are not indexed; found products are indexable (the default).
-    effect(() => this.seo.setRobots(this.product() ? null : 'noindex'));
+    effect(() => this.seo.setRobots(this.current() ? null : 'noindex'));
+  }
+
+  /**
+   * Re-reads the product after a refused add-to-cart (it may be on request or gone by now); a product that is
+   * no longer visible turns the page into the not-found panel.
+   */
+  protected reload(): void {
+    const slug = this.current()?.slug;
+    if (!slug) {
+      return;
+    }
+    this.api
+      .getProduct(slug)
+      .pipe(catchError(() => EMPTY))
+      .subscribe((result) => this.current.set(result.kind === 'found' ? result.product : null));
   }
 }

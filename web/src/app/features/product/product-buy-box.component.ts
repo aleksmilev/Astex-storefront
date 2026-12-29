@@ -5,7 +5,13 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
+  signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { BasketStore } from '../../data/basket.store';
+import { FavoritesStore } from '../../data/favorites.store';
+import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { money, vatLabel } from '../../core/format/money';
 import { ShopConfigStore } from '../../core/pricing/shop-config.store';
 import { VatModeService } from '../../core/vat-mode.service';
@@ -27,7 +33,7 @@ function splitMoney(cents: number): { whole: string; cents: string } {
  */
 @Component({
   selector: 'astex-product-buy-box',
-  imports: [QtyStepperComponent],
+  imports: [QtyStepperComponent, ButtonComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="stock" [class.in-stock]="product().in_stock">
@@ -59,6 +65,37 @@ function splitMoney(cents: number): { whole: string; cents: string } {
         <span>Общо {{ label() }}</span>
         <strong class="num">{{ totalText() }}</strong>
       </div>
+    }
+    <div class="actions">
+      @if (product().in_stock) {
+        <button astexBtn type="button" [disabled]="busy()" (click)="addToCart()">
+          Добави в количката
+        </button>
+      } @else {
+        <a astexBtn routerLink="." fragment="product-question" queryParamsHandling="preserve"
+          >Попитай за наличност</a
+        >
+      }
+      <button
+        astexBtn="secondary"
+        type="button"
+        aria-label="Добави в запитване за оферта"
+        title="Добави в запитване за оферта"
+        [disabled]="busy()"
+        (click)="addToQuote()"
+      >
+        Добави в запитване
+      </button>
+      <button
+        astexBtn="secondary"
+        type="button"
+        [attr.aria-pressed]="favorite()"
+        (click)="toggleFavorite()"
+      >
+        {{ favorite() ? '♥ В любими' : '♡ Добави в любими' }}
+      </button>
+    </div>
+    @if (pricing(); as p) {
       <div class="tiers">
         <div class="tiers-head">Цена за количество</div>
         @for (row of p.tierRows; track row.minQty) {
@@ -69,6 +106,8 @@ function splitMoney(cents: number): { whole: string; cents: string } {
         }
       </div>
     }
+    <p class="note">Фактура за всяка поръчка, плащане по банков път.</p>
+    <p class="note">Гаранция / срок: {{ product().warranty || 'Уточнява се' }}.</p>
   `,
   styles: `
     :host {
@@ -83,6 +122,19 @@ function splitMoney(cents: number): { whole: string; cents: string } {
     }
     p {
       margin: 0;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 4px 0;
+    }
+    .actions [astexBtn] {
+      width: 100%;
+    }
+    .note {
+      font-size: 14px;
+      color: var(--muted);
     }
     .stock {
       font-weight: 700;
@@ -165,6 +217,15 @@ export class ProductBuyBoxComponent {
   /** Chosen choice ids in group order (from the options). */
   readonly selectedChoiceIds = input<number[]>([]);
 
+  private readonly basket = inject(BasketStore);
+  private readonly favorites = inject(FavoritesStore);
+
+  /** The product changed under the visitor (e.g. now on request): the page should re-fetch it. */
+  readonly reload = output<void>();
+
+  protected readonly busy = signal(false);
+  protected readonly favorite = computed(() => this.favorites.isFavorite(this.product().id));
+
   readonly qty = linkedSignal<ProductDetail, number>({
     source: this.product,
     computation: () => 1,
@@ -221,5 +282,31 @@ export class ProductBuyBoxComponent {
 
   protected tierText(row: { unitEx: number; unitInc: number }): string {
     return money(this.vat.incVat() ? row.unitInc : row.unitEx);
+  }
+
+  protected async addToCart(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    // The store shows the toast, including the server's message for an unavailable or on-request product.
+    const ok = await this.basket.addToCart(this.product().id, this.selectedChoiceIds(), this.qty());
+    this.busy.set(false);
+    if (!ok) {
+      this.reload.emit();
+    }
+  }
+
+  protected async addToQuote(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    await this.basket.addToQuote({
+      productId: this.product().id,
+      choiceIds: this.selectedChoiceIds(),
+      qty: this.qty(),
+    });
+    this.busy.set(false);
+  }
+
+  protected toggleFavorite(): void {
+    void this.favorites.toggleFavorite(this.product().id);
   }
 }

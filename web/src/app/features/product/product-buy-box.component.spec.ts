@@ -1,5 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { BasketStore } from '../../data/basket.store';
+import { FavoritesStore } from '../../data/favorites.store';
 import { ShopConfigStore } from '../../core/pricing/shop-config.store';
 import { ShopConfig } from '../../core/pricing/pricing';
 import { VatModeService } from '../../core/vat-mode.service';
@@ -44,7 +47,12 @@ const ax1009 = {
 
 function setup(product: ProductDetail, choices: number[] = []) {
   TestBed.configureTestingModule({
-    providers: [{ provide: ShopConfigStore, useValue: { config: signal(CONFIG) } }],
+    providers: [
+      provideRouter([]),
+      { provide: ShopConfigStore, useValue: { config: signal(CONFIG) } },
+      { provide: BasketStore, useValue: {} },
+      { provide: FavoritesStore, useValue: { isFavorite: () => false } },
+    ],
   });
   const fixture = TestBed.createComponent(ProductBuyBoxComponent);
   fixture.componentRef.setInput('product', product);
