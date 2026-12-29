@@ -22,7 +22,9 @@ const product = {
   name: 'Lenovo ThinkPad E16',
   brand: { name: 'Lenovo', slug: 'lenovo' },
   category: { name: 'Лаптопи', slug: 'laptopi' },
-} as ProductDetail;
+  price: { selling: { ex_vat: 68900, inc_vat: 82680 }, regular: null, promo: false, badge: null },
+  images: [],
+} as unknown as ProductDetail;
 
 function setup(init: ResponseInit = { status: 200 }) {
   TestBed.configureTestingModule({

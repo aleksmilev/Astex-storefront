@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
+import { ProductGalleryComponent } from '../../shared/ui/gallery/product-gallery.component';
 import { ProductDetail } from './product.model';
 
 /**
@@ -12,7 +13,7 @@ import { ProductDetail } from './product.model';
  */
 @Component({
   selector: 'astex-product-page',
-  imports: [RouterLink, BreadcrumbComponent, ButtonComponent],
+  imports: [RouterLink, BreadcrumbComponent, ButtonComponent, ProductGalleryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (product(); as p) {
@@ -24,7 +25,13 @@ import { ProductDetail } from './product.model';
           ]"
         />
         <div id="product-detail" class="product-detail">
-          <div class="detail-visual"></div>
+          <astex-product-gallery
+            class="detail-visual"
+            [images]="p.images"
+            [productName]="p.name"
+            [promo]="p.price.promo"
+            [badge]="p.price.badge"
+          />
           <div class="detail-description"></div>
           <div class="detail-buy"></div>
         </div>
