@@ -21,5 +21,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'katalog/:categorySlug', renderMode: RenderMode.Server },
   { path: 'promotsii', renderMode: RenderMode.Server },
   { path: 'tarsene', renderMode: RenderMode.Server },
+  { path: 'produkt/:slug', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server },
 ];

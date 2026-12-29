@@ -8,9 +8,9 @@ import { HIDE_NEWSLETTER_PATHS, newsletterData, routes } from './app.routes';
 import { serverRoutes } from './app.routes.server';
 import { RenderMode } from '@angular/ssr';
 
-// The listing pages (/katalog, /katalog/:slug, /promotsii, /tarsene) need the API: see features/catalog.
+// The listing pages (/katalog, /katalog/:slug, /promotsii, /tarsene) and /produkt/:slug need the API: see
+// features/catalog and features/product.
 const pages: [string, string][] = [
-  ['/produkt/x', 'Продукт'],
   ['/paketi', 'Готови офис пакети'],
   ['/izrabotka-na-saitove', 'Изработка на сайтове'],
   ['/zapitvane', 'Запитване за оферта'],

@@ -1,0 +1,143 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { Router, TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { RESPONSE_INIT } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
+import { AstexTitleStrategy } from '../../core/title/astex-title-strategy';
+import { productResolver, productTitle } from './product.resolvers';
+import { ProductPage } from './product.page';
+import { ProductDetail } from './product.model';
+
+@Component({ selector: 'astex-test-blank', template: '' })
+class BlankComponent {}
+
+const product = {
+  id: 7,
+  sku: 'AX-1001',
+  slug: 'lenovo-ax-1001',
+  name: 'Lenovo ThinkPad E16',
+  brand: { name: 'Lenovo', slug: 'lenovo' },
+  category: { name: 'Лаптопи', slug: 'laptopi' },
+} as ProductDetail;
+
+function setup(init: ResponseInit = { status: 200 }) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: RESPONSE_INIT, useValue: init },
+      { provide: TitleStrategy, useExisting: AstexTitleStrategy },
+      provideRouter(
+        [
+          {
+            path: 'produkt/:slug',
+            title: productTitle,
+            component: ProductPage,
+            resolve: { product: productResolver },
+          },
+          { path: '**', component: BlankComponent },
+        ],
+        withComponentInputBinding(),
+      ),
+    ],
+  });
+  return {
+    ctrl: TestBed.inject(HttpTestingController),
+    init,
+  };
+}
+
+/** Starts a navigation, answers the product request(s), and waits until it settles. */
+async function open(
+  url: string,
+  ctrl: HttpTestingController,
+  reply: { body: object; status?: number },
+) {
+  const harness = await RouterTestingHarness.create();
+  const nav = harness.navigateByUrl(url);
+  await vi.waitFor(() => {
+    const req = ctrl.expectOne((r) => r.url.startsWith('/api/products/'));
+    if (reply.status && reply.status >= 400) {
+      req.flush(reply.body, { status: reply.status, statusText: 'err' });
+    } else {
+      req.flush(reply.body);
+    }
+  });
+  await nav;
+  harness.detectChanges();
+  return harness;
+}
+
+describe('ProductPage', () => {
+  it('renders the breadcrumb, the data attribute and the title for a product', async () => {
+    const { ctrl, init } = setup();
+    const harness = await open('/produkt/lenovo-ax-1001', ctrl, { body: product });
+    const el = harness.routeNativeElement as HTMLElement;
+
+    expect(init.status).toBe(200);
+    expect(el.querySelector('[data-product-id="7"]')).not.toBeNull();
+    const links = [...el.querySelectorAll('astex-breadcrumb a')].map((a) => [
+      a.textContent!.trim(),
+      a.getAttribute('href'),
+    ]);
+    expect(links).toEqual([
+      ['Начало', '/'],
+      ['Лаптопи', '/katalog/laptopi'],
+    ]);
+    expect(el.querySelector('astex-breadcrumb .current')!.textContent).toContain(
+      'Lenovo ThinkPad E16',
+    );
+    for (const id of ['spec', 'desc', 'ship', 'more', 'product-question']) {
+      expect(el.querySelector('#' + id)).not.toBeNull();
+    }
+    expect(TestBed.inject(Title).getTitle()).toBe('Astex – Lenovo ThinkPad E16');
+    expect(TestBed.inject(Meta).getTag('name="robots"')).toBeNull();
+  });
+
+  it('shows the not-found panel with status 404 and noindex, without the detail sections', async () => {
+    const { ctrl, init } = setup();
+    const harness = await open('/produkt/nyama', ctrl, {
+      body: { message: 'Продуктът не е наличен.' },
+      status: 404,
+    });
+    const el = harness.routeNativeElement as HTMLElement;
+
+    expect(init.status).toBe(404);
+    expect(el.querySelector('h2')!.textContent).toBe('Продуктът не е наличен');
+    expect(el.textContent).toContain('Този продукт е премахнат или не съществува.');
+    const cta = el.querySelector('a.btn, a[astexBtn]') as HTMLAnchorElement;
+    expect(cta.textContent!.trim()).toBe('Към каталога');
+    expect(cta.getAttribute('href')).toBe('/katalog');
+    expect(el.querySelector('astex-breadcrumb .current')!.textContent).toBe(
+      'Продуктът не е наличен',
+    );
+    for (const id of ['spec', 'desc', 'ship', 'more', 'product-question']) {
+      expect(el.querySelector('#' + id)).toBeNull();
+    }
+    expect(el.querySelector('[data-product-id]')).toBeNull();
+    expect(TestBed.inject(Title).getTitle()).toBe('Astex – Продуктът не е наличен');
+    expect(TestBed.inject(Meta).getTag('name="robots"')!.content).toBe('noindex');
+  });
+
+  it('redirects a renamed product with 301 to the new slug', async () => {
+    const { ctrl, init } = setup();
+    const harness = await RouterTestingHarness.create();
+    const nav = harness.navigateByUrl('/produkt/staro-ax-1001');
+    await vi.waitFor(() =>
+      ctrl
+        .expectOne('/api/products/staro-ax-1001')
+        .flush(
+          { message: 'x', redirect: { slug: 'novo-ax-1001' } },
+          { status: 404, statusText: 'nf' },
+        ),
+    );
+    await vi.waitFor(() => ctrl.expectOne('/api/products/novo-ax-1001').flush(product));
+    await nav;
+    expect(init.status).toBe(301);
+    expect(TestBed.inject(Router).url).toBe('/produkt/novo-ax-1001');
+  });
+});
