@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { IconComponent } from '../icon/icon.component';
 
 /**
@@ -7,13 +7,13 @@ import { IconComponent } from '../icon/icon.component';
  * it falls back to the demo wording. It is a link, so the parent supplies the `routerLink`/aria-label host.
  */
 @Component({
-  selector: 'astex-logo',
+  selector: 'astex-logo, a[astex-logo]',
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="mark"><astex-icon name="logo-prompt" [width]="30" [height]="26" /></span>
     <span class="words">
-      <span class="wordmark">ASTEX</span>
+      <span class="wordmark">{{ brand() }}</span>
       <span class="tagline"><ng-content>ИТ за бизнеса</ng-content></span>
     </span>
   `,
@@ -54,6 +54,30 @@ import { IconComponent } from '../icon/icon.component';
       text-transform: uppercase;
       color: var(--muted);
     }
+    @media (max-width: 760px) {
+      .mark {
+        width: 40px;
+        height: 40px;
+      }
+      .wordmark {
+        font-size: 26px;
+      }
+      .tagline {
+        font-size: 10px;
+      }
+    }
+    @media (max-width: 390px) {
+      :host {
+        gap: 6px;
+      }
+      .mark {
+        width: 32px;
+        height: 32px;
+      }
+    }
   `,
 })
-export class LogoComponent {}
+export class LogoComponent {
+  /** The wordmark (CMS `shared.brand`). */
+  readonly brand = input('ASTEX');
+}
