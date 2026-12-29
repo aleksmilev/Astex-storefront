@@ -9,7 +9,6 @@ import { serverRoutes } from './app.routes.server';
 import { RenderMode } from '@angular/ssr';
 
 const pages: [string, string][] = [
-  ['/', 'Начална страница'],
   ['/katalog', 'Всички продукти'],
   ['/katalog/laptopi', 'Категория'],
   ['/promotsii', 'Промоции'],

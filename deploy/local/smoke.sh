@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Smoke test against the prod-like stack. Usage: smoke.sh [domain]
-# SMOKE_PRODUCT: text expected in SSR HTML (switch to a seeded product name once the catalog exists)
+# SMOKE_PRODUCT: text expected in SSR HTML (default: the home hero title, present even on an unseeded database)
 # SMOKE_IMAGE:   path of a seeded image under /storage/ (optional)
 set -euo pipefail
 D="${1:-astex.localhost}"
-PRODUCT="${SMOKE_PRODUCT:-Начална страница}"
+PRODUCT="${SMOKE_PRODUCT:-Техника за работа}"
 P="${HTTPS_PORT:-8443}"
 C=(curl -fsSk --max-time 20 --resolve "$D:$P:127.0.0.1" --resolve "admin.$D:$P:127.0.0.1")
 

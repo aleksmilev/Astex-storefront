@@ -30,6 +30,7 @@ class MenuBuilder
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'kind' => $category->kind->value,
+                'icon' => $category->icon,
                 'path' => $category->link(),
                 'product_count' => $category->kind === CategoryKind::Listing ? (int) ($counts[$category->id] ?? 0) : 0,
             ];

@@ -6,6 +6,8 @@ export interface MenuCategory {
   name: string;
   slug: string;
   kind: 'listing' | 'page';
+  /** Name of a storefront icon (`laptop`, `server`, ...) or null. */
+  icon: string | null;
   /** Router path, e.g. `/katalog/laptopi` or `/izrabotka-na-saitove`. */
   path: string;
   product_count: number;

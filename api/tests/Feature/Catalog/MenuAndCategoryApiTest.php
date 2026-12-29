@@ -31,7 +31,7 @@ class MenuAndCategoryApiTest extends TestCase
             array_column($json['categories'], 'slug'),
         );
         $this->assertSame(
-            ['name' => 'Лаптопи', 'slug' => 'laptopi', 'kind' => 'listing', 'path' => '/katalog/laptopi', 'product_count' => 9],
+            ['name' => 'Лаптопи', 'slug' => 'laptopi', 'kind' => 'listing', 'icon' => 'laptop', 'path' => '/katalog/laptopi', 'product_count' => 9],
             $json['groups'][0]['categories'][0],
         );
     }
@@ -41,7 +41,7 @@ class MenuAndCategoryApiTest extends TestCase
         $last = $this->getJson('/api/menu')->json('groups.2.categories');
 
         $this->assertSame(
-            ['name' => 'Изработка на сайтове', 'slug' => 'izrabotka-na-saitove', 'kind' => 'page', 'path' => '/izrabotka-na-saitove', 'product_count' => 0],
+            ['name' => 'Изработка на сайтове', 'slug' => 'izrabotka-na-saitove', 'kind' => 'page', 'icon' => 'web', 'path' => '/izrabotka-na-saitove', 'product_count' => 0],
             $last[1],
         );
         $this->assertSame('/info/uslugi-i-poddrazhka', $last[2]['path']);

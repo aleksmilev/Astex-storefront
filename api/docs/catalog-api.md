@@ -8,13 +8,13 @@ Responses carry `Cache-Control: public, max-age=60` and are cached in Redis unde
 ```json
 {
   "groups": [{ "id": 1, "name": "Компютри и периферия", "categories": [
-    { "name": "Лаптопи", "slug": "laptopi", "kind": "listing", "path": "/katalog/laptopi", "product_count": 9 }
+    { "name": "Лаптопи", "slug": "laptopi", "kind": "listing", "icon": "laptop", "path": "/katalog/laptopi", "product_count": 9 }
   ]}],
   "categories": ["…the same category objects, flat, in menu order…"]
 }
 ```
 
-Archived categories and empty groups are left out. Page categories have `kind: "page"`, their own `path` and `product_count: 0`.
+`icon` is the storefront icon name (`laptop`, `desktop`, …) or null. Archived categories and empty groups are left out. Page categories have `kind: "page"`, their own `path` and `product_count: 0`.
 
 ## `GET /api/categories/{slug}`
 

@@ -1,5 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { Route, Routes } from '@angular/router';
+import { homeResolver } from './features/home/home.resolver';
 
 const stub = () => import('./pages/stub/stub-page.component').then((m) => m.StubPageComponent);
 
@@ -25,7 +26,12 @@ export const routes: Routes = [
         },
       ]
     : []),
-  page('', 'Начална страница'),
+  {
+    path: '',
+    title: 'Начална страница',
+    loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
+    resolve: { home: homeResolver },
+  },
   page('katalog', 'Всички продукти'),
   page('katalog/:categorySlug', 'Категория'),
   page('promotsii', 'Промоции'),
