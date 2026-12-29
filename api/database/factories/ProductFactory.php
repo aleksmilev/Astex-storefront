@@ -21,7 +21,7 @@ class ProductFactory extends Factory
     public function definition(): array
     {
         $name = fake()->unique()->words(3, true);
-        $sku = 'AX-'.fake()->unique()->numerify('####');
+        $sku = 'AX-'.fake()->unique()->numberBetween(2000, 9999);
 
         return [
             'sku' => $sku,

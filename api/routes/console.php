@@ -14,3 +14,9 @@ Schedule::call(fn () => app(CatalogCache::class)->bump())
     ->name('catalog-cache-bump')
     ->dailyAt('00:00')
     ->timezone(config('shop.business_timezone'));
+
+// Guest baskets idle for more than 90 days.
+Schedule::command('baskets:prune')
+    ->name('baskets-prune')
+    ->dailyAt('03:30')
+    ->timezone(config('shop.business_timezone'));
