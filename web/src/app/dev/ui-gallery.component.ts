@@ -6,6 +6,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ApiService } from '../core/api/api.service';
+import { Card } from '../data/baskets.api';
+import { Pack } from '../data/pack.model';
+import { PackCardComponent } from '../shared/product/pack-card.component';
+import { ProductGridComponent } from '../shared/product/product-grid.component';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IconComponent } from '../shared/ui/icon/icon.component';
 import { LogoComponent } from '../shared/ui/logo/logo.component';
@@ -51,6 +57,8 @@ import { firstError } from '../shared/forms/first-error';
     PopoverComponent,
     DialogComponent,
     ToastOutletComponent,
+    ProductGridComponent,
+    PackCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -227,9 +235,27 @@ import { firstError } from '../shared/forms/first-error';
           </li>
         }
       </ul>
+
+      <h2>Карти на продукти и пакети (живи данни от /api/home)</h2>
+      @if (home(); as h) {
+        <astex-product-grid [cards]="h.featured.slice(0, 4)" [home]="true" />
+        <br />
+        <astex-product-grid [cards]="[]" />
+        <br />
+        <div class="packs">
+          @for (pack of h.packs; track pack.id) {
+            <astex-pack-card [pack]="pack" />
+          }
+        </div>
+      }
     </section>
   `,
   styles: `
+    .packs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: 20px;
+    }
     .pop-right {
       margin-left: auto;
     }
@@ -279,6 +305,9 @@ import { firstError } from '../shared/forms/first-error';
   `,
 })
 export class UiGalleryComponent {
+  protected readonly home = toSignal(
+    inject(ApiService).get<{ featured: Card[]; packs: Pack[] }>('/api/home'),
+  );
   protected readonly vat = inject(VatModeService);
   protected readonly toast = inject(ToastService);
   protected readonly popAnchor = viewChild('popBtn', { read: ElementRef<HTMLElement> });
