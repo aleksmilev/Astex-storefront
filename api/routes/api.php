@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\ShopConfigController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +31,12 @@ Route::get('/health', function () {
 });
 
 Route::get('/shop-config', ShopConfigController::class)->name('api.shop-config');
+
+// Public catalog (segment 05). The cache middleware joins this group in Task 05.8.
+Route::group([], function () {
+    Route::get('/menu', MenuController::class)->name('api.menu');
+    Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('api.categories.show');
+});
 
 /*
  * STUB (segment 02): lets the storefront and the tests check that the admin session cookie reaches /api.
