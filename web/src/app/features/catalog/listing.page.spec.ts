@@ -225,6 +225,39 @@ describe('ListingPage results', () => {
     expect(history.length).toBe(before);
   });
 
+  it('toggling a brand puts marka in the URL and resets the page', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    const facets = [
+      {
+        key: 'brand',
+        label: 'Марка',
+        values: [{ value: 'dell', label: 'Dell', count: 2, active: false }],
+      },
+    ];
+    await visit(harness, ctrl, '/katalog?stranitsa=2', {
+      listing: { ...LISTING(30, cards(2)), facets },
+    });
+    const input =
+      harness.routeNativeElement!.querySelector<HTMLInputElement>('#catalog-filters input')!;
+    input.click();
+    await clearAll(harness, ctrl);
+    expect(TestBed.inject(Location_).path()).toBe('/katalog?marka=dell');
+  });
+
+  it('"Изчисти" in the sidebar removes the filters and keeps the sort', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog?marka=dell&nalichnost=v-nalichnost&sort=tsena-nizh', {
+      listing: LISTING(3, cards(3)),
+    });
+    harness
+      .routeNativeElement!.querySelector<HTMLButtonElement>('#catalog-filters .text-button')!
+      .click();
+    await clearAll(harness, ctrl);
+    expect(TestBed.inject(Location_).path()).toBe('/katalog?sort=tsena-nizh');
+  });
+
   it('marks the results busy while a navigation is under way', async () => {
     const { ctrl } = setup();
     const harness = await RouterTestingHarness.create();

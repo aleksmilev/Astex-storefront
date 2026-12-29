@@ -22,11 +22,12 @@ import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { NotFoundComponent } from '../not-found/not-found.component';
 import { CategoryHead, ListingData, SortKey } from './catalog.model';
+import { FilterSidebarComponent, FilterToggle } from './filter-sidebar.component';
 import { ListingHeaderComponent } from './listing-header.component';
 import { listingDescription, listingSubtitle, listingTitle } from './listing-meta';
 import { ListingToolbarComponent } from './listing-toolbar.component';
 import { QuantityBannerComponent } from './quantity-banner.component';
-import { cleared, hasFilters, toQueryParams, withSort } from './listing-query';
+import { cleared, hasFilters, toQueryParams, withSort, withToggled } from './listing-query';
 import { ListingState } from './catalog.model';
 
 type PoolKind = 'all' | 'category' | 'promo' | 'search';
@@ -41,6 +42,7 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
   imports: [
     ListingHeaderComponent,
     ListingToolbarComponent,
+    FilterSidebarComponent,
     QuantityBannerComponent,
     ProductCardComponent,
     EmptyStateComponent,
@@ -61,6 +63,12 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
         />
         @if (listing(); as l) {
           <div class="layout">
+            <astex-filter-sidebar
+              [facets]="l.response.facets"
+              [state]="l.state"
+              (toggle)="toggleFilter(l.state, $event)"
+              (clear)="clearFilters(l.state)"
+            />
             <div class="column">
               <astex-listing-toolbar
                 [total]="l.response.meta.total"
@@ -219,6 +227,10 @@ export class ListingPage {
 
   protected changeSort(state: ListingState, sort: SortKey): void {
     this.navigate(withSort(state, sort));
+  }
+
+  protected toggleFilter(state: ListingState, { group, value }: FilterToggle): void {
+    this.navigate(withToggled(state, group, value));
   }
 
   protected clearFilters(state: ListingState): void {

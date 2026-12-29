@@ -62,6 +62,15 @@ class ProductFacetsApiTest extends TestCase
         $this->assertSame(['14"' => 0, '15,6"' => 0, '16"' => 2], $counts['attr.screen_in']);
     }
 
+    public function test_selecting_dell_keeps_the_brand_counts_and_limits_the_other_groups_to_dell(): void
+    {
+        $counts = $this->counts('category=laptopi&brand[]=dell');
+
+        $this->assertSame(['acer' => 2, 'asus' => 1, 'dell' => 2, 'hp' => 2, 'lenovo' => 2], $counts['brand']);
+        $this->assertSame(['in_stock' => 1, 'on_request' => 1], $counts['availability']);
+        $this->assertSame(['14"' => 2, '15,6"' => 0, '16"' => 0], $counts['attr.screen_in']);
+    }
+
     public function test_a_value_reduced_to_zero_stays_listed_and_active_flags_are_set(): void
     {
         $facets = collect($this->getJson('/api/products?category=laptopi&brand[]=lenovo')->json('facets'))->keyBy('key');
