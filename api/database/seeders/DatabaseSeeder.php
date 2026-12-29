@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             CatalogSeeder::class,
             PackSeeder::class,
+            ContentAssetsSeeder::class,
         ]);
     }
 }

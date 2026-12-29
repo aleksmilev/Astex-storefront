@@ -5,6 +5,7 @@ namespace App\Services\Media;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 use RuntimeException;
 
@@ -76,5 +77,38 @@ class ImageStorage
         return collect(config('media.variants'))
             ->mapWithKeys(fn (int $size, string $name) => [$name => "{$base}-{$name}.webp"])
             ->all();
+    }
+
+    /**
+     * Writes the missing WebP variants of an original that is already on the disk. Idempotent: existing
+     * files are kept. Returns the variant paths, or null when the original is gone.
+     *
+     * @return array<string, string>|null variant name => path
+     */
+    public function generateVariants(string $original): ?array
+    {
+        $disk = Storage::disk(config('media.disk'));
+
+        if (! $disk->exists($original)) {
+            return null;
+        }
+
+        $variants = $this->variantsFor($original);
+        $bytes = null;
+
+        foreach (config('media.variants') as $name => $size) {
+            if ($disk->exists($variants[$name])) {
+                continue;
+            }
+
+            $bytes ??= $disk->get($original);
+            $encoded = $this->manager()->decodeBinary($bytes)
+                ->scaleDown($size, $size)
+                ->encodeUsingFormat(Format::WEBP, quality: config('media.webp_quality'));
+
+            $disk->put($variants[$name], (string) $encoded);
+        }
+
+        return $variants;
     }
 }

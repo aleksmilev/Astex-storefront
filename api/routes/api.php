@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\PackController;
 use App\Http\Controllers\Api\ProductController;
@@ -34,6 +35,9 @@ Route::get('/health', function () {
 });
 
 Route::get('/shop-config', ShopConfigController::class)->name('api.shop-config');
+
+// Site content (segment 06): cached under the content version, see ContentCache.
+Route::get('/content', ContentController::class)->name('api.content');
 
 // Public catalog (segment 05): cached under the catalog version, see CatalogCache.
 Route::middleware(CacheCatalogResponse::class)->group(function () {

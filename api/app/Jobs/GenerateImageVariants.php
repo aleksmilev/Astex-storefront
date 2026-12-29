@@ -8,8 +8,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Format;
 
 /**
  * Creates the WebP variants (thumb/card/full) of one stored original and records them on the model.
@@ -39,25 +37,10 @@ class GenerateImageVariants implements ShouldQueue
             return;
         }
 
-        $disk = Storage::disk(config('media.disk'));
-        if (! $disk->exists($original)) {
+        $variants = $images->generateVariants($original);
+
+        if ($variants === null) {
             return;
-        }
-
-        $variants = $images->variantsFor($original);
-        $bytes = null;
-
-        foreach (config('media.variants') as $name => $size) {
-            if ($disk->exists($variants[$name])) {
-                continue;
-            }
-
-            $bytes ??= $disk->get($original);
-            $encoded = $images->manager()->decodeBinary($bytes)
-                ->scaleDown($size, $size)
-                ->encodeUsingFormat(Format::WEBP, quality: config('media.webp_quality'));
-
-            $disk->put($variants[$name], (string) $encoded);
         }
 
         // Loose comparison: jsonb does not keep key order.
