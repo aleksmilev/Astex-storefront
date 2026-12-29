@@ -4,10 +4,14 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { SearchFormComponent } from './search-form.component';
 
-@Component({ template: '<astex-search-form />', imports: [SearchFormComponent] })
+@Component({
+  selector: 'astex-test-host',
+  template: '<astex-search-form />',
+  imports: [SearchFormComponent],
+})
 class HostComponent {}
 
-@Component({ template: 'x' })
+@Component({ selector: 'astex-test-page', template: 'x' })
 class PageComponent {}
 
 describe('SearchFormComponent', () => {

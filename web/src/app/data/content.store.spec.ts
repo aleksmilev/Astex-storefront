@@ -37,11 +37,13 @@ describe('ContentStore', () => {
 
   it('stays empty and does not throw when the request fails', async () => {
     const { store, ctrl } = setup();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const loading = store.load();
     ctrl.expectOne('/api/content').flush('x', { status: 500, statusText: 'Server Error' });
     await expect(loading).resolves.toBeUndefined();
     expect(store.text('shared.phone')()).toBe('');
     expect(store.loaded()).toBe(true);
+    warn.mockRestore();
   });
 
   it('updates existing text signals when the values are replaced', () => {

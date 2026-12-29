@@ -5,6 +5,7 @@ import { filter, map } from 'rxjs';
 import { ToastOutletComponent } from '../../shared/ui/toast-outlet/toast-outlet.component';
 import { FooterComponent } from '../footer/footer.component';
 import { HeaderComponent } from '../header/header.component';
+import { NavComponent } from '../nav/nav.component';
 import { TopBarComponent } from '../top-bar/top-bar.component';
 
 /** True when the deepest active route sets `data: { hideNewsletter: true }` (cart, account, checkout ...). */
@@ -21,15 +22,23 @@ export function hidesNewsletter(root: ActivatedRouteSnapshot): boolean {
 
 /**
  * Page frame: top bar, header, nav, `<main id="main-content">`, newsletter band, footer and the toast outlet.
- * The nav arrives in task 08.3, the newsletter band in 08.8.
+ * The newsletter band arrives in 08.8.
  */
 @Component({
   selector: 'astex-shell',
-  imports: [RouterOutlet, ToastOutletComponent, TopBarComponent, HeaderComponent, FooterComponent],
+  imports: [
+    RouterOutlet,
+    ToastOutletComponent,
+    TopBarComponent,
+    HeaderComponent,
+    NavComponent,
+    FooterComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <astex-top-bar />
     <astex-header />
+    <astex-nav />
     <main id="main-content" tabindex="-1"><router-outlet /></main>
     @if (!hideNewsletter()) {
       <div class="newsletter-slot" data-slot="newsletter"></div>
