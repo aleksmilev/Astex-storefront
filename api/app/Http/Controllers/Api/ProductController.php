@@ -13,6 +13,7 @@ use App\Services\Catalog\FacetBuilder;
 use App\Services\Catalog\ProductQuery;
 use App\Services\Catalog\RelatedProducts;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
@@ -49,6 +50,26 @@ class ProductController extends Controller
                 'last_page' => max(1, (int) ceil($total / $c->perPage)),
                 'sort' => $c->sort,
             ],
+        ]);
+    }
+
+    /** "Разгледайте още": the first 4 visible in-stock products by id, minus the ids in `exclude[]`. */
+    public function recommended(Request $request, CardLoader $cards): JsonResponse
+    {
+        $exclude = collect((array) $request->query('exclude', []))
+            ->take(100)
+            ->filter(fn ($id) => is_string($id) && ctype_digit($id))
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $ids = Product::query()->visible()->inStock()
+            ->when($exclude !== [], fn ($q) => $q->whereNotIn('products.id', $exclude))
+            ->orderBy('products.id')
+            ->limit(4)
+            ->pluck('products.id');
+
+        return response()->json([
+            'data' => $cards->load($ids)->map(fn ($p) => (new ProductCardResource($p))->resolve())->all(),
         ]);
     }
 

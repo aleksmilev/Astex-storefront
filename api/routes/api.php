@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\MenuController;
+use App\Http\Controllers\Api\PackController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ShopConfigController;
 use Illuminate\Support\Facades\Auth;
@@ -37,7 +38,9 @@ Route::get('/shop-config', ShopConfigController::class)->name('api.shop-config')
 Route::group([], function () {
     Route::get('/menu', MenuController::class)->name('api.menu');
     Route::get('/products', [ProductController::class, 'index'])->name('api.products.index');
+    Route::get('/products/recommended', [ProductController::class, 'recommended'])->name('api.products.recommended');
     Route::get('/products/{slug}', [ProductController::class, 'show'])->name('api.products.show');
+    Route::get('/packs', [PackController::class, 'index'])->name('api.packs.index');
     Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('api.categories.show');
 });
 
