@@ -5,6 +5,7 @@ import { filter, map } from 'rxjs';
 import { ToastOutletComponent } from '../../shared/ui/toast-outlet/toast-outlet.component';
 import { FooterComponent } from '../footer/footer.component';
 import { HeaderComponent } from '../header/header.component';
+import { HeaderPopoverComponent } from '../header-popover/header-popover.component';
 import { NavComponent } from '../nav/nav.component';
 import { TopBarComponent } from '../top-bar/top-bar.component';
 
@@ -32,6 +33,7 @@ export function hidesNewsletter(root: ActivatedRouteSnapshot): boolean {
     TopBarComponent,
     HeaderComponent,
     NavComponent,
+    HeaderPopoverComponent,
     FooterComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +41,7 @@ export function hidesNewsletter(root: ActivatedRouteSnapshot): boolean {
     <astex-top-bar />
     <astex-header />
     <astex-nav />
+    <astex-header-popover />
     <main id="main-content" tabindex="-1"><router-outlet /></main>
     @if (!hideNewsletter()) {
       <div class="newsletter-slot" data-slot="newsletter"></div>

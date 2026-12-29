@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { isBrowser } from '../../../core/platform';
 import { IconComponent } from '../icon/icon.component';
+import { computePopoverPosition } from './position';
 
 let nextId = 0;
 
@@ -37,6 +38,7 @@ let nextId = 0;
       <section
         #dialog
         class="popover"
+        [attr.id]="dialogId()"
         role="dialog"
         aria-modal="false"
         tabindex="-1"
@@ -164,6 +166,10 @@ export class PopoverComponent {
   readonly icon = input('cart');
   /** Desktop width in px; capped at the viewport minus a 12 px gutter. */
   readonly width = input(410);
+  /** `id` of the dialog element (the anchor's `aria-controls` points at it). */
+  readonly dialogId = input<string | null>(null);
+  /** Clicks on elements matching this selector never count as "outside" (e.g. the other header actions). */
+  readonly keepOpenFor = input<string | null>(null);
 
   /** Emits when the popover wants to close. The parent sets `open` to false. */
   readonly closed = output<{ restoreFocus: boolean }>();
@@ -192,6 +198,8 @@ export class PopoverComponent {
       };
       const onClick = (e: MouseEvent) => {
         const target = e.target as Node;
+        const keep = this.keepOpenFor();
+        if (keep && (target as Element).closest?.(keep)) return;
         if (!this.dialog()?.nativeElement.contains(target) && !anchor.contains(target))
           this.close(false);
       };
@@ -237,18 +245,13 @@ export class PopoverComponent {
       return;
     }
 
-    const gutter = 12;
-    const w = el.offsetWidth;
-    const center = r.left + r.width / 2;
-    const left = Math.max(
-      gutter,
-      Math.min(center - w / 2, this.document.documentElement.clientWidth - w - gutter),
-    );
-    const top = Math.max(gutter, r.bottom + 10);
-
-    el.style.left = `${left}px`;
-    el.style.top = `${top}px`;
-    el.style.setProperty('--pointer-x', `${Math.max(20, Math.min(w - 20, center - left))}px`);
-    el.style.setProperty('--quick-max', `${Math.max(120, view.innerHeight - top - 12)}px`);
+    const pos = computePopoverPosition(r, el.offsetWidth, {
+      width: this.document.documentElement.clientWidth,
+      height: view.innerHeight,
+    });
+    el.style.left = `${pos.left}px`;
+    el.style.top = `${pos.top}px`;
+    el.style.setProperty('--pointer-x', `${pos.pointerX}px`);
+    el.style.setProperty('--quick-max', `${pos.maxHeight}px`);
   }
 }

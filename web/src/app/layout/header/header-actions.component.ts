@@ -1,23 +1,29 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { HeaderPopoverService } from '../header-popover/header-popover.service';
+import { PopoverKind } from '../header-ui.service';
 import { BasketStore } from '../../data/basket.store';
 import { FavoritesStore } from '../../data/favorites.store';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /**
  * Favorites, login and cart actions with count badges (hidden at 0). The quote list has no badge (demo).
- * Counts are 0 during SSR and fill in after `BasketStore.load()` in the browser. The popover wiring
- * (`data-preview`) arrives in task 08.4.
+ * Counts are 0 during SSR and fill in after `BasketStore.load()` in the browser. A plain click opens the
+ * popover anchored to the action. Plain `href` (no routerLink): only modifier-clicks reach the browser default,
+ * and those open the link in a new tab/window.
  */
 @Component({
   selector: 'astex-header-actions',
-  imports: [RouterLink, IconComponent],
+  imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a
       class="action"
-      routerLink="/lyubimi"
+      href="/lyubimi"
       data-preview="favorites"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="header-preview"
+      (click)="open($event, 'favorites')"
       [attr.aria-label]="'Любими (' + favorites() + ')'"
     >
       <span class="icon">
@@ -26,14 +32,26 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
       </span>
       <span class="title">Любими</span>
     </a>
-    <a class="action" routerLink="/vhod" data-preview="account">
+    <a
+      class="action"
+      href="/vhod"
+      data-preview="account"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="header-preview"
+      (click)="open($event, 'account')"
+    >
       <span class="icon"><astex-icon name="user" [size]="24" /></span>
       <span class="title">Вход</span>
     </a>
     <a
       class="action"
-      routerLink="/kolichka"
+      href="/kolichka"
       data-preview="cart"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="header-preview"
+      (click)="open($event, 'cart')"
       [attr.aria-label]="'Количка (' + cart() + ')'"
     >
       <span class="icon">
@@ -122,4 +140,11 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 export class HeaderActionsComponent {
   protected readonly favorites = inject(FavoritesStore).favoritesCount;
   protected readonly cart = inject(BasketStore).cartCount;
+  private readonly popover = inject(HeaderPopoverService);
+
+  protected open(event: MouseEvent, kind: PopoverKind): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    this.popover.toggle(kind, event.currentTarget as HTMLElement);
+  }
 }

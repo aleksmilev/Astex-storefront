@@ -20,6 +20,7 @@ export const ICONS = {
     ],
   },
   clock: { paths: ['M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2'] },
+  lock: { paths: ['M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3'] },
   mail: { paths: ['M4 6h16v12H4zM4 7l8 6 8-6'] },
   // Header
   search: { paths: ['M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20 20l-4-4'] },
