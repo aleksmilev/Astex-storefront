@@ -82,7 +82,18 @@ class MenuAndCategoryApiTest extends TestCase
             ->assertJsonPath('description', 'Бизнес лаптопи с фактура, гаранция и цена за количество.')
             ->assertJsonPath('group.name', 'Компютри и периферия')
             ->assertJsonPath('product_count', 9)
+            ->assertJsonPath('id', Category::query()->where('slug', 'laptopi')->value('id'))
             ->assertJsonStructure(['meta_title', 'meta_description', 'image']);
+    }
+
+    public function test_category_head_lists_filterable_attributes_in_order(): void
+    {
+        $keys = $this->getJson('/api/categories/laptopi')->assertOk()->json('attributes');
+
+        $this->assertSame(['cpu', 'ram_gb', 'screen_in'], array_column($keys, 'key'));
+        $this->assertSame('Процесор', $keys[0]['label']);
+
+        $this->getJson('/api/categories/monitori')->assertOk()->assertJsonPath('attributes', []);
     }
 
     public function test_page_category_answers_with_its_path(): void

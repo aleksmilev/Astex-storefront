@@ -15,6 +15,8 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly errors?: Record<string, string[]>,
+    /** The parsed JSON error body, for hints such as `{redirect: {slug}}`. */
+    readonly body?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -31,7 +33,7 @@ export function toApiError(err: unknown): ApiError {
   if (err instanceof HttpErrorResponse) {
     const body = err.error as { message?: string; errors?: Record<string, string[]> } | null;
     const message = err.status === 0 ? NETWORK_ERROR : (body?.message ?? GENERIC_ERROR);
-    return new ApiError(err.status, message, body?.errors);
+    return new ApiError(err.status, message, body?.errors, err.error);
   }
   return new ApiError(0, GENERIC_ERROR);
 }

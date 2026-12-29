@@ -18,7 +18,7 @@ Responses carry `Cache-Control: public, max-age=60` and are cached in Redis unde
 
 ## `GET /api/categories/{slug}`
 
-- Listing category: `{ kind: "listing", name, slug, description, meta_title, meta_description, group: {id, name}, image: {url, alt}|null, product_count }`.
+- Listing category: `{ id, kind: "listing", name, slug, description, meta_title, meta_description, group: {id, name}, image: {url, alt}|null, attributes: [{key, label}] (filterable, display order), product_count }`.
 - Page category: `{ "kind": "page", "path": "/izrabotka-na-saitove" }` (the storefront redirects).
 - Archived or unknown: `404 {"message": "Категорията не е намерена."}`. An old slug of a live category adds `"redirect": {"slug": "new-slug"}`.
 

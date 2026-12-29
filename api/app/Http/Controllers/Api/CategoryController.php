@@ -26,8 +26,10 @@ class CategoryController extends Controller
         }
 
         $category->loadMissing('group');
+        $filterable = $category->attributeDefinitions()->where('is_filterable', true)->get(['key', 'label']);
 
         return response()->json([
+            'id' => $category->id,
             'kind' => 'listing',
             'name' => $category->name,
             'slug' => $category->slug,
@@ -36,6 +38,8 @@ class CategoryController extends Controller
             'meta_description' => $category->meta_description,
             'group' => ['id' => $category->group->id, 'name' => $category->group->name],
             'image' => $category->imageUrl() ? ['url' => $category->imageUrl('card'), 'alt' => (string) $category->image_alt] : null,
+            // Filterable attributes in position order: the storefront needs the keys to read `?ram_gb=16` from the URL.
+            'attributes' => $filterable->map(fn ($a) => ['key' => $a->key, 'label' => $a->label])->all(),
             'product_count' => Product::query()->visible()->where('products.category_id', $category->id)->count(),
         ]);
     }
