@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductOptionChoice;
 use App\Models\ProductOptionGroup;
+use App\Models\SlugRedirect;
 use App\Observers\CatalogObserver;
 use App\Services\Pricing\PriceCalculator;
 use Filament\Support\Facades\FilamentTimezone;
@@ -36,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
 
         foreach ([
             Category::class, CategoryGroup::class, CategoryAttribute::class, Brand::class, Product::class,
-            ProductImage::class, ProductOptionGroup::class, ProductOptionChoice::class, Pack::class,
+            ProductImage::class, ProductOptionGroup::class, ProductOptionChoice::class, Pack::class, SlugRedirect::class,
         ] as $model) {
             $model::observe(CatalogObserver::class);
         }

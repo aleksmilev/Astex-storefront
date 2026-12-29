@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\CategoryAttribute;
 use App\Models\CategoryGroup;
 use App\Models\Product;
+use App\Observers\CatalogObserver;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
@@ -298,6 +299,7 @@ class CategoryWriter
         $before = $category->complements()->pluck('categories.id')->map(fn ($id) => (int) $id)->all();
 
         $category->complements()->sync(collect($ids)->mapWithKeys(fn (int $id, int $i) => [$id => ['position' => $i + 1]])->all());
+        CatalogObserver::bumpAfterCommit(); // pivot writes fire no model events
 
         return $before !== $ids;
     }

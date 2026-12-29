@@ -16,15 +16,16 @@ class CatalogObserver
 
     public function saved(Model $model): void
     {
-        self::schedule();
+        self::bumpAfterCommit();
     }
 
     public function deleted(Model $model): void
     {
-        self::schedule();
+        self::bumpAfterCommit();
     }
 
-    private static function schedule(): void
+    /** For writes that fire no model events, like syncing a pivot table. */
+    public static function bumpAfterCommit(): void
     {
         if (self::$pending) {
             return;

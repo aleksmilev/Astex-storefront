@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\PackController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ShopConfigController;
+use App\Http\Middleware\CacheCatalogResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -34,8 +35,8 @@ Route::get('/health', function () {
 
 Route::get('/shop-config', ShopConfigController::class)->name('api.shop-config');
 
-// Public catalog (segment 05). The cache middleware joins this group in Task 05.8.
-Route::group([], function () {
+// Public catalog (segment 05): cached under the catalog version, see CatalogCache.
+Route::middleware(CacheCatalogResponse::class)->group(function () {
     Route::get('/menu', MenuController::class)->name('api.menu');
     Route::get('/products', [ProductController::class, 'index'])->name('api.products.index');
     Route::get('/products/recommended', [ProductController::class, 'recommended'])->name('api.products.recommended');

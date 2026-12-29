@@ -1,8 +1,16 @@
 <?php
 
+use App\Services\Catalog\CatalogCache;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Promotions start and end on Sofia calendar dates: retire the cached catalog responses at Sofia midnight.
+Schedule::call(fn () => app(CatalogCache::class)->bump())
+    ->name('catalog-cache-bump')
+    ->dailyAt('00:00')
+    ->timezone(config('shop.business_timezone'));
