@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Middleware\BasketOwnerCookie;
 use App\Http\Middleware\EnsureAdminSessionFresh;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,6 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // SPA cookie auth: requests from the stateful domains (SANCTUM_STATEFUL_DOMAINS) use the session and CSRF.
         $middleware->statefulApi();
+
+        // The guest basket cookie must be readable and encrypted on every API request, stateful or not
+        // (curl, tests). Laravel de-duplicates these classes when the stateful group adds them too.
+        $middleware->api(append: [EncryptCookies::class, AddQueuedCookiesToResponse::class, BasketOwnerCookie::class]);
 
         // Admin session limits; also guards /api/editor/* (segment 15).
         $middleware->alias(['admin.fresh' => EnsureAdminSessionFresh::class]);
