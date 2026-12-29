@@ -37,7 +37,21 @@ final readonly class ListingCriteria
         public int $page,
         public int $perPage,
         public string $today,
+        public bool $fuzzy = false,
     ) {}
+
+    public function withFuzzy(bool $fuzzy): self
+    {
+        return new self(
+            $this->pool, $this->category, $this->query, $this->tokens, $this->filters, $this->attributes,
+            $this->sort, $this->page, $this->perPage, $this->today, $fuzzy,
+        );
+    }
+
+    public function isRankedSearch(): bool
+    {
+        return $this->pool === self::POOL_SEARCH && $this->tokens !== [];
+    }
 
     public function hasFilters(): bool
     {

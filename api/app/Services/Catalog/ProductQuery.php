@@ -30,13 +30,34 @@ class ProductQuery
         return $category->attributeDefinitions()->where('is_filterable', true)->get()->keyBy('key');
     }
 
+    public function __construct(private readonly SearchService $search) {}
+
     /** @return list<string> */
     public function tokens(string $query): array
     {
-        $text = \Normalizer::normalize(mb_strtolower(trim($query), 'UTF-8'), \Normalizer::FORM_KC);
-        $tokens = preg_split('/\s+/u', (string) $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        return $this->search->tokens($query);
+    }
 
-        return array_map(fn (string $t) => mb_substr($t, 0, 50), array_slice($tokens, 0, 8));
+    /**
+     * For a search pool: when the strict search finds nothing but the typo-tolerant one does, switch to that mode.
+     */
+    public function resolveSearch(ListingCriteria $c): ListingCriteria
+    {
+        if (! $c->isRankedSearch()) {
+            return $c;
+        }
+
+        $strict = Product::query()->visible();
+        $this->search->applyStrict($strict, $c->tokens);
+
+        if ($strict->exists()) {
+            return $c;
+        }
+
+        $fuzzy = Product::query()->visible();
+        $this->search->applyFuzzy($fuzzy, $c->tokens);
+
+        return $fuzzy->exists() ? $c->withFuzzy(true) : $c;
     }
 
     /** @return Builder<Product> The visible products of the chosen pool, before filters. */
@@ -52,7 +73,8 @@ class ProductQuery
                 $q->where('products.category_id', $c->category->id);
                 break;
             case ListingCriteria::POOL_SEARCH:
-                // Token matching arrives with the search service (Task 05.5); an empty query is all products.
+                // An empty query is all products.
+                $c->fuzzy ? $this->search->applyFuzzy($q, $c->tokens) : $this->search->applyStrict($q, $c->tokens);
                 break;
         }
 
@@ -145,6 +167,8 @@ class ProductQuery
     {
         if ($c->sort === 'price_asc' || $c->sort === 'price_desc') {
             $q->orderBySellingPrice($c->sort === 'price_desc' ? 'desc' : 'asc', $c->today);
+        } elseif ($c->isRankedSearch()) {
+            $this->search->applyRanking($q, (string) $c->query, $c->tokens);
         }
 
         return $q->orderBy('products.id');

@@ -14,7 +14,7 @@ class ProductController extends Controller
 {
     public function index(ProductListingRequest $request, ProductQuery $products, CardLoader $cards, FacetBuilder $facets): JsonResponse
     {
-        $c = $request->criteria($products);
+        $c = $products->resolveSearch($request->criteria($products));
 
         $pool = $products->pool($c);
         $poolTotal = (clone $pool)->count();
@@ -37,7 +37,7 @@ class ProductController extends Controller
                 'pool' => $c->pool,
                 'category' => $c->category ? ['name' => $c->category->name, 'slug' => $c->category->slug] : null,
                 'query' => $c->query,
-                'fuzzy' => false,
+                'fuzzy' => $c->fuzzy,
                 'total' => $total,
                 'pool_total' => $poolTotal,
                 'page' => $c->page,
