@@ -27,6 +27,10 @@ const product = {
   images: [],
   spec_lines: [],
   option_groups: [],
+  spec_table: [],
+  description: '',
+  warranty: null,
+  in_stock: true,
 } as unknown as ProductDetail;
 
 function setup(init: ResponseInit = { status: 200 }) {

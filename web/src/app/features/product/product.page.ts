@@ -15,6 +15,9 @@ import { EMPTY, catchError } from 'rxjs';
 import { ProductApi } from './product-api.service';
 import { defaultChoiceIds } from './product-options.component';
 import { ProductBuyBoxComponent } from './product-buy-box.component';
+import { ProductDeliveryComponent } from './product-delivery.component';
+import { ProductDescriptionComponent } from './product-description.component';
+import { SpecTableComponent } from './spec-table.component';
 import { ProductSummaryComponent } from './product-summary.component';
 import { ProductDetail } from './product.model';
 
@@ -32,6 +35,9 @@ import { ProductDetail } from './product.model';
     ProductGalleryComponent,
     ProductSummaryComponent,
     ProductBuyBoxComponent,
+    SpecTableComponent,
+    ProductDescriptionComponent,
+    ProductDeliveryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -65,10 +71,14 @@ import { ProductDetail } from './product.model';
         </div>
         <div class="lower">
           <div class="lower-main">
-            <section id="spec"></section>
-            <section id="desc"></section>
+            <section id="spec"><astex-spec-table [product]="p" /></section>
+            <section id="desc">
+              <astex-product-description [description]="p.description" [specLines]="p.spec_lines" />
+            </section>
           </div>
-          <section id="ship"></section>
+          <section id="ship">
+            <astex-product-delivery [inStock]="p.in_stock" [warranty]="p.warranty" />
+          </section>
         </div>
         <section id="more"></section>
         <section id="product-question"></section>
@@ -117,8 +127,7 @@ import { ProductDetail } from './product.model';
       margin-top: 32px;
     }
     #more:empty,
-    #product-question:empty,
-    .lower:not(:has(*:not(:empty))) {
+    #product-question:empty {
       display: none;
     }
     .panel.empty {
