@@ -245,6 +245,48 @@ describe('ListingPage results', () => {
     expect(TestBed.inject(Location_).path()).toBe('/katalog?marka=dell');
   });
 
+  it('removing a chip updates the URL and moves focus to the sort select', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    document.body.appendChild(harness.fixture.nativeElement);
+    const facets = [
+      {
+        key: 'brand',
+        label: 'Марка',
+        values: [
+          { value: 'dell', label: 'Dell', count: 2, active: true },
+          { value: 'hp', label: 'HP', count: 2, active: true },
+        ],
+      },
+    ];
+    await visit(harness, ctrl, '/katalog?marka=dell,hp&sort=tsena-vazh', {
+      listing: { ...LISTING(4, cards(4)), facets },
+    });
+    const el = harness.routeNativeElement!;
+    const chips = [...el.querySelectorAll<HTMLButtonElement>('astex-active-filters button')];
+    expect(chips.map((c) => c.getAttribute('aria-label'))).toEqual([
+      'Премахни филтър Dell',
+      'Премахни филтър HP',
+    ]);
+    chips[0].focus();
+    chips[0].click();
+    await clearAll(harness, ctrl);
+    expect(TestBed.inject(Location_).path()).toBe('/katalog?marka=hp&sort=tsena-vazh');
+    expect(document.activeElement).toBe(el.querySelector('select'));
+  });
+
+  it('clearing from the empty state moves focus to the count status', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    document.body.appendChild(harness.fixture.nativeElement);
+    await visit(harness, ctrl, '/katalog?marka=dell', { listing: LISTING(0) });
+    const el = harness.routeNativeElement!;
+    el.querySelector<HTMLButtonElement>('astex-empty-state button')!.click();
+    await clearAll(harness, ctrl);
+    expect(TestBed.inject(Location_).path()).toBe('/katalog');
+    expect(document.activeElement).toBe(el.querySelector('[role=status]'));
+  });
+
   it('"Изчисти" in the sidebar removes the filters and keeps the sort', async () => {
     const { ctrl } = setup();
     const harness = await RouterTestingHarness.create();

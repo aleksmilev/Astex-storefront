@@ -22,12 +22,20 @@ import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { NotFoundComponent } from '../not-found/not-found.component';
 import { CategoryHead, ListingData, SortKey } from './catalog.model';
+import { ActiveFiltersComponent, FilterRemoval } from './active-filters.component';
 import { FilterSidebarComponent, FilterToggle } from './filter-sidebar.component';
 import { ListingHeaderComponent } from './listing-header.component';
 import { listingDescription, listingSubtitle, listingTitle } from './listing-meta';
 import { ListingToolbarComponent } from './listing-toolbar.component';
 import { QuantityBannerComponent } from './quantity-banner.component';
-import { cleared, hasFilters, toQueryParams, withSort, withToggled } from './listing-query';
+import {
+  cleared,
+  hasFilters,
+  toQueryParams,
+  withSort,
+  withToggled,
+  withoutValue,
+} from './listing-query';
 import { ListingState } from './catalog.model';
 
 type PoolKind = 'all' | 'category' | 'promo' | 'search';
@@ -43,6 +51,7 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
     ListingHeaderComponent,
     ListingToolbarComponent,
     FilterSidebarComponent,
+    ActiveFiltersComponent,
     QuantityBannerComponent,
     ProductCardComponent,
     EmptyStateComponent,
@@ -75,7 +84,13 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
                 [poolTotal]="l.response.meta.pool_total"
                 [sort]="l.state.sort"
                 (sortChange)="changeSort(l.state, $event)"
-              />
+              >
+                <astex-active-filters
+                  [facets]="l.response.facets"
+                  [state]="l.state"
+                  (remove)="removeFilter(l.state, $event)"
+                />
+              </astex-listing-toolbar>
               @if (l.response.meta.total > 0) {
                 <astex-quantity-banner />
               }
@@ -97,7 +112,11 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
                     [text]="'Променете филтрите или потърсете друг продукт.'"
                   >
                     @if (filtersActive()) {
-                      <button type="button" astexBtn="secondary" (click)="clearFilters(l.state)">
+                      <button
+                        type="button"
+                        astexBtn="secondary"
+                        (click)="clearFilters(l.state, true)"
+                      >
                         Изчисти филтрите
                       </button>
                     }
@@ -215,11 +234,11 @@ export class ListingPage {
   }
 
   /** The URL for a state: attribute keys in category order, `q` kept for searches. */
-  protected navigate(state: ListingState): void {
+  protected navigate(state: ListingState): Promise<boolean> {
     const l = this.listing();
     const order = (this.head()?.attributes ?? []).map((a) => a.key);
     const q = l?.pool.kind === 'search' ? l.pool.q : undefined;
-    void this.router.navigate([], {
+    return this.router.navigate([], {
       queryParams: toQueryParams(state, order, q),
       replaceUrl: true,
     });
@@ -233,7 +252,20 @@ export class ListingPage {
     this.navigate(withToggled(state, group, value));
   }
 
-  protected clearFilters(state: ListingState): void {
-    this.navigate(cleared(state));
+  /** A chip disappears with its filter, so focus goes to the sort select. */
+  protected async removeFilter(
+    state: ListingState,
+    { group, value }: FilterRemoval,
+  ): Promise<void> {
+    await this.navigate(withoutValue(state, group, value));
+    this.toolbar()?.focusSort();
+  }
+
+  /** From the sidebar the button stays; from the empty state it vanishes, so focus moves to the count. */
+  protected async clearFilters(state: ListingState, fromEmptyState = false): Promise<void> {
+    await this.navigate(cleared(state));
+    if (fromEmptyState) {
+      this.toolbar()?.focusCount();
+    }
   }
 }

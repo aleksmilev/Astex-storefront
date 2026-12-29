@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, output, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { SortKey } from './catalog.model';
 import { SortSelectComponent } from './sort-select.component';
 
@@ -57,6 +64,11 @@ export class ListingToolbarComponent {
   readonly sortChange = output<SortKey>();
 
   private readonly sortSelect = viewChild.required(SortSelectComponent);
+  private readonly count = viewChild.required<ElementRef<HTMLElement>>('count');
+
+  focusCount(): void {
+    this.count().nativeElement.focus();
+  }
 
   focusSort(): void {
     this.sortSelect().focus();
