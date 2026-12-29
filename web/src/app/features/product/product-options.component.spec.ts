@@ -50,6 +50,8 @@ function setup(groups = GROUPS) {
 }
 
 describe('ProductOptionsComponent', () => {
+  afterEach(() => (document.cookie = 'astex_vat=0; Path=/'));
+
   it('selects the first choice of every group by default', () => {
     const { pressed, el } = setup();
     expect(pressed()).toEqual(['16 GB', '512 GB SSD']);

@@ -12,6 +12,7 @@ import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.compo
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { ProductGalleryComponent } from '../../shared/ui/gallery/product-gallery.component';
 import { defaultChoiceIds } from './product-options.component';
+import { ProductBuyBoxComponent } from './product-buy-box.component';
 import { ProductSummaryComponent } from './product-summary.component';
 import { ProductDetail } from './product.model';
 
@@ -28,6 +29,7 @@ import { ProductDetail } from './product.model';
     ButtonComponent,
     ProductGalleryComponent,
     ProductSummaryComponent,
+    ProductBuyBoxComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -52,7 +54,11 @@ import { ProductDetail } from './product.model';
             [product]="p"
             (selectionChange)="selectedChoiceIds.set($event)"
           />
-          <div class="detail-buy"></div>
+          <astex-product-buy-box
+            class="detail-buy"
+            [product]="p"
+            [selectedChoiceIds]="selectedChoiceIds()"
+          />
         </div>
         <div class="lower">
           <div class="lower-main">
