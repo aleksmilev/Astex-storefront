@@ -21,6 +21,7 @@
     .astex-info-preview ul { list-style: disc; padding-left: 1.25rem; }
     .astex-info-preview ol { list-style: decimal; padding-left: 1.25rem; }
     .astex-info-preview th, .astex-info-preview td { border: 1px solid rgba(128,128,128,.3); padding: .25rem .5rem; text-align: left; }
+    .astex-subheading { margin-top: .5rem; font-weight: 600; }
     .astex-home-row { display: flex; align-items: center; gap: .75rem; }
     .astex-price s { opacity: .6; margin-left: .25rem; font-size: .875rem; }
     .astex-price small { opacity: .7; }
