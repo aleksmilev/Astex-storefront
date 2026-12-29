@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             PackSeeder::class,
             ContentAssetsSeeder::class,
             InfoPagesSeeder::class,
+            HomeLayoutSeeder::class,
         ]);
     }
 }

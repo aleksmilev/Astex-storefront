@@ -13,6 +13,7 @@ use App\Models\ProductOptionChoice;
 use App\Models\ProductOptionGroup;
 use App\Models\SlugRedirect;
 use App\Observers\CatalogObserver;
+use App\Observers\ProductHomeListObserver;
 use App\Services\Content\HtmlSanitizer;
 use App\Services\Pricing\PriceCalculator;
 use Filament\Support\Facades\FilamentTimezone;
@@ -43,5 +44,7 @@ class AppServiceProvider extends ServiceProvider
         ] as $model) {
             $model::observe(CatalogObserver::class);
         }
+
+        Product::observe(ProductHomeListObserver::class);
     }
 }
