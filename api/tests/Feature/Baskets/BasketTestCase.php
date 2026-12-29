@@ -6,6 +6,7 @@ use App\Enums\BasketKind;
 use App\Models\Basket;
 use App\Models\BasketItem;
 use App\Models\Product;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Tests\Support\SeedsDemoCatalog;
 use Tests\TestCase;
@@ -65,6 +66,15 @@ abstract class BasketTestCase extends TestCase
             'config_key' => implode('-', $choiceIds),
             'qty' => $qty,
         ]);
+    }
+
+    /** Extra visible products with SKUs that cannot collide with the demo catalog (the factory's random AX-#### can). */
+    protected function fillerProducts(int $count): Collection
+    {
+        return Product::factory()
+            ->count($count)
+            ->sequence(fn ($s) => ['sku' => 'ZZ-'.$s->index, 'slug' => 'filler-zz-'.$s->index])
+            ->create();
     }
 
     protected function asGuest(): static

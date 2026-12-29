@@ -4,11 +4,13 @@ use App\Http\Controllers\Api\BasketController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ContentController;
+use App\Http\Controllers\Api\FavoritesController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\InfoPageController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\PackController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ShopConfigController;
 use App\Http\Middleware\CacheCatalogResponse;
 use Illuminate\Support\Facades\Auth;
@@ -63,6 +65,13 @@ Route::middleware('throttle:baskets')->group(function () {
     Route::post('/cart/items', [CartController::class, 'store'])->name('api.cart.store');
     Route::patch('/cart/items/{item}', [CartController::class, 'update'])->whereNumber('item')->name('api.cart.update');
     Route::delete('/cart/items/{item}', [CartController::class, 'destroy'])->whereNumber('item')->name('api.cart.destroy');
+
+    Route::post('/quote/items', [QuoteController::class, 'store'])->name('api.quote.store');
+    Route::patch('/quote/items/{item}', [QuoteController::class, 'update'])->whereNumber('item')->name('api.quote.update');
+    Route::delete('/quote/items/{item}', [QuoteController::class, 'destroy'])->whereNumber('item')->name('api.quote.destroy');
+
+    Route::post('/favorites/{product}', [FavoritesController::class, 'store'])->whereNumber('product')->name('api.favorites.store');
+    Route::delete('/favorites/{product}', [FavoritesController::class, 'destroy'])->whereNumber('product')->name('api.favorites.destroy');
 });
 
 /*

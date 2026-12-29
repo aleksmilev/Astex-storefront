@@ -207,7 +207,7 @@ class CartApiTest extends BasketTestCase
     public function test_the_101st_line_is_refused(): void
     {
         $cart = $this->basket(BasketKind::Cart);
-        Product::factory()->count(100)->create()->each(
+        $this->fillerProducts(100)->each(
             fn (Product $p) => BasketItem::create([
                 'basket_id' => $cart->id, 'item_type' => 'product', 'product_id' => $p->id, 'config_key' => '', 'qty' => 1,
             ]),

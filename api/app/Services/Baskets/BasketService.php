@@ -95,6 +95,47 @@ class BasketService
         });
     }
 
+    /** Adds a visible product to the favorites. Idempotent. */
+    public function addFavorite(BasketOwner $owner, int $productId): void
+    {
+        $product = Product::query()->with('category')->find($productId);
+
+        if ($product === null || ! BasketPricer::isVisible($product)) {
+            $this->fail('product_id', BasketPricer::NOT_AVAILABLE);
+        }
+
+        $owner->ensureToken();
+
+        DB::transaction(function () use ($owner, $product) {
+            $basket = $this->lockedBasket($owner, BasketKind::Favorites);
+
+            $basket->items()->firstOrCreate(
+                ['item_type' => BasketItem::TYPE_PRODUCT, 'product_id' => $product->id, 'pack_id' => null, 'config_key' => ''],
+                ['choice_ids' => [], 'qty' => 1],
+            );
+
+            $basket->forceFill(['last_activity_at' => now()])->save();
+        });
+    }
+
+    /** Removes a product from the favorites. Idempotent: an unknown product or a missing basket is not an error. */
+    public function removeFavorite(BasketOwner $owner, int $productId): void
+    {
+        $basket = $this->findBasket($owner, BasketKind::Favorites);
+
+        if ($basket === null) {
+            return;
+        }
+
+        DB::transaction(function () use ($basket, $productId) {
+            $basket = Basket::query()->whereKey($basket->id)->lockForUpdate()->firstOrFail();
+            $basket->items()->where('product_id', $productId)->delete();
+            $basket->forceFill(['last_activity_at' => now()])->save();
+        });
+
+        $owner->ensureToken();
+    }
+
     /** Empties a basket, e.g. after a quote is submitted or an order is placed. */
     public function clear(BasketOwner $owner, BasketKind $kind): void
     {
