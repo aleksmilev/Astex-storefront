@@ -45,6 +45,8 @@ describe('NewsletterBandComponent', () => {
     expect(hp.tabIndex).toBe(-1);
     expect(hp.getAttribute('autocomplete')).toBe('off');
     expect(el.querySelector('button')?.textContent).toBe('Абонирай се');
+    // purple background: the lime focus outline of the dark areas applies
+    expect(el.querySelector('.band')?.classList.contains('on-dark')).toBe(true);
   });
 
   it('an invalid email calls reportValidity and sends nothing', () => {

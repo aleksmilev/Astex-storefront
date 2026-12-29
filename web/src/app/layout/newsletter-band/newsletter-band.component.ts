@@ -16,7 +16,7 @@ const GENERIC_ERROR = 'Възникна грешка. Опитайте отно�
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="band" aria-labelledby="newsletter-title">
+    <section class="band on-dark" aria-labelledby="newsletter-title">
       <div class="container inner">
         <div class="copy">
           <h2 id="newsletter-title">Оферти и нови цени по имейл</h2>
