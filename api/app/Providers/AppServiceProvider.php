@@ -13,6 +13,7 @@ use App\Models\ProductOptionChoice;
 use App\Models\ProductOptionGroup;
 use App\Models\SlugRedirect;
 use App\Observers\CatalogObserver;
+use App\Services\Content\HtmlSanitizer;
 use App\Services\Pricing\PriceCalculator;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PriceCalculator::class);
+        $this->app->singleton(HtmlSanitizer::class);
     }
 
     /**
