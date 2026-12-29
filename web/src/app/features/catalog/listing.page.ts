@@ -1,25 +1,52 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
-import { catchError, map, of, switchMap } from 'rxjs';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+} from '@angular/router';
+import { filter, map } from 'rxjs';
 import { SeoService } from '../../core/seo/seo.service';
+import { ProductCardComponent } from '../../shared/product/product-card.component';
+import { ButtonComponent } from '../../shared/ui/button/button.component';
+import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { NotFoundComponent } from '../not-found/not-found.component';
-import { CatalogApi } from './catalog-api.service';
-import { CategoryHead, ListingResponse, Pool } from './catalog.model';
+import { CategoryHead, ListingData, SortKey } from './catalog.model';
 import { ListingHeaderComponent } from './listing-header.component';
 import { listingDescription, listingSubtitle, listingTitle } from './listing-meta';
-import { parseListingUrl } from './listing-query';
+import { ListingToolbarComponent } from './listing-toolbar.component';
+import { QuantityBannerComponent } from './quantity-banner.component';
+import { cleared, hasFilters, toQueryParams, withSort } from './listing-query';
+import { ListingState } from './catalog.model';
 
 type PoolKind = 'all' | 'category' | 'promo' | 'search';
 
 /**
- * The four listings: all products, a category, promotions and search results. The pool comes from the route
- * (`data.pool`; the title is the route's), the filter/sort/page state from the query string. The category head arrives from
- * `categoryResolver` (null = unknown or archived category: 404 page).
+ * The four listings: all products, a category, promotions and search results. The route resolvers hand over the
+ * category head (null = unknown or archived: 404 page) and the products for the current URL (`ListingData`);
+ * they run again on every query-string change. The title is the route's.
  */
 @Component({
   selector: 'astex-listing-page',
-  imports: [ListingHeaderComponent, NotFoundComponent],
+  imports: [
+    ListingHeaderComponent,
+    ListingToolbarComponent,
+    QuantityBannerComponent,
+    ProductCardComponent,
+    EmptyStateComponent,
+    ButtonComponent,
+    NotFoundComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (missing()) {
@@ -32,10 +59,45 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
           [intro]="head()?.description ?? ''"
           [categoryId]="head()?.id ?? null"
         />
-        @if (result(); as r) {
-          <p class="count" role="status" aria-live="polite">
-            {{ r.meta.total }} от {{ r.meta.pool_total }} продукта
-          </p>
+        @if (listing(); as l) {
+          <div class="layout">
+            <div class="column">
+              <astex-listing-toolbar
+                [total]="l.response.meta.total"
+                [poolTotal]="l.response.meta.pool_total"
+                [sort]="l.state.sort"
+                (sortChange)="changeSort(l.state, $event)"
+              />
+              @if (l.response.meta.total > 0) {
+                <astex-quantity-banner />
+              }
+              <section
+                id="catalog-results"
+                [attr.aria-busy]="loading()"
+                [class.is-loading]="loading()"
+              >
+                @if (l.response.data.length) {
+                  <div id="catalog-grid" class="catalog-grid">
+                    @for (card of l.response.data; track card.id) {
+                      <astex-product-card [card]="card" />
+                    }
+                  </div>
+                } @else {
+                  <astex-empty-state
+                    icon="search"
+                    [title]="'Няма намерени продукти'"
+                    [text]="'Променете филтрите или потърсете друг продукт.'"
+                  >
+                    @if (filtersActive()) {
+                      <button type="button" astexBtn="secondary" (click)="clearFilters(l.state)">
+                        Изчисти филтрите
+                      </button>
+                    }
+                  </astex-empty-state>
+                }
+              </section>
+            </div>
+          </div>
         }
       </div>
     }
@@ -44,77 +106,122 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
     .page {
       padding-block: 8px 56px;
     }
-    .count {
-      margin: 20px 0 0;
-      color: var(--muted);
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .column {
+      flex: 999 1 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+      gap: 20px;
+    }
+    #catalog-results {
+      transition: opacity 0.15s;
+    }
+    #catalog-results.is-loading {
+      opacity: 0.6;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #catalog-results {
+        transition: none;
+      }
+    }
+    @media (max-width: 760px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+    @media (max-width: 400px) {
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
     }
   `,
 })
 export class ListingPage {
-  /** Bound from the route data / resolver. */
+  /** Bound from the route data and the resolvers. */
   readonly poolKind = input.required<PoolKind>({ alias: 'pool' });
   readonly category = input<CategoryHead | null>(null);
+  readonly listing = input<ListingData | null>(null);
 
-  private readonly route = inject(ActivatedRoute);
-  private readonly catalog = inject(CatalogApi);
+  private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
 
-  private readonly slug = toSignal(
-    this.route.paramMap.pipe(map((p) => p.get('categorySlug') ?? '')),
-    { initialValue: this.route.snapshot.paramMap.get('categorySlug') ?? '' },
-  );
-  private readonly query = toSignal(this.route.queryParamMap, {
-    initialValue: this.route.snapshot.queryParamMap,
-  });
+  protected readonly toolbar = viewChild(ListingToolbarComponent);
 
   protected readonly head = computed(() =>
     this.poolKind() === 'category' ? this.category() : null,
   );
   protected readonly missing = computed(() => this.poolKind() === 'category' && !this.category());
 
-  protected readonly pool = computed<Pool>(() => {
-    switch (this.poolKind()) {
-      case 'category':
-        return { kind: 'category', slug: this.slug() };
-      case 'search':
-        return { kind: 'search', q: (this.query().get('q') ?? '').trim() };
-      case 'promo':
-        return { kind: 'promo' };
-      default:
-        return { kind: 'all' };
-    }
+  protected readonly title = computed(() => {
+    const l = this.listing();
+    return listingTitle(
+      l?.pool ?? { kind: this.poolKind() === 'category' ? 'category' : 'all', slug: '' },
+      this.head(),
+    );
+  });
+  protected readonly subtitle = computed(() => {
+    const l = this.listing();
+    return l ? listingSubtitle(l.pool) : '';
+  });
+  protected readonly filtersActive = computed(() => {
+    const l = this.listing();
+    return l ? hasFilters(l.state) : false;
   });
 
-  protected readonly title = computed(() => listingTitle(this.pool(), this.head()));
-  protected readonly subtitle = computed(() => listingSubtitle(this.pool()));
-
-  private readonly state = computed(() => {
-    const keys = (this.head()?.attributes ?? []).map((a) => a.key);
-    const params: Record<string, string | string[]> = {};
-    for (const key of this.query().keys) {
-      params[key] = this.query().getAll(key);
-    }
-    return parseListingUrl(params, keys);
-  });
-
-  protected readonly result = toSignal<ListingResponse | undefined>(
-    toObservable(
-      computed(() => ({ pool: this.pool(), state: this.state(), skip: this.missing() })),
-    ).pipe(
-      switchMap(({ pool, state, skip }) =>
-        skip
-          ? of(undefined)
-          : this.catalog.listProducts(pool, state).pipe(catchError(() => of(undefined))),
+  /** True while a navigation to another filter/sort/page of this listing is under way. */
+  protected readonly loading = toSignal(
+    this.router.events.pipe(
+      filter(
+        (e) =>
+          e instanceof NavigationStart ||
+          e instanceof NavigationEnd ||
+          e instanceof NavigationCancel ||
+          e instanceof NavigationError,
       ),
+      map((e) => e instanceof NavigationStart),
     ),
+    { initialValue: false },
   );
 
   constructor() {
     effect(() => {
-      if (this.missing()) {
+      const l = this.listing();
+      if (this.missing() || !l) {
         return;
       }
-      this.seo.setDescription(listingDescription(this.pool(), this.head()));
+      this.seo.setDescription(listingDescription(l.pool, this.head()));
     });
+  }
+
+  /** The URL for a state: attribute keys in category order, `q` kept for searches. */
+  protected navigate(state: ListingState): void {
+    const l = this.listing();
+    const order = (this.head()?.attributes ?? []).map((a) => a.key);
+    const q = l?.pool.kind === 'search' ? l.pool.q : undefined;
+    void this.router.navigate([], {
+      queryParams: toQueryParams(state, order, q),
+      replaceUrl: true,
+    });
+  }
+
+  protected changeSort(state: ListingState, sort: SortKey): void {
+    this.navigate(withSort(state, sort));
+  }
+
+  protected clearFilters(state: ListingState): void {
+    this.navigate(cleared(state));
   }
 }

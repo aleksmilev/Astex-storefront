@@ -82,3 +82,10 @@ export type CategoryResult =
   | { kind: 'page'; path: string }
   | { kind: 'renamed'; slug: string }
   | { kind: 'missing' };
+
+/** What the route resolver hands the page: the response together with the pool and state it was loaded for. */
+export interface ListingData {
+  pool: Pool;
+  state: ListingState;
+  response: ListingResponse;
+}

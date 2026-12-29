@@ -1,9 +1,16 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, RedirectCommand, ResolveFn, Router } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  CanActivateFn,
+  RedirectCommand,
+  ResolveFn,
+  Router,
+} from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { HttpStatusService } from '../../core/ssr/http-status.service';
 import { CatalogApi } from './catalog-api.service';
-import { CategoryHead } from './catalog.model';
+import { CategoryHead, ListingData, Pool } from './catalog.model';
+import { parseListingUrl } from './listing-query';
 import { listingTitle, resolveCategoryOutcome } from './listing-meta';
 
 /**
@@ -49,4 +56,50 @@ export const categoryTitle: ResolveFn<string> = (route) =>
 export const searchGuard: CanActivateFn = (route) => {
   const q = route.queryParamMap.get('q')?.trim();
   return q ? true : inject(HttpStatusService).redirect(302, '/katalog');
+};
+
+/** The pool of a listing route: `data.pool` plus the category slug or the search text. */
+export function poolOf(route: ActivatedRouteSnapshot): Pool {
+  switch (route.data['pool']) {
+    case 'category':
+      return { kind: 'category', slug: route.paramMap.get('categorySlug') ?? '' };
+    case 'search':
+      return { kind: 'search', q: (route.queryParamMap.get('q') ?? '').trim() };
+    case 'promo':
+      return { kind: 'promo' };
+    default:
+      return { kind: 'all' };
+  }
+}
+
+/** The URL's filter state. Attribute keys come from the category head (the parent route resolved it). */
+export function stateOf(route: ActivatedRouteSnapshot) {
+  const head = route.data['category'] as CategoryHead | null | undefined;
+  const params: Record<string, string[]> = {};
+  for (const key of route.queryParamMap.keys) {
+    params[key] = route.queryParamMap.getAll(key);
+  }
+  return parseListingUrl(
+    params,
+    (head?.attributes ?? []).map((a) => a.key),
+  );
+}
+
+/**
+ * Loads the products for the URL. Runs again on every query-string change, so the page always renders a
+ * consistent pool + state + response, and the first (server) render already has the data. `null` when the
+ * category is missing (the page shows the 404 page) or the API failed.
+ */
+export const listingResolver: ResolveFn<ListingData | null> = (route) => {
+  const pool = poolOf(route);
+  if (pool.kind === 'category' && !route.data['category']) {
+    return of(null);
+  }
+  const state = stateOf(route);
+  return inject(CatalogApi)
+    .listProducts(pool, state)
+    .pipe(
+      map((response): ListingData | null => ({ pool, state, response })),
+      catchError(() => of(null)),
+    );
 };

@@ -7,6 +7,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { card } from '../../shared/product/product.spec-helpers';
 import { AstexTitleStrategy } from '../../core/title/astex-title-strategy';
 
 const HEAD = {
@@ -20,8 +21,8 @@ const HEAD = {
   attributes: [{ key: 'ram_gb', label: 'Памет (RAM)' }],
   product_count: 9,
 };
-const LISTING = (total = 9) => ({
-  data: [],
+const LISTING = (total = 9, data: object[] = []) => ({
+  data,
   facets: [],
   meta: { total, pool_total: 9, page: 1, per_page: 24, last_page: 1, query: null },
 });
@@ -39,23 +40,49 @@ function setup(init: { status?: number } | null = null) {
   return { ctrl: TestBed.inject(HttpTestingController), init };
 }
 
-const flushCategory = async (ctrl: HttpTestingController, body: object, status = 200) => {
-  const req = await vi.waitFor(() => ctrl.expectOne('/api/categories/laptopi'));
-  req.flush(body, { status, statusText: 'x' });
-};
+type Reply = [object, number?];
+interface Replies {
+  category?: Reply;
+  /** Called per category request (the redirect tests visit two slugs). */
+  categories?: Record<string, Reply>;
+  listing?: object;
+}
+
+/** Navigates and answers every API request until the navigation settles. */
+async function visit(
+  harness: RouterTestingHarness,
+  ctrl: HttpTestingController,
+  url: string,
+  replies: Replies = {},
+): Promise<{ products: string[] }> {
+  const products: string[] = [];
+  let done = false;
+  const nav = harness.navigateByUrl(url).finally(() => (done = true));
+  while (!done) {
+    for (const req of ctrl.match(() => true)) {
+      const u = req.request.urlWithParams;
+      if (req.request.url.startsWith('/api/categories/')) {
+        const slug = req.request.url.split('/').pop()!;
+        const [body, status = 200] = replies.categories?.[slug] ?? replies.category ?? [HEAD];
+        req.flush(body, { status, statusText: 'x' });
+      } else {
+        products.push(u);
+        req.flush(replies.listing ?? LISTING());
+      }
+    }
+    await new Promise((r) => setTimeout(r));
+  }
+  await nav;
+  harness.detectChanges();
+  return { products };
+}
 
 describe('ListingPage', () => {
   it('shows the category header, intro and count, and sets title and description', async () => {
     const { ctrl } = setup();
     const harness = await RouterTestingHarness.create();
-    const nav = harness.navigateByUrl('/katalog/laptopi');
-    await flushCategory(ctrl, HEAD);
-    await nav;
-    harness.detectChanges();
-    const list = ctrl.expectOne((r) => r.url === '/api/products');
-    expect(list.request.params.get('category')).toBe('laptopi');
-    list.flush(LISTING());
-    harness.detectChanges();
+    const { products } = await visit(harness, ctrl, '/katalog/laptopi');
+    expect(products).toEqual(['/api/products?category=laptopi&per_page=24']);
 
     const el = harness.routeNativeElement!;
     expect(el.querySelector('h1')!.textContent).toBe('Лаптопи');
@@ -75,10 +102,7 @@ describe('ListingPage', () => {
   it('shows no intro without a description and no subtitle for promotions', async () => {
     const { ctrl } = setup();
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/promotsii');
-    harness.detectChanges();
-    ctrl.expectOne((r) => r.url === '/api/products').flush(LISTING(5));
-    harness.detectChanges();
+    await visit(harness, ctrl, '/promotsii', { listing: LISTING(5) });
     const el = harness.routeNativeElement!;
     expect(el.querySelector('h1')!.textContent).toBe('Промоции');
     expect(el.querySelector('.subtitle')).toBeNull();
@@ -89,9 +113,8 @@ describe('ListingPage', () => {
   it('search shows the query as the subtitle', async () => {
     const { ctrl } = setup();
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/tarsene?q=dell');
-    harness.detectChanges();
-    expect(ctrl.expectOne((r) => r.url === '/api/products').request.params.get('q')).toBe('dell');
+    const { products } = await visit(harness, ctrl, '/tarsene?q=dell');
+    expect(products[0]).toContain('q=dell');
     expect(harness.routeNativeElement!.querySelector('.subtitle')!.textContent).toContain(
       'За „dell“',
     );
@@ -100,25 +123,25 @@ describe('ListingPage', () => {
   it('renders the 404 page and status for an unknown category', async () => {
     const { ctrl, init } = setup({});
     const harness = await RouterTestingHarness.create();
-    const nav = harness.navigateByUrl('/katalog/laptopi');
-    await flushCategory(ctrl, { message: 'x' }, 404);
-    await nav;
-    harness.detectChanges();
+    const { products } = await visit(harness, ctrl, '/katalog/laptopi', {
+      category: [{ message: 'x' }, 404],
+    });
     expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toBe(
       'Страницата не е намерена',
     );
     expect(init!.status).toBe(404);
-    ctrl.expectNone((r) => r.url === '/api/products');
+    expect(products).toEqual([]);
   });
 
   it('redirects an old slug with 301 and keeps the query string', async () => {
     const { ctrl, init } = setup({});
     const harness = await RouterTestingHarness.create();
-    const nav = harness.navigateByUrl('/katalog/laptopi?marka=dell');
-    await flushCategory(ctrl, { message: 'x', redirect: { slug: 'novi-laptopi' } }, 404);
-    const target = await vi.waitFor(() => ctrl.expectOne('/api/categories/novi-laptopi'));
-    target.flush({ ...HEAD, slug: 'novi-laptopi' });
-    await nav;
+    await visit(harness, ctrl, '/katalog/laptopi?marka=dell', {
+      categories: {
+        laptopi: [{ message: 'x', redirect: { slug: 'novi-laptopi' } }, 404],
+        'novi-laptopi': [{ ...HEAD, slug: 'novi-laptopi' }],
+      },
+    });
     expect(TestBed.inject(Location_).path()).toBe('/katalog/novi-laptopi?marka=dell');
     expect(init!.status).toBe(301);
   });
@@ -126,9 +149,9 @@ describe('ListingPage', () => {
   it('redirects a page category with 301', async () => {
     const { ctrl, init } = setup({});
     const harness = await RouterTestingHarness.create();
-    const nav = harness.navigateByUrl('/katalog/laptopi');
-    await flushCategory(ctrl, { kind: 'page', path: '/izrabotka-na-saitove' });
-    await nav;
+    await visit(harness, ctrl, '/katalog/laptopi', {
+      category: [{ kind: 'page', path: '/izrabotka-na-saitove' }],
+    });
     expect(TestBed.inject(Location_).path()).toBe('/izrabotka-na-saitove');
     expect(init!.status).toBe(301);
   });
@@ -136,9 +159,100 @@ describe('ListingPage', () => {
   it('redirects a blank search to /katalog with 302', async () => {
     const { ctrl, init } = setup({});
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/tarsene?q=%20');
+    await visit(harness, ctrl, '/tarsene?q=%20');
     expect(TestBed.inject(Location_).path()).toBe('/katalog');
     expect(init!.status).toBe(302);
-    ctrl.match((r) => r.url === '/api/products').forEach((r) => r.flush(LISTING()));
   });
 });
+
+describe('ListingPage results', () => {
+  const cards = (n: number) =>
+    Array.from({ length: n }, (_, i) => card({ id: i + 1, sku: `AX-${i}`, slug: `p-${i}` }));
+
+  it('renders a card per product and the banner with its link', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog', { listing: LISTING(3, cards(3)) });
+    const el = harness.routeNativeElement!;
+    expect(el.querySelectorAll('#catalog-grid astex-product-card')).toHaveLength(3);
+    expect(el.querySelector('[role=status]')!.textContent).toContain('3 от 9 продукта');
+    const banner = el.querySelector('astex-quantity-banner')!;
+    expect(banner.textContent).toContain('Нужни са ви 5 или повече бройки от един модел?');
+    expect(banner.querySelector('a')!.getAttribute('href')).toBe('/info/kak-rabotim');
+  });
+
+  it('shows the empty state without the clear button or the banner when nothing is filtered', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/tarsene?q=zzzz', {
+      listing: { ...LISTING(0), meta: { ...LISTING(0).meta, pool_total: 0 } },
+    });
+    const el = harness.routeNativeElement!;
+    expect(el.querySelector('astex-empty-state h2')!.textContent).toBe('Няма намерени продукти');
+    expect(el.textContent).toContain('Променете филтрите или потърсете друг продукт.');
+    expect(el.querySelector('astex-empty-state button')).toBeNull();
+    expect(el.querySelector('astex-quantity-banner')).toBeNull();
+    expect(el.querySelector('[role=status]')!.textContent).toContain('0 от 0 продукта');
+  });
+
+  it('offers "Изчисти филтрите" when filters are active and clears them, keeping the sort', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog?marka=dell&sort=tsena-vazh', {
+      listing: LISTING(0),
+    });
+    const el = harness.routeNativeElement!;
+    const button = el.querySelector<HTMLButtonElement>('astex-empty-state button')!;
+    expect(button.textContent!.trim()).toBe('Изчисти филтрите');
+    button.click();
+    await clearAll(harness, ctrl);
+    expect(TestBed.inject(Location_).path()).toBe('/katalog?sort=tsena-vazh');
+  });
+
+  it('changing the sort updates the URL, drops the page and does not add a history entry', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog?marka=dell&stranitsa=2', {
+      listing: LISTING(30, cards(2)),
+    });
+    const location = TestBed.inject(Location_);
+    const before = history.length;
+    const select = harness.routeNativeElement!.querySelector<HTMLSelectElement>('select')!;
+    select.value = 'price_asc';
+    select.dispatchEvent(new Event('change'));
+    await clearAll(harness, ctrl);
+    expect(location.path()).toBe('/katalog?marka=dell&sort=tsena-vazh');
+    expect(history.length).toBe(before);
+  });
+
+  it('marks the results busy while a navigation is under way', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog', { listing: LISTING(3, cards(3)) });
+    const results = () => harness.routeNativeElement!.querySelector('#catalog-results')!;
+    expect(results().getAttribute('aria-busy')).toBe('false');
+
+    const select = harness.routeNativeElement!.querySelector<HTMLSelectElement>('select')!;
+    select.value = 'price_desc';
+    select.dispatchEvent(new Event('change'));
+    const pending = await vi.waitFor(() => ctrl.expectOne((r) => r.url === '/api/products'));
+    harness.detectChanges();
+    expect(results().getAttribute('aria-busy')).toBe('true');
+    expect(results().classList.contains('is-loading')).toBe(true);
+    // The old cards stay on screen until the new response arrives.
+    expect(results().querySelectorAll('astex-product-card')).toHaveLength(3);
+
+    pending.flush(LISTING(3, cards(3)));
+    await clearAll(harness, ctrl);
+    expect(results().getAttribute('aria-busy')).toBe('false');
+  });
+});
+
+/** Answers pending listing requests until the router is idle. */
+async function clearAll(harness: RouterTestingHarness, ctrl: HttpTestingController) {
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r));
+    ctrl.match((r) => r.url === '/api/products').forEach((r) => r.flush(LISTING(3)));
+  }
+  harness.detectChanges();
+}

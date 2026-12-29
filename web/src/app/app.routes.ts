@@ -1,7 +1,12 @@
 import { isDevMode } from '@angular/core';
 import { Route, Routes } from '@angular/router';
 import { homeResolver } from './features/home/home.resolver';
-import { categoryResolver, categoryTitle, searchGuard } from './features/catalog/listing.resolvers';
+import {
+  categoryResolver,
+  categoryTitle,
+  listingResolver,
+  searchGuard,
+} from './features/catalog/listing.resolvers';
 import { infoResolver, infoTitle } from './features/info/info.resolver';
 
 const listingPage = () => import('./features/catalog/listing.page').then((m) => m.ListingPage);
@@ -62,21 +67,40 @@ export const routes: Routes = [
     title: 'Всички продукти',
     loadComponent: listingPage,
     data: { pool: 'all' },
+    resolve: { listing: listingResolver },
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
   },
   {
+    // Componentless parent: the category (and the title) resolve once per slug; the child inherits the data and
+    // reloads the products on every query-string change.
     path: 'katalog/:categorySlug',
     title: categoryTitle,
-    loadComponent: listingPage,
-    data: { pool: 'category' },
     resolve: { category: categoryResolver },
+    children: [
+      {
+        path: '',
+        loadComponent: listingPage,
+        data: { pool: 'category' },
+        resolve: { listing: listingResolver },
+        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+      },
+    ],
   },
-  { path: 'promotsii', title: 'Промоции', loadComponent: listingPage, data: { pool: 'promo' } },
+  {
+    path: 'promotsii',
+    title: 'Промоции',
+    loadComponent: listingPage,
+    data: { pool: 'promo' },
+    resolve: { listing: listingResolver },
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+  },
   {
     path: 'tarsene',
     title: 'Резултати от търсене',
     loadComponent: listingPage,
     data: { pool: 'search' },
     canActivate: [searchGuard],
+    resolve: { listing: listingResolver },
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
   },
   page('produkt/:slug', 'Продукт'),
