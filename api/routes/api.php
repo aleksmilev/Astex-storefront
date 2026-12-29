@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\FavoritesController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\InfoPageController;
 use App\Http\Controllers\Api\MenuController;
+use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\PackController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\QuoteController;
@@ -73,6 +74,11 @@ Route::middleware('throttle:baskets')->group(function () {
     Route::post('/favorites/{product}', [FavoritesController::class, 'store'])->whereNumber('product')->name('api.favorites.store');
     Route::delete('/favorites/{product}', [FavoritesController::class, 'destroy'])->whereNumber('product')->name('api.favorites.destroy');
 });
+
+// Newsletter: the subscribe form is rate limited; the email links are plain redirects to /abonament.
+Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:public-forms')->name('api.newsletter.store');
+Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])->name('api.newsletter.confirm');
+Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('api.newsletter.unsubscribe');
 
 /*
  * STUB (segment 02): lets the storefront and the tests check that the admin session cookie reaches /api.

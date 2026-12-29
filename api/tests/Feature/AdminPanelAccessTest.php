@@ -55,11 +55,11 @@ class AdminPanelAccessTest extends TestCase
         $groups = collect(Filament::getNavigation())->keyBy(fn ($g) => $g->getLabel());
 
         $this->assertSame(
-            ['Продукти', 'Категории', 'Начална страница', 'Информационни страници', 'Текстове на сайта', 'Промоции', 'Пакети', 'Поръчки', 'Запитвания'],
+            ['Продукти', 'Категории', 'Начална страница', 'Информационни страници', 'Текстове на сайта', 'Промоции', 'Пакети', 'Поръчки', 'Запитвания', 'Абонати за бюлетина'],
             collect($groups[Nav::GROUP_SHOP]->getItems())->map->getLabel()->values()->all(),
         );
         $this->assertSame(
-            [Nav::PRODUCTS, Nav::CATEGORIES, Nav::HOME, Nav::INFO_PAGES, Nav::SITE_TEXTS, Nav::PROMOTIONS, Nav::PACKS, Nav::ORDERS, Nav::INQUIRIES],
+            [Nav::PRODUCTS, Nav::CATEGORIES, Nav::HOME, Nav::INFO_PAGES, Nav::SITE_TEXTS, Nav::PROMOTIONS, Nav::PACKS, Nav::ORDERS, Nav::INQUIRIES, Nav::NEWSLETTER],
             collect($groups[Nav::GROUP_SHOP]->getItems())->map->getSort()->values()->all(),
         );
     }

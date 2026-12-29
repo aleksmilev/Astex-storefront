@@ -30,6 +30,8 @@ final class Nav
 
     public const INQUIRIES = 70;
 
+    public const NEWSLETTER = 80;
+
     public const ADMINS = 110;
 
     public const AUDIT_LOG = 120;

@@ -16,6 +16,7 @@ final class AuditLabels
         'duplicate' => 'Дублиране',
         'reorder' => 'Подредба',
         'status' => 'Статус',
+        'delete' => 'Изтриване',
     ];
 
     public const ENTITY_TYPES = [
@@ -31,6 +32,7 @@ final class AuditLabels
         'info_page' => 'Информационна страница',
         'order' => 'Поръчка',
         'inquiry' => 'Запитване',
+        'newsletter_subscriber' => 'Абонат за бюлетина',
     ];
 
     public static function action(string $action): string

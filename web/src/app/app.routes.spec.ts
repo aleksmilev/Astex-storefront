@@ -4,7 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AstexTitleStrategy } from './core/title/astex-title-strategy';
-import { routes } from './app.routes';
+import { HIDE_NEWSLETTER_PATHS, newsletterData, routes } from './app.routes';
 import { serverRoutes } from './app.routes.server';
 import { RenderMode } from '@angular/ssr';
 
@@ -29,7 +29,6 @@ const pages: [string, string][] = [
   ['/profil/danni', 'Моят профил'],
   ['/profil/porachki', 'Моят профил'],
   ['/profil/porachki/AX-1', 'Моят профил'],
-  ['/abonament', 'Абонамент'],
   ['/nqma-takava', 'Страницата не е намерена'],
 ];
 
@@ -77,5 +76,15 @@ describe('server routes', () => {
   it('renders everything else on the server', () => {
     expect(mode('**')).toBe(RenderMode.Server);
     expect(serverRoutes.at(-1)!.path).toBe('**');
+  });
+
+  it('flags the cart, account and checkout pages to hide the newsletter band', () => {
+    for (const path of HIDE_NEWSLETTER_PATHS) {
+      expect(newsletterData(path)).toEqual({ hideNewsletter: true });
+      expect(newsletterData(`${path}/x`)).toEqual({ hideNewsletter: true });
+      expect(routes.some((r) => r.path === path)).toBe(true);
+    }
+    expect(newsletterData('katalog')).toEqual({});
+    expect(newsletterData('abonament')).toEqual({});
   });
 });

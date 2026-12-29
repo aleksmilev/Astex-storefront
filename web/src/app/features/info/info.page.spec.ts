@@ -147,9 +147,17 @@ describe('InfoPage', () => {
       button: 0,
       ctrlKey: true,
     });
+    // Runs after the directive (document is later in the bubble path); stops jsdom from "navigating".
+    let preventedByDirective: boolean | undefined;
+    const record = (e: Event) => {
+      preventedByDirective = e.defaultPrevented;
+      e.preventDefault();
+    };
+    document.addEventListener('click', record);
     link.dispatchEvent(ctrl);
+    document.removeEventListener('click', record);
     expect(nav).not.toHaveBeenCalled();
-    expect(ctrl.defaultPrevented).toBe(false);
+    expect(preventedByDirective).toBe(false);
     fixture.destroy();
   });
 });

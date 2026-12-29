@@ -42,15 +42,15 @@ describe('ShellComponent', () => {
     expect(el.querySelector('astex-toast-outlet')).not.toBeNull();
   });
 
-  it('shows the newsletter slot by default', async () => {
-    expect((await render('/plain')).querySelector('[data-slot="newsletter"]')).not.toBeNull();
+  it('shows the newsletter band by default', async () => {
+    expect((await render('/plain')).querySelector('astex-newsletter-band')).not.toBeNull();
   });
 
   it('hides the newsletter on routes with hideNewsletter', async () => {
-    expect((await render('/cart')).querySelector('[data-slot="newsletter"]')).toBeNull();
+    expect((await render('/cart')).querySelector('astex-newsletter-band')).toBeNull();
   });
 
   it('inherits hideNewsletter from a parent route', async () => {
-    expect((await render('/profil/danni')).querySelector('[data-slot="newsletter"]')).toBeNull();
+    expect((await render('/profil/danni')).querySelector('astex-newsletter-band')).toBeNull();
   });
 });

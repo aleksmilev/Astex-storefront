@@ -5,12 +5,33 @@ import { infoResolver, infoTitle } from './features/info/info.resolver';
 
 const stub = () => import('./pages/stub/stub-page.component').then((m) => m.StubPageComponent);
 
+/**
+ * First URL segments of the pages without the newsletter band: cart, favorites, quote, checkout and the account
+ * pages (general plan rule 11). Routes under these get `data: { hideNewsletter: true }`; later segments that
+ * replace a stub keep the flag by using `newsletterData(path)` or by setting it themselves.
+ */
+export const HIDE_NEWSLETTER_PATHS: readonly string[] = [
+  'kolichka',
+  'lyubimi',
+  'zapitvane',
+  'porachka',
+  'vhod',
+  'registratsia',
+  'zabravena-parola',
+  'nova-parola',
+  'profil',
+];
+
+/** `{ hideNewsletter: true }` for the paths above, otherwise nothing. */
+export const newsletterData = (path: string): { hideNewsletter?: true } =>
+  HIDE_NEWSLETTER_PATHS.includes(path.split('/')[0]) ? { hideNewsletter: true } : {};
+
 /** A placeholder page: the h1 and the document title are the same Bulgarian text. */
 const page = (path: string, title: string, children?: Routes): Route => ({
   path,
   title,
   loadComponent: stub,
-  data: { heading: title },
+  data: { heading: title, ...newsletterData(path) },
   ...(children ? { children } : {}),
 });
 
@@ -57,6 +78,7 @@ export const routes: Routes = [
   page('nova-parola', 'Нова парола'),
   {
     path: 'profil',
+    data: newsletterData('profil'),
     children: [
       page('', 'Моят профил'),
       page('danni', 'Моят профил'),
@@ -64,7 +86,14 @@ export const routes: Routes = [
       page('porachki/:number', 'Моят профил'),
     ],
   },
-  page('abonament', 'Абонамент'),
+  {
+    path: 'abonament',
+    title: 'Абонамент',
+    loadComponent: () =>
+      import('./features/newsletter/subscription-result.page').then(
+        (m) => m.SubscriptionResultPage,
+      ),
+  },
   {
     path: '**',
     title: 'Страницата не е намерена',

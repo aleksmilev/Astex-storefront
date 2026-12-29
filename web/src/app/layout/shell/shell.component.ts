@@ -7,6 +7,7 @@ import { FooterComponent } from '../footer/footer.component';
 import { HeaderComponent } from '../header/header.component';
 import { HeaderPopoverComponent } from '../header-popover/header-popover.component';
 import { NavComponent } from '../nav/nav.component';
+import { NewsletterBandComponent } from '../newsletter-band/newsletter-band.component';
 import { TopBarComponent } from '../top-bar/top-bar.component';
 
 /** True when the deepest active route sets `data: { hideNewsletter: true }` (cart, account, checkout ...). */
@@ -23,7 +24,6 @@ export function hidesNewsletter(root: ActivatedRouteSnapshot): boolean {
 
 /**
  * Page frame: top bar, header, nav, `<main id="main-content">`, newsletter band, footer and the toast outlet.
- * The newsletter band arrives in 08.8.
  */
 @Component({
   selector: 'astex-shell',
@@ -34,6 +34,7 @@ export function hidesNewsletter(root: ActivatedRouteSnapshot): boolean {
     HeaderComponent,
     NavComponent,
     HeaderPopoverComponent,
+    NewsletterBandComponent,
     FooterComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,7 +45,7 @@ export function hidesNewsletter(root: ActivatedRouteSnapshot): boolean {
     <astex-header-popover />
     <main id="main-content" tabindex="-1"><router-outlet /></main>
     @if (!hideNewsletter()) {
-      <div class="newsletter-slot" data-slot="newsletter"></div>
+      <astex-newsletter-band />
     }
     <astex-footer />
     <astex-toast-outlet />
