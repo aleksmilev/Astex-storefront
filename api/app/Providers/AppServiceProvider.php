@@ -17,6 +17,9 @@ use App\Observers\ProductHomeListObserver;
 use App\Services\Content\HtmlSanitizer;
 use App\Services\Pricing\PriceCalculator;
 use Filament\Support\Facades\FilamentTimezone;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -46,5 +49,14 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Product::observe(ProductHomeListObserver::class);
+
+        // Basket writes: 60 per minute per IP.
+        RateLimiter::for('baskets', fn (Request $request) => Limit::perMinute(60)
+            ->by($request->ip())
+            ->response(fn (Request $request, array $headers) => response()->json(
+                ['message' => 'Твърде много заявки. Опитайте отново след малко.'],
+                429,
+                $headers,
+            )));
     }
 }

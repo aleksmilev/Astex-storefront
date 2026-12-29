@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\BasketController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\HomeController;
@@ -57,6 +58,12 @@ Route::middleware(CacheCatalogResponse::class)->group(function () {
 
 // Baskets (segment 07): personal, never cached.
 Route::get('/baskets', [BasketController::class, 'index'])->name('api.baskets.index');
+
+Route::middleware('throttle:baskets')->group(function () {
+    Route::post('/cart/items', [CartController::class, 'store'])->name('api.cart.store');
+    Route::patch('/cart/items/{item}', [CartController::class, 'update'])->whereNumber('item')->name('api.cart.update');
+    Route::delete('/cart/items/{item}', [CartController::class, 'destroy'])->whereNumber('item')->name('api.cart.destroy');
+});
 
 /*
  * STUB (segment 02): lets the storefront and the tests check that the admin session cookie reaches /api.

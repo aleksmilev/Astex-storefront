@@ -15,9 +15,13 @@ class BasketOwnerCookie
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Resolved before the controller runs: a FormRequest copies the request attributes when it is created,
+        // so the owner must already be in them for the controller and this middleware to share one object.
+        $owner = BasketOwner::fromRequest($request);
+
         $response = $next($request);
 
-        $cookie = BasketOwner::fromRequest($request)->pendingCookie();
+        $cookie = $owner->pendingCookie();
         if ($cookie !== null) {
             $response->headers->setCookie($cookie);
         }
