@@ -8,6 +8,7 @@ use App\Enums\DiscountDisplay;
 use App\Enums\DiscountKind;
 use App\Models\Concerns\HasCatalogSlug;
 use App\Models\Concerns\HasMicrosecondTimestamps;
+use App\Services\Catalog\SellingPriceSql;
 use App\Services\Catalog\Slugger;
 use App\Services\Pricing\Discount;
 use App\Services\Pricing\PriceCalculator;
@@ -194,17 +195,7 @@ class Product extends Model
         $today ??= SofiaDate::today();
         $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
 
-        $query->orderByRaw(
-            "products.price_cents - CASE
-                WHEN products.discount_kind IS NOT NULL AND products.discount_value > 0
-                     AND (products.discount_starts_on IS NULL OR products.discount_starts_on <= ?)
-                     AND (products.discount_ends_on IS NULL OR products.discount_ends_on >= ?)
-                THEN CASE WHEN products.discount_kind = 'amount'
-                          THEN LEAST(products.price_cents, products.discount_value)
-                          ELSE ROUND(products.price_cents::numeric * LEAST(10000, products.discount_value) / 10000) END
-                ELSE 0 END {$direction}",
-            [$today, $today],
-        );
+        $query->orderByRaw(SellingPriceSql::expression().' '.$direction, SellingPriceSql::bindings($today));
     }
 
     /** True when some option choice has a surcharge. Uses the loaded `optionGroups.choices` when present. */
