@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\MenuController;
+use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ShopConfigController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,7 @@ Route::get('/shop-config', ShopConfigController::class)->name('api.shop-config')
 // Public catalog (segment 05). The cache middleware joins this group in Task 05.8.
 Route::group([], function () {
     Route::get('/menu', MenuController::class)->name('api.menu');
+    Route::get('/products', [ProductController::class, 'index'])->name('api.products.index');
     Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('api.categories.show');
 });
 
