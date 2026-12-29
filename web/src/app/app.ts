@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, inject } from '@angular/core';
+import { BasketStore } from './data/basket.store';
 import { ShellComponent } from './layout/shell/shell.component';
 import { SkipLinkComponent } from './shared/ui/skip-link/skip-link.component';
 
@@ -11,4 +12,10 @@ import { SkipLinkComponent } from './shared/ui/skip-link/skip-link.component';
     <astex-shell />
   `,
 })
-export class App {}
+export class App {
+  constructor() {
+    // Baskets are personal: fetched in the browser only, after hydration. SSR renders them empty.
+    const baskets = inject(BasketStore);
+    afterNextRender(() => void baskets.load());
+  }
+}
