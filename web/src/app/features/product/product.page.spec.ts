@@ -24,6 +24,8 @@ const product = {
   category: { name: 'Лаптопи', slug: 'laptopi' },
   price: { selling: { ex_vat: 68900, inc_vat: 82680 }, regular: null, promo: false, badge: null },
   images: [],
+  spec_lines: [],
+  option_groups: [],
 } as unknown as ProductDetail;
 
 function setup(init: ResponseInit = { status: 200 }) {

@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { ProductGalleryComponent } from '../../shared/ui/gallery/product-gallery.component';
+import { defaultChoiceIds } from './product-options.component';
+import { ProductSummaryComponent } from './product-summary.component';
 import { ProductDetail } from './product.model';
 
 /**
@@ -13,7 +22,13 @@ import { ProductDetail } from './product.model';
  */
 @Component({
   selector: 'astex-product-page',
-  imports: [RouterLink, BreadcrumbComponent, ButtonComponent, ProductGalleryComponent],
+  imports: [
+    RouterLink,
+    BreadcrumbComponent,
+    ButtonComponent,
+    ProductGalleryComponent,
+    ProductSummaryComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (product(); as p) {
@@ -32,7 +47,11 @@ import { ProductDetail } from './product.model';
             [promo]="p.price.promo"
             [badge]="p.price.badge"
           />
-          <div class="detail-description"></div>
+          <astex-product-summary
+            class="detail-description"
+            [product]="p"
+            (selectionChange)="selectedChoiceIds.set($event)"
+          />
           <div class="detail-buy"></div>
         </div>
         <div class="lower">
@@ -134,6 +153,11 @@ export class ProductPage {
 
   /** Route data `product` (component input binding). */
   readonly product = input<ProductDetail | null>(null);
+
+  /** Chosen option choice ids in group order (the buy box prices from them, task 10.4). */
+  readonly selectedChoiceIds = linkedSignal(() =>
+    defaultChoiceIds(this.product()?.option_groups ?? []),
+  );
 
   constructor() {
     // Unknown products are not indexed; found products are indexable (the default).
