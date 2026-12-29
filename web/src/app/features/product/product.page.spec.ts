@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input, Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router, TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
@@ -11,7 +11,16 @@ import { ProductBuyBoxComponent } from './product-buy-box.component';
 import { AstexTitleStrategy } from '../../core/title/astex-title-strategy';
 import { productResolver, productTitle } from './product.resolvers';
 import { ProductPage } from './product.page';
+import { PRODUCT_QUESTION_COMPONENT, ProductQuestionInput } from './product-question.token';
 import { ProductDetail } from './product.model';
+
+@Component({
+  selector: 'astex-dummy-question',
+  template: '{{ product.name }}|{{ product.sku }}|{{ product.id }}',
+})
+class DummyQuestionComponent {
+  @Input() product!: ProductQuestionInput;
+}
 
 @Component({ selector: 'astex-test-blank', template: '' })
 class BlankComponent {}
@@ -28,14 +37,16 @@ const product = {
   spec_lines: [],
   option_groups: [],
   spec_table: [],
+  related: [],
   description: '',
   warranty: null,
   in_stock: true,
 } as unknown as ProductDetail;
 
-function setup(init: ResponseInit = { status: 200 }) {
+function setup(init: ResponseInit = { status: 200 }, extra: Provider[] = []) {
   TestBed.configureTestingModule({
     providers: [
+      ...extra,
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: RESPONSE_INIT, useValue: init },
@@ -100,9 +111,10 @@ describe('ProductPage', () => {
     expect(el.querySelector('astex-breadcrumb .current')!.textContent).toContain(
       'Lenovo ThinkPad E16',
     );
-    for (const id of ['spec', 'desc', 'ship', 'more', 'product-question']) {
+    for (const id of ['spec', 'desc', 'ship', 'product-question']) {
       expect(el.querySelector('#' + id)).not.toBeNull();
     }
+    expect(el.querySelector('#more')).toBeNull(); // no related products in the fixture
     expect(TestBed.inject(Title).getTitle()).toBe('Astex – Lenovo ThinkPad E16');
     expect(TestBed.inject(Meta).getTag('name="robots"')).toBeNull();
   });
@@ -163,6 +175,24 @@ describe('ProductPage', () => {
     harness.detectChanges();
     expect((harness.routeNativeElement as HTMLElement).querySelector('h2')!.textContent).toBe(
       'Продуктът не е наличен',
+    );
+  });
+
+  it('renders an empty #product-question slot until segment 12 provides the form', async () => {
+    const { ctrl } = setup();
+    const harness = await open('/produkt/lenovo-ax-1001', ctrl, { body: product });
+    const slot = (harness.routeNativeElement as HTMLElement).querySelector('#product-question')!;
+    expect(slot.children).toHaveLength(0);
+  });
+
+  it('renders the component from PRODUCT_QUESTION_COMPONENT with the product input', async () => {
+    const { ctrl } = setup({ status: 200 }, [
+      { provide: PRODUCT_QUESTION_COMPONENT, useValue: DummyQuestionComponent },
+    ]);
+    const harness = await open('/produkt/lenovo-ax-1001', ctrl, { body: product });
+    const slot = (harness.routeNativeElement as HTMLElement).querySelector('#product-question')!;
+    expect(slot.querySelector('astex-dummy-question')!.textContent).toBe(
+      'Lenovo ThinkPad E16|AX-1001|7',
     );
   });
 });

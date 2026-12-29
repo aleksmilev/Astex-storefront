@@ -6,6 +6,7 @@ import {
   input,
   linkedSignal,
 } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
@@ -17,6 +18,8 @@ import { defaultChoiceIds } from './product-options.component';
 import { ProductBuyBoxComponent } from './product-buy-box.component';
 import { ProductDeliveryComponent } from './product-delivery.component';
 import { ProductDescriptionComponent } from './product-description.component';
+import { PRODUCT_QUESTION_COMPONENT } from './product-question.token';
+import { RelatedProductsComponent } from './related-products.component';
 import { SpecTableComponent } from './spec-table.component';
 import { ProductSummaryComponent } from './product-summary.component';
 import { ProductDetail } from './product.model';
@@ -38,6 +41,8 @@ import { ProductDetail } from './product.model';
     SpecTableComponent,
     ProductDescriptionComponent,
     ProductDeliveryComponent,
+    RelatedProductsComponent,
+    NgComponentOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -80,8 +85,17 @@ import { ProductDetail } from './product.model';
             <astex-product-delivery [inStock]="p.in_stock" [warranty]="p.warranty" />
           </section>
         </div>
-        <section id="more"></section>
-        <section id="product-question"></section>
+        <astex-related-products [related]="p.related" />
+        <section id="product-question" class="product-question-wrap">
+          @if (questionComponent) {
+            <ng-container
+              *ngComponentOutlet="
+                questionComponent;
+                inputs: { product: { id: p.id, name: p.name, sku: p.sku } }
+              "
+            />
+          }
+        </section>
       </div>
     } @else {
       <div class="container page">
@@ -122,13 +136,9 @@ import { ProductDetail } from './product.model';
     section {
       scroll-margin-top: 16px;
     }
-    #more,
-    #product-question {
+    /* An empty slot keeps zero height but stays a scroll target for #product-question links. */
+    #product-question:not(:empty) {
       margin-top: 32px;
-    }
-    #more:empty,
-    #product-question:empty {
-      display: none;
     }
     .panel.empty {
       grid-column: 1 / -1;
@@ -169,6 +179,9 @@ import { ProductDetail } from './product.model';
 export class ProductPage {
   private readonly seo = inject(SeoService);
   private readonly api = inject(ProductApi);
+
+  /** The question form of segment 12 (null until it provides one). */
+  protected readonly questionComponent = inject(PRODUCT_QUESTION_COMPONENT);
 
   /** Route data `product` (component input binding). */
   readonly product = input<ProductDetail | null>(null);
