@@ -17,7 +17,31 @@ interface Chip extends FilterRemoval {
   selector: 'astex-active-filters',
   imports: [ChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[style.display]': 'chips().length ? "contents" : "none"' },
+  host: { '[class.empty]': '!chips().length' },
+  styles: `
+    :host {
+      display: contents;
+    }
+    :host(.empty) {
+      display: none;
+    }
+    /* Narrow screens: one scrollable row of chips between the count and the sort. */
+    @media (max-width: 760px) {
+      :host {
+        display: flex;
+        flex: 1 0 100%;
+        gap: 8px;
+        padding-bottom: 4px;
+        overflow-x: auto;
+      }
+      :host(.empty) {
+        display: none;
+      }
+      :host > ::ng-deep astex-chip {
+        flex: none;
+      }
+    }
+  `,
   template: `
     @for (chip of chips(); track chip.group + '|' + chip.value) {
       <astex-chip [value]="chip.label" removable (remove)="remove.emit(chip)" />

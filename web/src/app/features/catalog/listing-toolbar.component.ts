@@ -44,8 +44,15 @@ import { SortSelectComponent } from './sort-select.component';
       .catalog-toolbar {
         padding: 10px;
       }
+      .count {
+        flex: 1 0 100%;
+      }
       .sort {
+        flex: 1 0 100%;
         margin-left: 0;
+      }
+      .sort ::ng-deep label {
+        justify-content: space-between;
       }
     }
     @media (max-width: 400px) {

@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   computed,
+  signal,
   effect,
   inject,
   input,
@@ -78,7 +79,19 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
         />
         @if (listing(); as l) {
           <div class="layout">
+            <button
+              #filterToggle
+              type="button"
+              class="mobile-filter"
+              aria-controls="catalog-filters"
+              [attr.aria-expanded]="filtersOpen()"
+              (click)="filtersOpen.set(!filtersOpen())"
+            >
+              Филтри <span aria-hidden="true">{{ filtersOpen() ? '−' : '＋' }}</span>
+            </button>
             <astex-filter-sidebar
+              [open]="filtersOpen()"
+              (closeRequested)="closeFilters()"
               [facets]="l.response.facets"
               [state]="l.state"
               (toggle)="toggleFilter(l.state, $event)"
@@ -151,6 +164,26 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
       gap: 20px;
       margin-top: 20px;
     }
+    .mobile-filter {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 18px;
+      color: var(--accent);
+      background: #fff;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    @media (max-width: 760px) {
+      .mobile-filter {
+        display: inline-flex;
+        flex: 1 0 100%;
+      }
+    }
     .column {
       flex: 999 1 560px;
       display: flex;
@@ -197,6 +230,9 @@ export class ListingPage {
   private readonly seo = inject(SeoService);
 
   protected readonly toolbar = viewChild(ListingToolbarComponent);
+  private readonly filterToggle = viewChild<ElementRef<HTMLButtonElement>>('filterToggle');
+  /** The mobile filter drawer; UI state only, not in the URL. It stays open while filters are toggled. */
+  protected readonly filtersOpen = signal(false);
   private readonly toolbarEl = viewChild(ListingToolbarComponent, { read: ElementRef });
   private shownPage: number | null = null;
   private readonly browser = isBrowser();
@@ -303,6 +339,11 @@ export class ListingPage {
 
   protected toggleFilter(state: ListingState, { group, value }: FilterToggle): void {
     this.navigate(withToggled(state, group, value));
+  }
+
+  protected closeFilters(): void {
+    this.filtersOpen.set(false);
+    this.filterToggle()?.nativeElement.focus();
   }
 
   /** A chip disappears with its filter, so focus goes to the sort select. */

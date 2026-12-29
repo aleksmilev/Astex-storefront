@@ -281,6 +281,55 @@ describe('ListingPage results', () => {
     expect(init!.status).toBe(301);
   });
 
+  it('the mobile "Филтри" toggle opens and closes the drawer; Escape closes it and refocuses the toggle', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    document.body.appendChild(harness.fixture.nativeElement);
+    const facets = [
+      { key: 'brand', label: 'Марка', values: [{ value: 'dell', label: 'Dell', count: 2 }] },
+    ];
+    await visit(harness, ctrl, '/katalog', { listing: { ...LISTING(3, cards(3)), facets } });
+    const el = harness.routeNativeElement!;
+    const toggle = el.querySelector<HTMLButtonElement>('.mobile-filter')!;
+    // Hidden by CSS on wide screens, and jsdom does not focus hidden elements.
+    toggle.style.display = 'inline-flex';
+    const aside = el.querySelector('#catalog-filters')!;
+    expect(toggle.getAttribute('aria-controls')).toBe('catalog-filters');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.textContent!.replace(/\s+/g, ' ').trim()).toBe('Филтри ＋');
+    expect(aside.classList.contains('filters-open')).toBe(false);
+
+    toggle.click();
+    harness.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.textContent!.replace(/\s+/g, ' ').trim()).toBe('Филтри −');
+    expect(aside.classList.contains('filters-open')).toBe(true);
+
+    aside
+      .querySelector('input')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    harness.detectChanges();
+    expect(aside.classList.contains('filters-open')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('the drawer stays open while a filter is toggled', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    const facets = [
+      { key: 'brand', label: 'Марка', values: [{ value: 'dell', label: 'Dell', count: 2 }] },
+    ];
+    await visit(harness, ctrl, '/katalog', { listing: { ...LISTING(3, cards(3)), facets } });
+    const el = harness.routeNativeElement!;
+    el.querySelector<HTMLButtonElement>('.mobile-filter')!.click();
+    harness.detectChanges();
+    el.querySelector<HTMLInputElement>('#catalog-filters input')!.click();
+    await clearAll(harness, ctrl);
+    expect(el.querySelector('#catalog-filters')!.classList.contains('filters-open')).toBe(true);
+    expect(el.querySelector('.mobile-filter')!.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('toggling a brand puts marka in the URL and resets the page', async () => {
     const { ctrl } = setup();
     const harness = await RouterTestingHarness.create();

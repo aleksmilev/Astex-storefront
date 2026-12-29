@@ -120,6 +120,22 @@ describe('FilterSidebarComponent', () => {
     expect(cleared()).toBe(1);
   });
 
+  it('asks to close on Escape only while open', () => {
+    const { fixture, el } = setup();
+    let closed = 0;
+    fixture.componentInstance.closeRequested.subscribe(() => closed++);
+    const press = () =>
+      el
+        .querySelector('input')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    press();
+    expect(closed).toBe(0);
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    press();
+    expect(closed).toBe(1);
+  });
+
   it('binds filters-open', () => {
     const { fixture, el } = setup();
     expect(el.classList.contains('filters-open')).toBe(false);

@@ -83,9 +83,12 @@ const GENERIC_ERROR = 'Възникна грешка. Опитайте отно�
       display: flex;
       flex: 0 1 460px;
       gap: 8px;
+      min-width: 0;
+      max-width: 100%;
     }
     input[type='email'] {
       flex: 1;
+      width: 0;
       min-width: 0;
       min-height: 46px;
       padding: 0 14px;

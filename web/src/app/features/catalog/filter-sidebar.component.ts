@@ -29,7 +29,12 @@ interface RenderedGroup {
 @Component({
   selector: 'astex-filter-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { id: 'catalog-filters', 'aria-label': 'Филтри', '[class.filters-open]': 'open()' },
+  host: {
+    id: 'catalog-filters',
+    'aria-label': 'Филтри',
+    '[class.filters-open]': 'open()',
+    '(keydown.escape)': 'onEscape($event)',
+  },
   template: `
     <div class="filter-head">
       <strong>Филтри</strong>
@@ -115,6 +120,16 @@ interface RenderedGroup {
         flex-basis: 220px;
       }
     }
+    /* Mobile: a drawer above the grid, closed until the "Филтри" toggle opens it. */
+    @media (max-width: 760px) {
+      :host {
+        display: none;
+        flex: 1 0 100%;
+      }
+      :host(.filters-open) {
+        display: block;
+      }
+    }
   `,
 })
 export class FilterSidebarComponent {
@@ -124,6 +139,15 @@ export class FilterSidebarComponent {
   readonly open = input(false);
   readonly toggle = output<FilterToggle>();
   readonly clear = output<void>();
+  /** Escape inside the open drawer. */
+  readonly closeRequested = output<void>();
+
+  protected onEscape(event: Event): void {
+    if (this.open()) {
+      event.stopPropagation();
+      this.closeRequested.emit();
+    }
+  }
 
   protected readonly groups = computed<RenderedGroup[]>(() => {
     const state = this.state();
