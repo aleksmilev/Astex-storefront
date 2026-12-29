@@ -37,6 +37,7 @@ Route::get('/shop-config', ShopConfigController::class)->name('api.shop-config')
 Route::group([], function () {
     Route::get('/menu', MenuController::class)->name('api.menu');
     Route::get('/products', [ProductController::class, 'index'])->name('api.products.index');
+    Route::get('/products/{slug}', [ProductController::class, 'show'])->name('api.products.show');
     Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('api.categories.show');
 });
 
