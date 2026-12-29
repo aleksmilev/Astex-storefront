@@ -57,6 +57,6 @@ export const routes: Routes = [
     path: '**',
     title: 'Страницата не е намерена',
     loadComponent: () =>
-      import('./pages/not-found/not-found-page.component').then((m) => m.NotFoundPageComponent),
+      import('./features/not-found/not-found.component').then((m) => m.NotFoundComponent),
   },
 ];

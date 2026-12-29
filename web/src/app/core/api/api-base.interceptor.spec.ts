@@ -40,6 +40,15 @@ describe('apiBaseInterceptor', () => {
     ctrl.expectOne('/assets/a.json').flush({});
   });
 
+  it('also rewrites same-origin absolute API URLs (what Angular SSR makes of relative ones)', () => {
+    const { http, ctrl } = setup('http://nginx:8080');
+    const origin = document.location.origin;
+    http.get(`${origin}/api/menu?x=1`).subscribe();
+    http.get(`${origin}/assets/a.json`).subscribe();
+    ctrl.expectOne('http://nginx:8080/api/menu?x=1').flush({});
+    ctrl.expectOne(`${origin}/assets/a.json`).flush({});
+  });
+
   it('forwards the visitor cookie only for content and the editor session', () => {
     const req = new Request('http://localhost/', { headers: { cookie: 'astex_session=abc' } });
     const { http, ctrl } = setup('http://api:8000', req);

@@ -13,7 +13,7 @@ describe('App', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.firstElementChild!.tagName).toBe('ASTEX-SKIP-LINK');
-    const main = el.querySelector('main#main')!;
+    const main = el.querySelector('main#main-content')!;
     expect(main.getAttribute('tabindex')).toBe('-1');
     expect(el.querySelector('astex-toast-outlet')).not.toBeNull();
   });

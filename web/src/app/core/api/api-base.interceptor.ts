@@ -1,8 +1,29 @@
 import { HttpInterceptorFn } from '@angular/common/http';
+import { DOCUMENT } from '@angular/common';
 import { REQUEST, inject } from '@angular/core';
 import { API_BASE_URL } from './api-base';
 
 const isApiPath = (url: string) => url.startsWith('/api/') || url.startsWith('/sanctum/');
+
+/**
+ * The `/api/...` or `/sanctum/...` path (with query) a request URL points at, or null for anything else.
+ * Angular SSR turns relative URLs into absolute ones on the page's own origin before the backend sees them
+ * (e.g. `https://astex.example/api/menu`), so same-origin absolute API URLs count too.
+ */
+function apiPathOf(url: string, origin: string | undefined): string | null {
+  if (isApiPath(url)) {
+    return url;
+  }
+  try {
+    const absolute = new URL(url);
+    if (origin && absolute.origin === origin && isApiPath(absolute.pathname)) {
+      return absolute.pathname + absolute.search;
+    }
+  } catch {
+    // Not an absolute URL.
+  }
+  return null;
+}
 
 /**
  * The only requests that may carry the visitor's cookies during SSR: the editor/admin check and
@@ -18,17 +39,18 @@ const forwardsCookie = (method: string, url: string) =>
  */
 export const apiBaseInterceptor: HttpInterceptorFn = (req, next) => {
   const base = inject(API_BASE_URL).replace(/\/+$/, '');
-  if (!base || !isApiPath(req.url)) {
+  const path = base ? apiPathOf(req.url, inject(DOCUMENT).location?.origin) : null;
+  if (!base || path === null) {
     return next(req);
   }
 
   let headers = req.headers;
-  if (forwardsCookie(req.method, req.url)) {
+  if (forwardsCookie(req.method, path)) {
     const cookie = inject(REQUEST, { optional: true })?.headers.get('cookie');
     if (cookie) {
       headers = headers.set('Cookie', cookie);
     }
   }
 
-  return next(req.clone({ url: base + req.url, headers }));
+  return next(req.clone({ url: base + path, headers }));
 };

@@ -1,6 +1,12 @@
 import { registerLocaleData } from '@angular/common';
 import localeBg from '@angular/common/locales/bg';
-import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  LOCALE_ID,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
 import {
   TitleStrategy,
@@ -13,6 +19,8 @@ import { AstexTitleStrategy } from './core/title/astex-title-strategy';
 import { routes } from './app.routes';
 import { API_BASE_URL } from './core/api/api-base';
 import { isPersonal } from './core/api/personal';
+import { ContentStore } from './data/content.store';
+import { MenuStore } from './data/menu.store';
 
 registerLocaleData(localeBg);
 
@@ -24,6 +32,11 @@ export const appConfig: ApplicationConfig = {
     // and rewrites requests in its HttpBackend (see app.config.server.ts).
     { provide: API_BASE_URL, useValue: '' },
     { provide: TitleStrategy, useExisting: AstexTitleStrategy },
+    // Site texts and the menu are needed by every page: load them before the first render (SSR) and reuse the
+    // transfer-cached responses in the browser. Both stores swallow request errors and stay empty.
+    provideAppInitializer(() =>
+      Promise.all([inject(ContentStore).load(), inject(MenuStore).load()]).then(() => undefined),
+    ),
     provideRouter(
       routes,
       withComponentInputBinding(),

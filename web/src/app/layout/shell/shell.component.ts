@@ -1,16 +1,38 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { ToastOutletComponent } from '../../shared/ui/toast-outlet/toast-outlet.component';
+import { FooterComponent } from '../footer/footer.component';
+import { TopBarComponent } from '../top-bar/top-bar.component';
 
-/** Page frame. Header and footer are placeholders until segment 08. */
+/** True when the deepest active route sets `data: { hideNewsletter: true }` (cart, account, checkout ...). */
+export function hidesNewsletter(root: ActivatedRouteSnapshot): boolean {
+  let hide = false;
+  for (let route: ActivatedRouteSnapshot | null = root; route; route = route.firstChild) {
+    const flag = route.data['hideNewsletter'];
+    if (typeof flag === 'boolean') {
+      hide = flag;
+    }
+  }
+  return hide;
+}
+
+/**
+ * Page frame: top bar, header, nav, `<main id="main-content">`, newsletter band, footer and the toast outlet.
+ * Header and nav arrive in tasks 08.2/08.3, the newsletter band in 08.8.
+ */
 @Component({
   selector: 'astex-shell',
-  imports: [RouterOutlet, ToastOutletComponent],
+  imports: [RouterOutlet, ToastOutletComponent, TopBarComponent, FooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="site-header" data-slot="header"></header>
-    <main id="main" tabindex="-1"><router-outlet /></main>
-    <footer class="site-footer" data-slot="footer"></footer>
+    <astex-top-bar />
+    <main id="main-content" tabindex="-1"><router-outlet /></main>
+    @if (!hideNewsletter()) {
+      <div class="newsletter-slot" data-slot="newsletter"></div>
+    }
+    <astex-footer />
     <astex-toast-outlet />
   `,
   styles: `
@@ -25,4 +47,14 @@ import { ToastOutletComponent } from '../../shared/ui/toast-outlet/toast-outlet.
     }
   `,
 })
-export class ShellComponent {}
+export class ShellComponent {
+  private readonly router = inject(Router);
+
+  protected readonly hideNewsletter = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => hidesNewsletter(this.router.routerState.snapshot.root)),
+    ),
+    { initialValue: hidesNewsletter(this.router.routerState.snapshot.root) },
+  );
+}

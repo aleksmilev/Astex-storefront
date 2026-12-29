@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { SkipLinkComponent } from './skip-link.component';
 
 describe('SkipLinkComponent', () => {
-  it('moves focus to #main', () => {
+  it('moves focus to #main-content', () => {
     const main = document.createElement('main');
-    main.id = 'main';
+    main.id = 'main-content';
     main.tabIndex = -1;
     document.body.append(main);
 
