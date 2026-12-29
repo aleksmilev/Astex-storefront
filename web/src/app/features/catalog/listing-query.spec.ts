@@ -1,10 +1,12 @@
 import { ListingState } from './catalog.model';
 import {
+  canonicalFor,
   cleared,
   emptyListingState,
   hasFilters,
   parseListingUrl,
   parsePage,
+  robotsFor,
   toApiParams,
   toQueryParams,
   withSort,
@@ -244,5 +246,43 @@ describe('listing-query', () => {
       expect(hasFilters({ ...emptyListingState(), sort: 'price_asc', page: 4 })).toBe(false);
       expect(hasFilters(withToggled(emptyListingState(), 'attr.cpu', 'Core i5'))).toBe(true);
     });
+  });
+});
+
+describe('canonicalFor and robotsFor', () => {
+  const all = { kind: 'all' } as const;
+  const cat = { kind: 'category', slug: 'laptopi' } as const;
+  const filtered: ListingState = { ...emptyListingState(), brand: ['dell'], sort: 'price_asc' };
+
+  it('canonical is the pool URL without filters or sort', () => {
+    expect(canonicalFor(all, filtered)).toBe('/katalog');
+    expect(canonicalFor(cat, filtered)).toBe('/katalog/laptopi');
+    expect(canonicalFor({ kind: 'promo' }, filtered)).toBe('/promotsii');
+  });
+
+  it('canonical keeps the page above 1', () => {
+    expect(canonicalFor(cat, { ...filtered, page: 2 })).toBe('/katalog/laptopi?stranitsa=2');
+    expect(canonicalFor(cat, { ...emptyListingState(), page: 1 })).toBe('/katalog/laptopi');
+  });
+
+  it('canonical of a search keeps q (encoded) and the page', () => {
+    expect(canonicalFor({ kind: 'search', q: 'dell xps' }, filtered)).toBe('/tarsene?q=dell+xps');
+    expect(canonicalFor({ kind: 'search', q: 'dell' }, { ...filtered, page: 3 })).toBe(
+      '/tarsene?q=dell&stranitsa=3',
+    );
+  });
+
+  it('is indexable only without filters and with the default sort', () => {
+    expect(robotsFor(cat, emptyListingState())).toBeNull();
+    expect(robotsFor(cat, { ...emptyListingState(), page: 2 })).toBeNull();
+    expect(robotsFor(cat, filtered)).toBe('noindex,follow');
+    expect(robotsFor(all, { ...emptyListingState(), sort: 'price_desc' })).toBe('noindex,follow');
+    expect(robotsFor(all, { ...emptyListingState(), attr: { cpu: ['Core i5'] } })).toBe(
+      'noindex,follow',
+    );
+  });
+
+  it('search is always noindex', () => {
+    expect(robotsFor({ kind: 'search', q: 'dell' }, emptyListingState())).toBe('noindex,follow');
   });
 });

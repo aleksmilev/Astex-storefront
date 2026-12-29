@@ -33,9 +33,11 @@ import { listingDescription, listingSubtitle, listingTitle } from './listing-met
 import { ListingToolbarComponent } from './listing-toolbar.component';
 import { QuantityBannerComponent } from './quantity-banner.component';
 import {
+  canonicalFor,
   cleared,
   hasFilters,
   poolPath,
+  robotsFor,
   toQueryParams,
   withPage,
   withSort,
@@ -303,6 +305,8 @@ export class ListingPage {
         return;
       }
       this.seo.setDescription(listingDescription(l.pool, this.head()));
+      this.seo.setCanonical(canonicalFor(l.pool, l.state));
+      this.seo.setRobots(robotsFor(l.pool, l.state));
     });
     // After a client-side move to another page, show the top of the results, not the top of the document.
     effect(() => {

@@ -77,6 +77,9 @@ async function visit(
   return { products };
 }
 
+// jsdom has no scrollIntoView (the page scrolls to the results after a page change).
+Element.prototype.scrollIntoView = vi.fn();
+
 describe('ListingPage', () => {
   it('shows the category header, intro and count, and sets title and description', async () => {
     const { ctrl } = setup();
@@ -108,6 +111,34 @@ describe('ListingPage', () => {
     expect(el.querySelector('.subtitle')).toBeNull();
     expect(el.querySelector('.intro')).toBeNull();
     expect(el.querySelector('h1')!.hasAttribute('data-cms-category')).toBe(false);
+  });
+
+  it('sets canonical and robots: filtered and sorted URLs are noindex with the pool canonical', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog/laptopi?marka=dell');
+    const canonical = () =>
+      document.head.querySelector('link[rel="canonical"]')!.getAttribute('href');
+    const robots = () => TestBed.inject(Meta).getTag('name="robots"')?.content;
+    expect(canonical()).toBe(`${location.origin}/katalog/laptopi`);
+    expect(robots()).toBe('noindex,follow');
+
+    await visit(harness, ctrl, '/katalog/laptopi?stranitsa=2', {
+      listing: { ...LISTING(40), meta: { ...LISTING(40).meta, page: 2, last_page: 2 } },
+    });
+    expect(canonical()).toBe(`${location.origin}/katalog/laptopi?stranitsa=2`);
+    expect(robots()).toBeUndefined();
+    expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+  });
+
+  it('a search page is noindex with q in the canonical', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/tarsene?q=dell');
+    expect(document.head.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(
+      `${location.origin}/tarsene?q=dell`,
+    );
+    expect(TestBed.inject(Meta).getTag('name="robots"')!.content).toBe('noindex,follow');
   });
 
   it('search shows the query as the subtitle', async () => {

@@ -287,3 +287,26 @@ export function poolPath(pool: Pool): string {
       return '/katalog';
   }
 }
+
+/**
+ * The canonical URL (site-relative) of a listing: the pool URL without filters or sort, plus `stranitsa` above
+ * page 1. A search keeps its `q`.
+ */
+export function canonicalFor(pool: Pool, state: ListingState): string {
+  const query = new URLSearchParams();
+  if (pool.kind === 'search') {
+    query.set('q', pool.q.trim());
+  }
+  if (state.page > 1) {
+    query.set('stranitsa', String(state.page));
+  }
+  const qs = query.toString();
+  return poolPath(pool) + (qs ? `?${qs}` : '');
+}
+
+/** Filtered, sorted and search listings are not for the index; their links are still followed. */
+export function robotsFor(pool: Pool, state: ListingState): string | null {
+  return pool.kind === 'search' || hasFilters(state) || state.sort !== 'rec'
+    ? 'noindex,follow'
+    : null;
+}
