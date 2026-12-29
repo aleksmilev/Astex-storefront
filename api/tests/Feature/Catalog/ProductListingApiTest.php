@@ -35,7 +35,7 @@ class ProductListingApiTest extends TestCase
         $this->assertSame('category', $laptops['meta']['pool']);
         $this->assertSame(9, $laptops['meta']['total']);
         $this->assertSame(['name' => 'Лаптопи', 'slug' => 'laptopi'], $laptops['meta']['category']);
-        $this->assertSame([], $laptops['facets']);
+        $this->assertNotEmpty($laptops['facets']);
     }
 
     public function test_pool_priority_is_search_then_promo_then_category(): void
@@ -196,10 +196,7 @@ class ProductListingApiTest extends TestCase
             return count(DB::getQueryLog());
         };
 
-        $small = $count('per_page=2');
-        $big = $count('per_page=48&sort=price_asc&brand[]=hp');
-
-        $this->assertLessThanOrEqual(9, $small);
-        $this->assertLessThanOrEqual(9, $big);
+        $this->assertSame($count('brand[]=hp&per_page=2'), $count('brand[]=hp&per_page=48&sort=price_asc'));
+        $this->assertLessThanOrEqual(25, $count('category=laptopi&brand[]=hp'));
     }
 }

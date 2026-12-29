@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductListingRequest;
 use App\Http\Resources\ProductCardResource;
 use App\Services\Catalog\CardLoader;
+use App\Services\Catalog\FacetBuilder;
 use App\Services\Catalog\ProductQuery;
 use Illuminate\Http\JsonResponse;
 
 class ProductController extends Controller
 {
-    public function index(ProductListingRequest $request, ProductQuery $products, CardLoader $cards): JsonResponse
+    public function index(ProductListingRequest $request, ProductQuery $products, CardLoader $cards, FacetBuilder $facets): JsonResponse
     {
         $c = $request->criteria($products);
 
@@ -31,7 +32,7 @@ class ProductController extends Controller
 
         return response()->json([
             'data' => $data,
-            'facets' => [],
+            'facets' => $facets->build($pool, $c),
             'meta' => [
                 'pool' => $c->pool,
                 'category' => $c->category ? ['name' => $c->category->name, 'slug' => $c->category->slug] : null,
