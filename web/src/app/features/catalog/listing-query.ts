@@ -273,3 +273,17 @@ export function hasFilters(state: ListingState): boolean {
     Object.values(state.attr).some((v) => v.length > 0)
   );
 }
+
+/** The router path of a pool (`/katalog/laptopi`); the query string comes from `toQueryParams`. */
+export function poolPath(pool: Pool): string {
+  switch (pool.kind) {
+    case 'category':
+      return `/katalog/${pool.slug}`;
+    case 'promo':
+      return '/promotsii';
+    case 'search':
+      return '/tarsene';
+    case 'all':
+      return '/katalog';
+  }
+}

@@ -10,7 +10,7 @@ import { catchError, map, of } from 'rxjs';
 import { HttpStatusService } from '../../core/ssr/http-status.service';
 import { CatalogApi } from './catalog-api.service';
 import { CategoryHead, ListingData, Pool } from './catalog.model';
-import { parseListingUrl } from './listing-query';
+import { parseListingUrl, parsePage } from './listing-query';
 import { listingTitle, resolveCategoryOutcome } from './listing-meta';
 
 /**
@@ -86,14 +86,44 @@ export function stateOf(route: ActivatedRouteSnapshot) {
 }
 
 /**
+ * A `stranitsa` that is not a plain positive integer (`abc`, `0`, `2.5`, `007`) or is `1` is rewritten to its
+ * canonical form (dropped for page 1) with a redirect that replaces the URL.
+ */
+function normalisePage(route: ActivatedRouteSnapshot, url: string): RedirectCommand | null {
+  const raw = route.queryParamMap.get('stranitsa');
+  if (raw === null) {
+    return null;
+  }
+  const page = parsePage(raw);
+  if (page > 1 && String(page) === raw) {
+    return null;
+  }
+  const tree = inject(Router).parseUrl(url);
+  if (page > 1) {
+    tree.queryParams = { ...tree.queryParams, stranitsa: String(page) };
+  } else {
+    const { stranitsa: _drop, ...rest } = tree.queryParams;
+    tree.queryParams = rest;
+  }
+  return inject(HttpStatusService).redirect(301, tree);
+}
+
+/**
  * Loads the products for the URL. Runs again on every query-string change, so the page always renders a
  * consistent pool + state + response, and the first (server) render already has the data. `null` when the
  * category is missing (the page shows the 404 page) or the API failed.
  */
-export const listingResolver: ResolveFn<ListingData | null> = (route) => {
+export const listingResolver: ResolveFn<ListingData | null | RedirectCommand> = (
+  route,
+  routerState,
+) => {
   const pool = poolOf(route);
   if (pool.kind === 'category' && !route.data['category']) {
     return of(null);
+  }
+  const normalised = normalisePage(route, routerState.url);
+  if (normalised) {
+    return normalised;
   }
   const state = stateOf(route);
   return inject(CatalogApi)

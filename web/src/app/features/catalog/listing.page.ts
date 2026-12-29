@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
@@ -16,8 +17,10 @@ import {
   Router,
 } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { isBrowser } from '../../core/platform';
 import { SeoService } from '../../core/seo/seo.service';
 import { ProductCardComponent } from '../../shared/product/product-card.component';
+import { PageLink, PaginationComponent } from '../../shared/ui/pagination/pagination.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { NotFoundComponent } from '../not-found/not-found.component';
@@ -31,7 +34,9 @@ import { QuantityBannerComponent } from './quantity-banner.component';
 import {
   cleared,
   hasFilters,
+  poolPath,
   toQueryParams,
+  withPage,
   withSort,
   withToggled,
   withoutValue,
@@ -52,6 +57,7 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
     ListingToolbarComponent,
     FilterSidebarComponent,
     ActiveFiltersComponent,
+    PaginationComponent,
     QuantityBannerComponent,
     ProductCardComponent,
     EmptyStateComponent,
@@ -60,7 +66,7 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (missing()) {
+    @if (missing() || outOfRange()) {
       <astex-not-found />
     } @else {
       <div class="container page">
@@ -123,6 +129,11 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
                   </astex-empty-state>
                 }
               </section>
+              <astex-pagination
+                [page]="l.response.meta.page"
+                [lastPage]="l.response.meta.last_page"
+                [buildLink]="pageLinker()"
+              />
             </div>
           </div>
         }
@@ -186,11 +197,37 @@ export class ListingPage {
   private readonly seo = inject(SeoService);
 
   protected readonly toolbar = viewChild(ListingToolbarComponent);
+  private readonly toolbarEl = viewChild(ListingToolbarComponent, { read: ElementRef });
+  private shownPage: number | null = null;
+  private readonly browser = isBrowser();
 
   protected readonly head = computed(() =>
     this.poolKind() === 'category' ? this.category() : null,
   );
   protected readonly missing = computed(() => this.poolKind() === 'category' && !this.category());
+
+  /** `buildLink` for the pagination: the same listing URL with another page. */
+  protected readonly pageLinker = computed<(page: number) => PageLink>(() => {
+    const l = this.listing();
+    const order = (this.head()?.attributes ?? []).map((a) => a.key);
+    return (page) =>
+      l
+        ? {
+            path: poolPath(l.pool),
+            queryParams: toQueryParams(
+              withPage(l.state, page),
+              order,
+              l.pool.kind === 'search' ? l.pool.q : undefined,
+            ),
+          }
+        : { path: '/katalog', queryParams: {} };
+  });
+
+  /** A page beyond the last one of a non-empty result is a 404 (the API answers with an empty page). */
+  protected readonly outOfRange = computed(() => {
+    const meta = this.listing()?.response.meta;
+    return !!meta && meta.total > 0 && meta.page > meta.last_page;
+  });
 
   protected readonly title = computed(() => {
     const l = this.listing();
@@ -230,6 +267,22 @@ export class ListingPage {
         return;
       }
       this.seo.setDescription(listingDescription(l.pool, this.head()));
+    });
+    // After a client-side move to another page, show the top of the results, not the top of the document.
+    effect(() => {
+      const page = this.listing()?.response.meta.page ?? null;
+      const previous = this.shownPage;
+      this.shownPage = page;
+      if (this.browser && previous !== null && page !== null && page !== previous) {
+        // Later than the router's own scroll-to-top.
+        setTimeout(() => {
+          const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          this.toolbarEl()?.nativeElement.scrollIntoView({
+            block: 'start',
+            behavior: reduce ? 'auto' : 'smooth',
+          });
+        }, 50);
+      }
     });
   }
 

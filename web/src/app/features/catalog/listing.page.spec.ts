@@ -225,6 +225,62 @@ describe('ListingPage results', () => {
     expect(history.length).toBe(before);
   });
 
+  const paged = (page: number, lastPage: number, total: number, data: object[]) => ({
+    ...LISTING(total, data),
+    meta: { total, pool_total: total, page, per_page: 24, last_page: lastPage, query: null },
+  });
+
+  it('renders pagination links that keep the filters; page 1 has no stranitsa', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog?marka=dell&stranitsa=2', {
+      listing: paged(2, 3, 60, cards(2)),
+    });
+    const hrefs = [...harness.routeNativeElement!.querySelectorAll('nav.pagination a')].map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(hrefs).toEqual([
+      '/katalog?marka=dell',
+      '/katalog?marka=dell',
+      '/katalog?marka=dell&stranitsa=3',
+      '/katalog?marka=dell&stranitsa=3',
+    ]);
+    expect(
+      harness.routeNativeElement!.querySelector('nav.pagination [aria-current="page"]')!
+        .textContent,
+    ).toBe('2');
+  });
+
+  it('shows no pagination for a single page', async () => {
+    const { ctrl } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog', { listing: LISTING(3, cards(3)) });
+    expect(harness.routeNativeElement!.querySelector('nav.pagination')).toBeNull();
+  });
+
+  it('a page beyond the last one of a non-empty result is the 404 page with status 404', async () => {
+    const { ctrl, init } = setup({});
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, '/katalog?stranitsa=99', { listing: paged(99, 2, 34, []) });
+    expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toBe(
+      'Страницата не е намерена',
+    );
+    expect(init!.status).toBe(404);
+  });
+
+  it.each([
+    ['/katalog?stranitsa=abc', '/katalog'],
+    ['/katalog?stranitsa=0', '/katalog'],
+    ['/katalog?stranitsa=1&marka=dell', '/katalog?marka=dell'],
+    ['/katalog?stranitsa=007', '/katalog?stranitsa=7'],
+  ])('normalises %s to %s with a redirect', async (url, expected) => {
+    const { ctrl, init } = setup({});
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, ctrl, url, { listing: LISTING(3, cards(3)) });
+    expect(TestBed.inject(Location_).path()).toBe(expected);
+    expect(init!.status).toBe(301);
+  });
+
   it('toggling a brand puts marka in the URL and resets the page', async () => {
     const { ctrl } = setup();
     const harness = await RouterTestingHarness.create();
