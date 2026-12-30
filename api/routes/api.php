@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\BasketController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\FavoritesController;
 use App\Http\Controllers\Api\HomeController;
@@ -95,6 +96,10 @@ Route::middleware(['web', 'admin.fresh'])->get('/editor/session', function () {
 
     return response()->json(['admin' => $admin ? ['name' => $admin->name] : null]);
 })->name('api.editor.session');
+
+// Checkout (segment 14): places an order from the cart; the confirmation lookup needs only its signed token.
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('api.checkout');
+Route::get('/orders/confirmation/{token}', [CheckoutController::class, 'confirmation'])->name('api.orders.confirmation');
 
 // Lead forms (segment 12): quote list, website request, product question, contact message. Same limiter as the newsletter.
 Route::middleware('throttle:public-forms')->prefix('inquiries')->group(function () {
