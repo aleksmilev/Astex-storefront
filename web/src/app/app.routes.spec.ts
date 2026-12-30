@@ -23,10 +23,6 @@ const pages: [string, string][] = [
   ['/registratsia', 'Регистрация'],
   ['/zabravena-parola', 'Забравена парола'],
   ['/nova-parola', 'Нова парола'],
-  ['/profil', 'Моят профил'],
-  ['/profil/danni', 'Моят профил'],
-  ['/profil/porachki', 'Моят профил'],
-  ['/profil/porachki/AX-1', 'Моят профил'],
   ['/nqma-takava', 'Страницата не е намерена'],
 ];
 

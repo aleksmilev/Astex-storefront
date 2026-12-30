@@ -1,6 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { Route, Routes } from '@angular/router';
-import { guestOnlyGuard } from './core/auth/guards';
+import { authGuard, guestOnlyGuard } from './core/auth/guards';
 import { homeResolver } from './features/home/home.resolver';
 import {
   categoryResolver,
@@ -193,12 +193,43 @@ export const routes: Routes = [
   ),
   {
     path: 'profil',
+    title: 'Моят профил',
+    canActivate: [authGuard],
     data: newsletterData('profil'),
+    loadComponent: () =>
+      import('./features/account/profile/profile-layout.component').then(
+        (m) => m.ProfileLayoutComponent,
+      ),
     children: [
-      page('', 'Моят профил'),
-      page('danni', 'Моят профил'),
-      page('porachki', 'Моят профил'),
-      page('porachki/:number', 'Моят профил'),
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/account/profile/profile-overview.component').then(
+            (m) => m.ProfileOverviewComponent,
+          ),
+      },
+      {
+        path: 'danni',
+        loadComponent: () =>
+          import('./features/account/profile/profile-details.component').then(
+            (m) => m.ProfileDetailsComponent,
+          ),
+      },
+      // Segment 14 replaces `porachki/:number` with the order detail page.
+      {
+        path: 'porachki',
+        loadComponent: () =>
+          import('./features/account/profile/profile-orders.component').then(
+            (m) => m.ProfileOrdersComponent,
+          ),
+      },
+      {
+        path: 'porachki/:number',
+        loadComponent: () =>
+          import('./features/account/profile/profile-orders.component').then(
+            (m) => m.ProfileOrdersComponent,
+          ),
+      },
     ],
   },
   {
