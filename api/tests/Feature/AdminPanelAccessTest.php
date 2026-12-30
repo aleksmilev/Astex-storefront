@@ -12,8 +12,6 @@ class AdminPanelAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PLACEHOLDERS = ['orders'];
-
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/admin')->assertRedirect('/admin/login');
@@ -36,15 +34,6 @@ class AdminPanelAccessTest extends TestCase
         $admin = Admin::factory()->inactive()->create();
 
         $this->actingAs($admin, 'admin')->get('/admin')->assertForbidden();
-    }
-
-    public function test_every_placeholder_page_loads(): void
-    {
-        $this->actingAs(Admin::factory()->create(), 'admin');
-
-        foreach (self::PLACEHOLDERS as $slug) {
-            $this->get("/admin/{$slug}")->assertOk()->assertSee('Този раздел ще бъде добавен скоро.');
-        }
     }
 
     public function test_navigation_follows_the_demo_order(): void

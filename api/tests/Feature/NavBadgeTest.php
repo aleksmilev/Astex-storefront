@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\Placeholders\Orders;
+use App\Filament\Resources\OrderResource;
 use App\Filament\Support\NavBadge;
 use Tests\TestCase;
 
@@ -59,17 +59,17 @@ class NavBadgeTest extends TestCase
         NavBadge::register('orders.placed', fn () => 4);
         NavBadge::forget('orders.placed');
 
-        $this->assertSame('4', Orders::getNavigationBadge());
-        $this->assertSame('warning', Orders::getNavigationBadgeColor());
-        $this->assertSame('4 нови', Orders::getNavigationBadgeTooltip());
+        $this->assertSame('4', OrderResource::getNavigationBadge());
+        $this->assertSame('warning', OrderResource::getNavigationBadgeColor());
+        $this->assertSame('4 нови', OrderResource::getNavigationBadgeTooltip());
 
         NavBadge::register('orders.placed', fn () => 0);
         NavBadge::forget('orders.placed');
-        $this->assertNull(Orders::getNavigationBadge());
+        $this->assertNull(OrderResource::getNavigationBadge());
     }
 
-    public function test_placeholders_without_a_registered_counter_have_no_badge(): void
+    public function test_a_zero_count_shows_no_badge_on_the_orders_entry(): void
     {
-        $this->assertNull(Orders::getNavigationBadge());
+        $this->assertNull(OrderResource::getNavigationBadge());
     }
 }

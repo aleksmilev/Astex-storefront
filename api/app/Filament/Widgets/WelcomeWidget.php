@@ -2,8 +2,8 @@
 
 namespace App\Filament\Widgets;
 
-use App\Filament\Pages\Placeholders\Orders;
 use App\Filament\Resources\InquiryResource;
+use App\Filament\Resources\OrderResource;
 use Filament\Widgets\Widget;
 
 class WelcomeWidget extends Widget
@@ -19,7 +19,7 @@ class WelcomeWidget extends Widget
     {
         return [
             'name' => auth('admin')->user()?->name,
-            'ordersUrl' => Orders::getUrl(),
+            'ordersUrl' => OrderResource::getUrl('index'),
             'inquiriesUrl' => InquiryResource::getUrl('index'),
         ];
     }
