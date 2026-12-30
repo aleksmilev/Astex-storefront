@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\FavoritesController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\InfoPageController;
+use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\PackController;
@@ -89,3 +90,11 @@ Route::middleware(['web', 'admin.fresh'])->get('/editor/session', function () {
 
     return response()->json(['admin' => $admin ? ['name' => $admin->name] : null]);
 })->name('api.editor.session');
+
+// Lead forms (segment 12): quote list, website request, product question, contact message. Same limiter as the newsletter.
+Route::middleware('throttle:public-forms')->prefix('inquiries')->group(function () {
+    Route::post('/quote', [InquiryController::class, 'quote'])->name('api.inquiries.quote');
+    Route::post('/website', [InquiryController::class, 'website'])->name('api.inquiries.website');
+    Route::post('/question', [InquiryController::class, 'question'])->name('api.inquiries.question');
+    Route::post('/contact', [InquiryController::class, 'contact'])->name('api.inquiries.contact');
+});
