@@ -44,6 +44,12 @@ final class SofiaDate
         return $ts === null ? '' : self::sofia($ts)->format('d.m.y, H:i');
     }
 
+    /** `dd.mm.yyyy HH:mm` in Sofia, e.g. `28.12.2026 17:05` (emails). Empty for null. */
+    public static function formatDateTime(CarbonInterface|string|null $ts): string
+    {
+        return $ts === null ? '' : self::sofia($ts)->format('d.m.Y H:i');
+    }
+
     /** `dd.mm.yyyy` for a `YYYY-MM-DD` date or a timestamp (a timestamp is converted to its Sofia date first). */
     public static function formatDate(CarbonInterface|string|null $date): string
     {
