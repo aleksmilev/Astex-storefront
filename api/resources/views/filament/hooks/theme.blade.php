@@ -39,4 +39,8 @@
     .astex-items-total { margin-top: .75rem; font-size: .875rem; font-weight: 600; }
     .astex-history { list-style: none; margin: 0; padding: 0; font-size: .875rem; }
     .astex-history li { padding: .25rem 0; }
+    .astex-order-totals { margin: 1rem 0 0 auto; max-width: 22rem; font-size: .875rem; }
+    .astex-order-totals > div { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; }
+    .astex-order-totals .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .astex-order-grand { font-size: 1rem; font-weight: 700; border-top: 1px solid rgba(128,128,128,.2); margin-top: .25rem; padding-top: .5rem !important; }
 </style>
