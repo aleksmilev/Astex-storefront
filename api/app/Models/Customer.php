@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\Customer\ResetPasswordNotification;
 use App\Notifications\Customer\VerifyEmailNotification;
 use Database\Factories\CustomerFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -43,6 +44,12 @@ class Customer extends Authenticatable implements MustVerifyEmail
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmailNotification);
+    }
+
+    /** Queued, Bulgarian; the link opens the storefront page `/nova-parola`. */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     /** The first word of the name ("" when the name is empty). */

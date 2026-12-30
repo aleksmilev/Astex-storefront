@@ -79,6 +79,21 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Resending the verification mail: 1 per minute and 6 per hour per customer.
+        RateLimiter::for('verification-resend', function (Request $request) {
+            $response = fn (Request $request, array $headers) => response()->json(
+                ['message' => 'Изчакайте малко, преди да поискате нова връзка.'],
+                429,
+                $headers,
+            );
+            $key = (string) ($request->user('customer')?->getAuthIdentifier() ?? $request->ip());
+
+            return [
+                Limit::perMinute(1)->by($key)->response($response),
+                Limit::perHour(6)->by($key)->response($response),
+            ];
+        });
+
         // Public forms (newsletter now, contact and inquiries in segment 12): 5 per minute and 30 per day per IP.
         RateLimiter::for('public-forms', function (Request $request) {
             $response = fn (Request $request, array $headers) => response()->json(

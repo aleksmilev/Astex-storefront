@@ -74,6 +74,18 @@ class CustomerAuthController extends Controller
         return response()->noContent()->header('Cache-Control', 'no-store');
     }
 
+    /** Sends the verification mail again. Nothing to do (and no error) when the email is already verified. */
+    public function resendVerification(Request $request): Response
+    {
+        $customer = $request->user('customer');
+
+        if (! $customer->hasVerifiedEmail()) {
+            $customer->sendEmailVerificationNotification();
+        }
+
+        return response()->noContent()->header('Cache-Control', 'no-store');
+    }
+
     /** 200 with `{data: null}` for guests, so the client needs no error handling for the common case. */
     public function me(): JsonResponse
     {

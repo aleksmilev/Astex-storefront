@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Auth\CustomerAuthController;
+use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\BasketController;
 use App\Http\Controllers\Api\CartController;
@@ -107,6 +108,10 @@ Route::prefix('auth')->group(function () {
     Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:customer-register')->name('api.auth.register');
     Route::post('/login', [CustomerAuthController::class, 'login'])->name('api.auth.login');
     Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:customer')->name('api.auth.logout');
+    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->name('api.auth.forgot-password');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,15')->name('api.auth.reset-password');
+    Route::post('/email/verification-notification', [CustomerAuthController::class, 'resendVerification'])
+        ->middleware(['auth:customer', 'throttle:verification-resend'])->name('api.auth.verification-notification');
     Route::get('/verify-email/{id}/{hash}', [VerifyEmailController::class, 'verify'])
         ->whereNumber('id')->middleware('throttle:6,1')->name('api.auth.verify-email');
 });
