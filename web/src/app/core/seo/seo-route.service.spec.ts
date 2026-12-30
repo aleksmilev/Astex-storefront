@@ -7,10 +7,10 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { SeoRouteService } from './seo-route.service';
 import { SeoService } from './seo.service';
 
-@Component({ template: '' })
+@Component({ selector: 'plain-page', template: '' })
 class PlainPage {}
 
-@Component({ template: '' })
+@Component({ selector: 'smart-page', template: '' })
 class SmartPage {
   constructor(seo: SeoService) {
     seo.set({ description: 'Мое', canonicalPath: '/smart', title: 'Умна' });

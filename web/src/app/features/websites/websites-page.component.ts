@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, viewChild } from '@angular/core';
+import { breadcrumbLd } from '../../core/seo/json-ld';
 import { SeoService } from '../../core/seo/seo.service';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { SectionHeadComponent } from '../home/sections/section-head.component';
@@ -306,6 +307,15 @@ export class WebsitesPage {
   constructor() {
     const seo = inject(SeoService);
     seo.set({ description: WEBSITES_DESCRIPTION, canonicalPath: '/izrabotka-na-saitove' });
+    seo.setJsonLd(
+      'breadcrumb',
+      breadcrumbLd(
+        seo.origin(),
+        [{ name: 'Услуги', path: '/info/uslugi-i-poddrazhka' }, { name: 'Изработка на сайтове' }],
+        '/izrabotka-na-saitove',
+      ),
+    );
+    inject(DestroyRef).onDestroy(() => seo.setJsonLd('breadcrumb', null));
   }
 
   protected choose(event: Event, type: SiteType): void {

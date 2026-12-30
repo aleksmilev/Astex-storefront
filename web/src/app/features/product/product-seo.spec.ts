@@ -14,6 +14,7 @@ const product = (over: Partial<ProductDetail> = {}): ProductDetail =>
     in_stock: true,
     description: 'Докинг станция за офис.',
     spec_lines: ['USB-C', '130 W'],
+    spec_table: [],
     images: [
       {
         alt: 'a',
@@ -115,5 +116,55 @@ describe('productPageTitle', () => {
       'Докинг станция Dell',
     );
     expect(productPageTitle(product())).toBe('Dell WD19S USB-C Dock');
+  });
+});
+
+describe('buildProductJsonLd details', () => {
+  const full = (over: Partial<ProductDetail> = {}) =>
+    product({
+      spec_table: [
+        {
+          group: null,
+          rows: [
+            { label: 'Марка', value: 'Dell' },
+            { label: null, value: 'USB-C' },
+          ],
+        },
+        { group: 'Основни', rows: [{ label: 'Мощност', value: '130 W' }] },
+      ],
+      ...over,
+    });
+
+  it('adds category, additionalProperty (labelled rows only), condition and seller', () => {
+    const [ld] = buildProductJsonLd(full(), ORIGIN, 'Астекс ЕООД') as any[];
+    expect(ld.category).toBe('Периферия и аксесоари');
+    expect(ld.additionalProperty).toEqual([
+      { '@type': 'PropertyValue', name: 'Марка', value: 'Dell' },
+      { '@type': 'PropertyValue', name: 'Мощност', value: '130 W' },
+    ]);
+    expect(ld.offers.itemCondition).toBe('https://schema.org/NewCondition');
+    expect(ld.offers.seller).toEqual({ '@type': 'Organization', name: 'Астекс ЕООД' });
+    expect(ld.offers.priceSpecification['@type']).toBe('UnitPriceSpecification');
+  });
+
+  it('has priceValidUntil only for an active promotion with an end date', () => {
+    const [promo] = buildProductJsonLd(full({ promo_ends_on: '2027-01-31' }), ORIGIN) as any[];
+    expect(promo.offers.priceValidUntil).toBe('2027-01-31');
+    const [none] = buildProductJsonLd(full(), ORIGIN) as any[];
+    expect('priceValidUntil' in none.offers).toBe(false);
+  });
+
+  it('puts the breadcrumb in the visible order with absolute URLs', () => {
+    const [, bc] = buildProductJsonLd(full(), ORIGIN) as any[];
+    expect(bc.itemListElement.map((i: any) => [i.position, i.name, i.item])).toEqual([
+      [1, 'Начало', 'https://astex.example/'],
+      [2, 'Периферия и аксесоари', 'https://astex.example/katalog/periferiya-i-aksesoari'],
+      [3, 'Dell WD19S USB-C Dock', 'https://astex.example/produkt/dell-wd19s-ax-1009'],
+    ]);
+  });
+
+  it('turns an on-request product into BackOrder', () => {
+    const [ld] = buildProductJsonLd(full({ in_stock: false }), ORIGIN) as any[];
+    expect(ld.offers.availability).toBe('https://schema.org/BackOrder');
   });
 });

@@ -61,6 +61,25 @@ class ProductDetailApiTest extends TestCase
             ->assertJsonPath('price.badge', '−15%');
     }
 
+    public function test_promo_end_date_is_exposed_only_while_the_promotion_is_active(): void
+    {
+        $product = Product::where('sku', 'AX-1009')->firstOrFail();
+        $original = $product->only(['discount_starts_on', 'discount_ends_on']);
+
+        try {
+            $product->update(['discount_starts_on' => null, 'discount_ends_on' => '2099-12-31']);
+            $this->getJson("/api/products/{$product->slug}")->assertOk()->assertJsonPath('promo_ends_on', '2099-12-31');
+
+            $product->update(['discount_ends_on' => null]);
+            $this->getJson("/api/products/{$product->slug}")->assertOk()->assertJsonPath('promo_ends_on', null);
+
+            $product->update(['discount_ends_on' => '2000-01-01']);
+            $this->getJson("/api/products/{$product->slug}")->assertOk()->assertJsonPath('promo_ends_on', null);
+        } finally {
+            $product->update($original);
+        }
+    }
+
     public function test_related_follows_the_complement_algorithm(): void
     {
         $related = $this->getJson('/api/products/'.self::SLUG)->json('related');

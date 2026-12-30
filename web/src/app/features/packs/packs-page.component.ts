@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
+import { breadcrumbLd } from '../../core/seo/json-ld';
 import { SeoService } from '../../core/seo/seo.service';
 import { Pack } from '../../data/pack.model';
 import { PackCardComponent } from '../../shared/product/pack-card.component';
@@ -53,5 +54,10 @@ export class PacksPage {
   constructor() {
     const seo = inject(SeoService);
     seo.set({ description: PACKS_INTRO, canonicalPath: '/paketi' });
+    seo.setJsonLd(
+      'breadcrumb',
+      breadcrumbLd(seo.origin(), [{ name: 'Готови офис пакети' }], '/paketi'),
+    );
+    inject(DestroyRef).onDestroy(() => seo.setJsonLd('breadcrumb', null));
   }
 }

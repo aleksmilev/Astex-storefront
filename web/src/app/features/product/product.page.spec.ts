@@ -226,8 +226,9 @@ describe('ProductPage', () => {
       expect(og('title')).toBe('Lenovo ThinkPad E16');
       expect(og('image')).toBe(`${location.origin}/storage/p/1-full.webp`);
       expect(og('url')).toBe(`${location.origin}/produkt/lenovo-ax-1001`);
-      const ld = JSON.parse(document.head.querySelector('script[data-ld="product"]')!.textContent!);
-      expect(ld.map((b: { '@type': string }) => b['@type'])).toEqual(['Product', 'BreadcrumbList']);
+      const type = (key: string) =>
+        JSON.parse(document.head.querySelector(`script[data-ld="${key}"]`)!.textContent!)['@type'];
+      expect([type('product'), type('breadcrumb')]).toEqual(['Product', 'BreadcrumbList']);
       expect(document.head.querySelector('meta[name="description"]')).not.toBeNull();
     });
 

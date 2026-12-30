@@ -22,6 +22,8 @@ export interface SpecGroup {
 /** `GET /api/products/{slug}` (api: ProductDetailResource): the Card plus the detail fields. */
 export interface ProductDetail extends Card {
   description: string;
+  /** Last day of an active promotion (YYYY-MM-DD), for `priceValidUntil`. */
+  promo_ends_on?: string | null;
   warranty: string | null;
   spec_lines: string[];
   images: CardImage[];

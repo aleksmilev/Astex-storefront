@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\DiscountStatus;
 use App\Models\Product;
 use App\Models\ProductOptionChoice;
 use App\Models\ProductOptionGroup;
@@ -19,6 +20,13 @@ class ProductDetailResource extends ProductCardResource
         parent::__construct($resource);
     }
 
+    private function promoActive(): bool
+    {
+        $price = $this->resource->price();
+
+        return $price->status === DiscountStatus::Active && $price->savings > 0;
+    }
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -28,6 +36,8 @@ class ProductDetailResource extends ProductCardResource
         return [
             ...parent::toArray($request),
             'description' => (string) $p->description,
+            // Last day of an active promotion (Sofia calendar date), for the structured data's priceValidUntil.
+            'promo_ends_on' => $this->promoActive() ? $p->discount_ends_on?->format('Y-m-d') : null,
             'warranty' => $p->warranty,
             'spec_lines' => array_values($p->spec_lines ?? []),
             'images' => $p->images->map(fn ($image) => self::imageBlock($image))->all(),

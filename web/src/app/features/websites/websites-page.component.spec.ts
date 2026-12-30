@@ -15,7 +15,10 @@ function setup() {
     providers: [
       provideRouter([]),
       { provide: InquiryApi, useValue: { submitWebsite } },
-      { provide: SeoService, useValue: { set: vi.fn() } },
+      {
+        provide: SeoService,
+        useValue: { set: vi.fn(), setJsonLd: vi.fn(), origin: () => 'https://astex.example' },
+      },
       {
         provide: ContentStore,
         useValue: {

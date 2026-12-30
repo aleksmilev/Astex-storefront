@@ -2,12 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  DestroyRef,
   computed,
   effect,
   inject,
   input,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { breadcrumbLd } from '../../core/seo/json-ld';
 import { SeoService } from '../../core/seo/seo.service';
 import { metaText } from '../../core/seo/seo-text';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
@@ -251,6 +253,7 @@ export class InfoPage {
   private readonly seo = inject(SeoService);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.seo.setJsonLd('breadcrumb', null));
     // A missing page renders NotFoundComponent, which sets its own tags.
     effect(() => {
       const p = this.page();
@@ -260,6 +263,12 @@ export class InfoPage {
           canonicalPath: `/info/${p.slug}`,
           image: p.photo?.url ?? null,
         });
+        this.seo.setJsonLd(
+          'breadcrumb',
+          breadcrumbLd(this.seo.origin(), [{ name: p.title }], `/info/${p.slug}`),
+        );
+      } else {
+        this.seo.setJsonLd('breadcrumb', null);
       }
     });
   }

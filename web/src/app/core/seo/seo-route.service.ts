@@ -1,5 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, effect, inject } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { ContentStore } from '../../data/content.store';
+import { organizationLd } from './json-ld';
 import { SeoService } from './seo.service';
 
 /** `Route.data` keys the SEO rules read. */
@@ -23,9 +25,28 @@ const withoutFragment = (url: string): string => url.split('#')[0];
 export class SeoRouteService {
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
+  private readonly content = inject(ContentStore);
   private lastUrl: string | null = null;
 
   constructor() {
+    // Organization on every page (rule 5), from the company data in the content store.
+    const company = this.content.text('shared.company');
+    const phone = this.content.text('shared.phone');
+    const email = this.content.text('shared.email');
+    const address = this.content.text('shared.address');
+    const eik = this.content.text('shared.eik');
+    effect(() => {
+      const name = company();
+      this.seo.setJsonLd(
+        'organization',
+        name
+          ? organizationLd(
+              { company: name, phone: phone(), email: email(), address: address(), eik: eik() },
+              this.seo.origin(),
+            )
+          : null,
+      );
+    });
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         // Fragment-only moves keep the page (and its tags); anything else starts from a clean slate.

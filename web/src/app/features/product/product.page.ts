@@ -10,6 +10,7 @@ import {
 import { NgComponentOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
+import { ContentStore } from '../../data/content.store';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { ProductGalleryComponent } from '../../shared/ui/gallery/product-gallery.component';
@@ -186,6 +187,7 @@ import { ProductDetail } from './product.model';
 export class ProductPage {
   private readonly seo = inject(SeoService);
   private readonly api = inject(ProductApi);
+  private readonly company = inject(ContentStore).text('shared.company');
 
   /** The question form of segment 12 (null until it provides one). */
   protected readonly questionComponent = inject(PRODUCT_QUESTION_COMPONENT);
@@ -203,14 +205,14 @@ export class ProductPage {
 
   constructor() {
     effect(() => this.applySeo(this.current()));
-    inject(DestroyRef).onDestroy(() => this.seo.setJsonLd('product', null));
+    inject(DestroyRef).onDestroy(() => this.clearJsonLd());
   }
 
   /** Meta description, canonical, Open Graph and JSON-LD of the product; a missing one is `noindex,follow`. */
   private applySeo(p: ProductDetail | null): void {
     if (!p) {
       this.seo.set({ robots: 'noindex,follow' });
-      this.seo.setJsonLd('product', null);
+      this.clearJsonLd();
       return;
     }
     const origin = this.seo.origin();
@@ -221,7 +223,14 @@ export class ProductPage {
       canonicalPath: `/produkt/${p.slug}`,
       image: p.images[0] ? absoluteUrl(origin, p.images[0].full) : null,
     });
-    this.seo.setJsonLd('product', buildProductJsonLd(p, origin));
+    const [product, breadcrumb] = buildProductJsonLd(p, origin, this.company());
+    this.seo.setJsonLd('product', product);
+    this.seo.setJsonLd('breadcrumb', breadcrumb);
+  }
+
+  private clearJsonLd(): void {
+    this.seo.setJsonLd('product', null);
+    this.seo.setJsonLd('breadcrumb', null);
   }
 
   /**

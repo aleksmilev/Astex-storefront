@@ -25,7 +25,10 @@ function setup(packs: Pack[]) {
       provideRouter([{ path: 'zapitvane', children: [] }]),
       { provide: ActivatedRoute, useValue: { data: of({ packs }) } },
       { provide: BasketStore, useValue: { addToQuote } },
-      { provide: SeoService, useValue: { set } },
+      {
+        provide: SeoService,
+        useValue: { set, setJsonLd: vi.fn(), origin: () => 'https://astex.example' },
+      },
     ],
   });
   const f = TestBed.createComponent(PacksPage);

@@ -1,3 +1,4 @@
+import { SCHEMA, absoluteUrl, breadcrumbLd } from '../../core/seo/json-ld';
 import { ProductDetail } from './product.model';
 
 const DESCRIPTION_LENGTH = 155;
@@ -23,50 +24,61 @@ export function productMetaDescription(
   return `${head} – ${p.spec_lines.join(' · ')}`;
 }
 
-export const absoluteUrl = (origin: string, path: string): string => new URL(path, origin).href;
+export { absoluteUrl };
 
 /**
- * `Product` and `BreadcrumbList` JSON-LD (segment 10 rule 20). The price is the selling price **with** VAT as a
- * decimal string; on-request products are `BackOrder`.
+ * `Product` and `BreadcrumbList` JSON-LD (segment 10 rule 20, segment 16 rule 5). The price is the selling price
+ * **with** VAT as a decimal string; on-request products are `BackOrder`. `seller` is the company name from the
+ * content store.
  */
-export function buildProductJsonLd(p: ProductDetail, origin: string): object[] {
+export function buildProductJsonLd(
+  p: ProductDetail,
+  origin: string,
+  seller?: string,
+): [Record<string, unknown>, Record<string, unknown>] {
   const url = absoluteUrl(origin, `/produkt/${p.slug}`);
   const price = (p.price.selling.inc_vat / 100).toFixed(2);
   const images = p.images.map((i) => absoluteUrl(origin, i.full));
+  const properties = p.spec_table
+    .flatMap((g) => g.rows)
+    .filter((r): r is { label: string; value: string } => !!r.label && !!r.value)
+    .map((r) => ({ '@type': 'PropertyValue', name: r.label, value: r.value }));
 
   const product: Record<string, unknown> = {
-    '@context': 'https://schema.org',
+    '@context': SCHEMA,
     '@type': 'Product',
     name: p.name,
     sku: p.sku,
     ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand.name } } : {}),
     ...(images.length ? { image: images } : {}),
     description: productMetaDescription(p),
+    category: p.category.name,
+    ...(properties.length ? { additionalProperty: properties } : {}),
     url,
     offers: {
       '@type': 'Offer',
       price,
       priceCurrency: 'EUR',
       availability: p.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/BackOrder',
+      itemCondition: 'https://schema.org/NewCondition',
       url,
       priceSpecification: {
-        '@type': 'PriceSpecification',
+        '@type': 'UnitPriceSpecification',
         price,
         priceCurrency: 'EUR',
         valueAddedTaxIncluded: true,
       },
+      ...(p.promo_ends_on ? { priceValidUntil: p.promo_ends_on } : {}),
+      ...(seller ? { seller: { '@type': 'Organization', name: seller } } : {}),
     },
   };
 
-  const breadcrumbs = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { name: 'Начало', item: absoluteUrl(origin, '/') },
-      { name: p.category.name, item: absoluteUrl(origin, `/katalog/${p.category.slug}`) },
-      { name: p.name, item: url },
-    ].map((entry, i) => ({ '@type': 'ListItem', position: i + 1, ...entry })),
-  };
-
-  return [product, breadcrumbs];
+  return [
+    product,
+    breadcrumbLd(
+      origin,
+      [{ name: p.category.name, path: `/katalog/${p.category.slug}` }, { name: p.name }],
+      `/produkt/${p.slug}`,
+    ),
+  ];
 }

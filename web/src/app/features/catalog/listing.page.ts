@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   signal,
@@ -19,6 +20,7 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { isBrowser } from '../../core/platform';
+import { breadcrumbLd, itemListLd } from '../../core/seo/json-ld';
 import { SeoService } from '../../core/seo/seo.service';
 import { ProductCardComponent } from '../../shared/product/product-card.component';
 import { PageLink, PaginationComponent } from '../../shared/ui/pagination/pagination.component';
@@ -309,6 +311,27 @@ export class ListingPage {
         canonicalPath: canonicalFor(l.pool, l.state),
         robots: robotsFor(l.pool, l.state),
       });
+      // A search is noindex: no structured data for it.
+      const indexable = l.pool.kind !== 'search';
+      const path = poolPath(l.pool);
+      this.seo.setJsonLd(
+        'breadcrumb',
+        indexable
+          ? breadcrumbLd(
+              this.seo.origin(),
+              [{ name: 'Каталог', path: '/katalog' }, { name: this.title() }],
+              path,
+            )
+          : null,
+      );
+      this.seo.setJsonLd(
+        'itemlist',
+        indexable && l.response.data.length ? itemListLd(this.seo.origin(), l.response.data) : null,
+      );
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.seo.setJsonLd('breadcrumb', null);
+      this.seo.setJsonLd('itemlist', null);
     });
     // After a client-side move to another page, show the top of the results, not the top of the document.
     effect(() => {
