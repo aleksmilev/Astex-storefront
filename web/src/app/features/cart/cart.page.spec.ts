@@ -1,11 +1,13 @@
 import { Meta } from '@angular/platform-browser';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { BasketStore, EMPTY_BASKETS } from '../../data/basket.store';
 import { BasketLine } from '../../data/baskets.api';
-import { ax1001Line } from '../../data/basket.testing';
+import { totalsOf } from '../../data/basket.math';
+import { SHOP_CONFIG, ax1001Line } from '../../data/basket.testing';
+import { ShopConfigStore } from '../../core/pricing/shop-config.store';
 import { card } from '../../shared/product/product.spec-helpers';
 import { CatalogApi } from '../catalog/catalog-api.service';
 import { CartPage } from './cart.page';
@@ -30,6 +32,7 @@ function setup(lines: BasketLine[], opts: { loaded?: boolean; failed?: boolean }
         provide: BasketStore,
         useValue: {
           cartLines,
+          cart: computed(() => ({ totals: totalsOf(cartLines(), SHOP_CONFIG) })),
           loaded,
           loadFailed,
           load,
@@ -38,6 +41,7 @@ function setup(lines: BasketLine[], opts: { loaded?: boolean; failed?: boolean }
           pendingFavorites: signal(new Map()),
         },
       },
+      { provide: ShopConfigStore, useValue: { config: signal(SHOP_CONFIG) } },
       { provide: CatalogApi, useValue: { recommended } },
     ],
   });
@@ -76,6 +80,21 @@ describe('CartPage', () => {
     );
     expect(el.querySelector('.customer-cart-layout')).not.toBeNull();
     expect(el.querySelector('astex-customer-empty')).toBeNull();
+  });
+
+  it('fills the summary from the cart totals, and only available lines count', () => {
+    const { el } = setup([ax1001Line(1, 1), gone(2)]);
+    const summary = el.querySelector('astex-cart-summary')!;
+    expect(summary.querySelector('a[href="/porachka"]')).not.toBeNull();
+    const lines = [...summary.querySelectorAll('.summary-line strong')].map((e) => e.textContent);
+    expect(lines).toEqual(['759,00 €', '151,80 €']);
+    expect(summary.querySelector('.summary-total strong')!.textContent).toBe('910,80 €');
+  });
+
+  it('disables the checkout link when no line can be ordered', () => {
+    const { el } = setup([gone(1)]);
+    expect(el.querySelector('astex-cart-summary a[href="/porachka"]')).toBeNull();
+    expect(el.querySelector('astex-cart-summary [aria-disabled="true"]')).not.toBeNull();
   });
 
   it('uses the singular for one product', () => {

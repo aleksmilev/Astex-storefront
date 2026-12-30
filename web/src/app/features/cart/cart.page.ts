@@ -11,9 +11,11 @@ import {
 } from '@angular/core';
 import { SeoService } from '../../core/seo/seo.service';
 import { plural } from '../../core/format/plural';
+import { ShopConfigStore } from '../../core/pricing/shop-config.store';
 import { BasketStore } from '../../data/basket.store';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { PanelComponent } from '../../shared/ui/panel/panel.component';
+import { CartSummaryComponent } from './cart-summary.component';
 import { CartTableComponent } from './cart-table.component';
 import { CheckoutStepsComponent } from '../customer/checkout-steps.component';
 import { CustomerEmptyComponent } from '../customer/customer-empty.component';
@@ -22,8 +24,8 @@ import { RecommendedProductsComponent } from '../customer/recommended-products.c
 
 /**
  * `/kolichka`, client-rendered (nothing personal is fetched or rendered on the server). The shell, steps, empty
- * state, loading skeleton, error panel and recommendations live here; the table and the summary (11.4)
- * fill the two slots of the layout. Prices come from the server's priced cart (basket store).
+ * state, loading skeleton, error panel and recommendations live here, around the table and the summary.
+ * Prices come from the server's priced cart (basket store).
  */
 @Component({
   selector: 'astex-cart-page',
@@ -35,6 +37,7 @@ import { RecommendedProductsComponent } from '../customer/recommended-products.c
     PanelComponent,
     ButtonComponent,
     CartTableComponent,
+    CartSummaryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -68,7 +71,11 @@ import { RecommendedProductsComponent } from '../customer/recommended-products.c
             <astex-checkout-steps [current]="1" />
             <div class="customer-cart-layout">
               <astex-cart-table [lines]="lines()" (lastRemoved)="focusHeadingAfterRender()" />
-              <astex-panel class="customer-summary" data-slot="cart-summary" />
+              <astex-cart-summary
+                [totals]="totals()"
+                [shippingCents]="shippingCents()"
+                [canCheckout]="canCheckout()"
+              />
             </div>
           }
           <astex-recommended-products [exclude]="productIds()" />
@@ -126,6 +133,7 @@ export class CartPage {
   private readonly basket = inject(BasketStore);
   private readonly seo = inject(SeoService);
 
+  private readonly shop = inject(ShopConfigStore);
   private readonly injector = inject(Injector);
   private readonly retrying = signal(false);
   protected readonly shell = viewChild.required(CustomerShellComponent);
@@ -143,6 +151,17 @@ export class CartPage {
   /** Ids of the products in the cart, so the recommendations skip them (qty changes don't change this). */
   protected readonly productIds = computed(() =>
     this.lines().flatMap((l) => (l.product ? [l.product.id] : [])),
+  );
+
+  protected readonly totals = computed(() => this.basket.cart().totals);
+
+  /** At least one line can be ordered: available (the server marks on-request and missing lines unavailable). */
+  protected readonly canCheckout = computed(() =>
+    this.lines().some((l) => l.available && (l.product?.in_stock ?? false)),
+  );
+
+  protected readonly shippingCents = computed(
+    () => this.shop.config()?.shipping.delivery_cents ?? null,
   );
 
   protected readonly status = computed<'loading' | 'error' | 'ready'>(() => {
