@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ContentController;
+use App\Http\Controllers\Api\EditorController;
 use App\Http\Controllers\Api\FavoritesController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\InfoPageController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ShopConfigController;
 use App\Http\Middleware\CacheCatalogResponse;
+use App\Http\Middleware\EnsureEditorAdmin;
 use App\Http\Middleware\NoStoreResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -88,15 +90,20 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('
 Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])->name('api.newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('api.newsletter.unsubscribe');
 
-/*
- * STUB (segment 02): lets the storefront and the tests check that the admin session cookie reaches /api.
- * Segment 15 owns the final shape and the other /api/editor/* routes.
- */
-Route::middleware(['web', 'admin.fresh'])->get('/editor/session', function () {
-    $admin = Auth::guard('admin')->user();
+// Visual editor (segment 15). The session probe is public; everything else needs the admin login (401 guest, 403 customer).
+Route::prefix('editor')->middleware(['web', NoStoreResponse::class, 'admin.fresh'])->group(function () {
+    Route::get('/session', [EditorController::class, 'session'])->name('api.editor.session');
 
-    return response()->json(['admin' => $admin ? ['name' => $admin->name] : null]);
-})->name('api.editor.session');
+    Route::middleware([EnsureEditorAdmin::class, 'throttle:60,1'])->group(function () {
+        Route::post('/logout', [EditorController::class, 'logout'])->name('api.editor.logout');
+        Route::get('/registry', [EditorController::class, 'registry'])->name('api.editor.registry');
+        Route::put('/content/{group}', [EditorController::class, 'saveGroup'])->name('api.editor.content.save');
+        Route::delete('/content/{group}', [EditorController::class, 'resetGroup'])->name('api.editor.content.reset');
+        Route::post('/images', [EditorController::class, 'uploadImage'])->name('api.editor.images');
+        Route::get('/info-pages/{slug}', [EditorController::class, 'infoPage'])->name('api.editor.info.show');
+        Route::put('/info-pages/{slug}', [EditorController::class, 'saveInfoPage'])->name('api.editor.info.save');
+    });
+});
 
 // Checkout (segment 14): places an order from the cart; the confirmation lookup needs only its signed token.
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('api.checkout');

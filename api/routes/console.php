@@ -26,3 +26,9 @@ Schedule::command('auth:clear-resets customers')
     ->name('customer-reset-tokens-prune')
     ->dailyAt('03:45')
     ->timezone(config('shop.business_timezone'));
+
+// Images uploaded in the visual editor and never saved.
+Schedule::command('content:prune-images')
+    ->name('content-images-prune')
+    ->dailyAt('04:00')
+    ->timezone(config('shop.business_timezone'));

@@ -131,6 +131,40 @@ class ContentRepository
     {
         $group = $this->registry->group($id) ?? throw new \InvalidArgumentException("Unknown content group: $id");
 
+        $keys = $this->ownedKeys($id);
+
+        $deleted = ContentEntry::query()->whereIn('key', $keys)->delete();
+
+        if ($deleted > 0) {
+            $this->audit->log('update', 'content', $id, "Върната по подразбиране част от сайта: {$group['title']}", admin: $by);
+            $this->cache->bump();
+        }
+
+        return $deleted > 0;
+    }
+
+    /**
+     * Ids of the groups that have a stored override among the keys a reset would delete.
+     *
+     * @return list<string>
+     */
+    public function overriddenGroupIds(): array
+    {
+        $stored = ContentEntry::query()->pluck('key')->flip();
+
+        return array_values(array_filter(
+            array_map(fn (array $g) => $g['id'], $this->registry->groups()),
+            fn (string $id) => count(array_filter($this->ownedKeys($id), fn (string $k) => $stored->has($k))) > 0,
+        ));
+    }
+
+    /**
+     * Keys a group owns: its images and the texts no earlier group lists (phone and email belong to `shared.topbar`).
+     *
+     * @return list<string>
+     */
+    private function ownedKeys(string $id): array
+    {
         $keys = [];
         foreach ($this->registry->fields($id) as $f) {
             if ($this->registry->groupsOfKey($f['key'])[0] === $id) {
@@ -141,14 +175,7 @@ class ContentRepository
             $keys[] = $slot['key'];
         }
 
-        $deleted = ContentEntry::query()->whereIn('key', $keys)->delete();
-
-        if ($deleted > 0) {
-            $this->audit->log('update', 'content', $id, "Върната по подразбиране част от сайта: {$group['title']}", admin: $by);
-            $this->cache->bump();
-        }
-
-        return $deleted > 0;
+        return $keys;
     }
 
     /**

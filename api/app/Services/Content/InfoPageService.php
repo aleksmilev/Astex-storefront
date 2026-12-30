@@ -16,6 +16,8 @@ use Illuminate\Validation\ValidationException;
  */
 class InfoPageService
 {
+    public const MAX_SECTIONS = 20;
+
     public const NAV_GROUPS = ['За Astex', 'Поръчки и обслужване', 'Решения за фирми', 'Условия и данни'];
 
     /** Placeholder => content key. */
@@ -83,6 +85,24 @@ class InfoPageService
                 'html' => strtr($s['html'], $replace),
             ], $page->sections),
         ];
+    }
+
+    /**
+     * The page as stored, placeholders (`{{phone}}`) untouched: what an editor must show and send back.
+     *
+     * @return array{key: string, slug: string, title: string, lead: string, sections: list<array{heading: string, html: string}>}|null
+     */
+    public function raw(string $slug): ?array
+    {
+        $page = InfoPage::query()->where('slug', $slug)->first();
+
+        return $page ? [
+            'key' => $page->key,
+            'slug' => $page->slug,
+            'title' => $page->title,
+            'lead' => $page->lead,
+            'sections' => array_map(fn (array $s) => ['heading' => $s['heading'], 'html' => $s['html']], $page->sections),
+        ] : null;
     }
 
     /**
@@ -156,6 +176,8 @@ class InfoPageService
 
         if ($sections === []) {
             $errors['sections'] = ['Добавете поне един раздел.'];
+        } elseif (count($sections) > self::MAX_SECTIONS) {
+            $errors['sections'] = ['Най-много 20 раздела.'];
         }
 
         foreach (array_values($sections) as $i => $s) {
