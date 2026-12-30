@@ -57,8 +57,9 @@ describe('ImagePickerComponent', () => {
     const { el } = setup();
     expect(el.querySelector('img')!.getAttribute('src')).toBe(start.url);
     const zone = el.querySelector('.zone')!;
-    expect(zone.getAttribute('role')).toBe('button');
-    expect(zone.getAttribute('aria-label')).toBe('Изберете или плъзнете изображение');
+    // The zone is only a drop target: its one control is the «Избери файл» button (no nested interactive roles).
+    expect(zone.getAttribute('role')).toBeNull();
+    expect(zone.querySelectorAll('button')).toHaveLength(1);
     expect(zone.textContent).toContain('Избери файл');
     expect(zone.textContent).toContain('JPG, PNG, WebP, AVIF · до 15 MB');
     expect(el.textContent).toContain('Кратко описание за потребители на екранен четец.');
@@ -73,17 +74,12 @@ describe('ImagePickerComponent', () => {
     expect(el.querySelector('.preview')!.textContent!.trim()).toBe('Няма изображение');
   });
 
-  it('opens the file dialog from the keyboard', () => {
+  it('opens the file dialog from the «Избери файл» button', () => {
     const { el } = setup();
     const input = el.querySelector<HTMLInputElement>('input[type="file"]')!;
     const click = vi.spyOn(input, 'click');
-    el.querySelector('.zone')!.dispatchEvent(
-      new KeyboardEvent('keydown', { key: ' ', bubbles: true }),
-    );
-    el.querySelector('.zone')!.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
-    );
-    expect(click).toHaveBeenCalledTimes(2);
+    el.querySelector<HTMLButtonElement>('.zone .pick')!.click();
+    expect(click).toHaveBeenCalledTimes(1);
   });
 
   it('uploads a chosen file at once, reports busy, and keeps the alt text', async () => {

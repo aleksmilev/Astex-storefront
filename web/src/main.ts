@@ -10,5 +10,9 @@ bootstrapApplication(App, {
   ...appConfig,
   providers: [...appConfig.providers, { provide: ErrorHandler, useValue: errorHandler }],
 })
-  .then(() => errorHandler.start(document))
+  .then((appRef) => {
+    void errorHandler.start(document);
+    // Hydration is done and the app answers clicks. The e2e suite waits for this attribute before it interacts.
+    void appRef.whenStable().then(() => document.documentElement.setAttribute('data-app-ready', ''));
+  })
   .catch((err) => console.error(err));

@@ -12,14 +12,9 @@ import { SearchFormComponent } from './search-form.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="inner container">
-      <a
-        astex-logo
-        routerLink="/"
-        aria-label="Astex – начало"
-        data-cms-group="shared.brand"
-        [brand]="brand()"
-        >{{ tagline() }}</a
-      >
+      <a astex-logo routerLink="/" data-cms-group="shared.brand" [brand]="brand()">{{
+        tagline()
+      }}</a>
       <astex-search-form />
       <astex-header-actions />
     </div>

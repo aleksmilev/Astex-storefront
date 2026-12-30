@@ -24,6 +24,11 @@ return [
 
     'notify_email' => env('SHOP_NOTIFY_EMAIL'),
 
+    // Public forms (newsletter, inquiries, contact) per IP. The defaults are the production limits; only the local
+    // prod-like stack raises them so the e2e suite can submit many forms from one address.
+    'public_forms_per_minute' => (int) env('PUBLIC_FORMS_PER_MINUTE', 5),
+    'public_forms_per_day' => (int) env('PUBLIC_FORMS_PER_DAY', 30),
+
     // Guest basket owner cookie (httpOnly, encrypted). Guest baskets idle for longer than `basket_prune_days` are deleted.
     'guest_cookie' => ['name' => 'astex_guest', 'days' => 180],
     'basket_prune_days' => 90,

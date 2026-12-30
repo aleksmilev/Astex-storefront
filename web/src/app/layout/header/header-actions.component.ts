@@ -29,7 +29,12 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
     >
       <span class="icon">
         <astex-icon name="heart" [size]="24" />
-        <span class="count" [hidden]="!favorites()">{{ favorites() }}</span>
+        <span
+          class="count"
+          aria-hidden="true"
+          [attr.data-count]="favorites()"
+          [hidden]="!favorites()"
+        ></span>
       </span>
       <span class="title">Любими</span>
     </a>
@@ -41,7 +46,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
       aria-expanded="false"
       aria-controls="header-preview"
       (click)="open($event, 'account')"
-      [attr.aria-label]="signedIn() ? 'Профил' : 'Вход'"
+      [attr.aria-label]="signedIn() ? 'Профил: ' + accountLabel() : 'Вход'"
     >
       <span class="icon"><astex-icon name="user" [size]="24" /></span>
       @if (signedIn()) {
@@ -62,7 +67,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
     >
       <span class="icon">
         <astex-icon name="cart" [size]="24" />
-        <span class="count" [hidden]="!cart()">{{ cart() }}</span>
+        <span class="count" aria-hidden="true" [attr.data-count]="cart()" [hidden]="!cart()"></span>
       </span>
       <span class="title">Количка</span>
     </a>
@@ -112,6 +117,10 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
       .fade-in {
         animation: none;
       }
+    }
+    /* The number is drawn by CSS: the link's name (aria-label with the count) then contains all of its visible text. */
+    .count::after {
+      content: attr(data-count);
     }
     .count {
       position: absolute;

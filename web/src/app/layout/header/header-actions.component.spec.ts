@@ -57,7 +57,7 @@ describe('HeaderActionsComponent', () => {
     expect(links[0].getAttribute('aria-label')).toBe('Любими (1)');
     expect(links[2].getAttribute('aria-label')).toBe('Количка (3)');
     expect(el.querySelectorAll<HTMLElement>('.count')[1].hidden).toBe(false);
-    expect(el.querySelectorAll('.count')[1].textContent).toBe('3');
+    expect(el.querySelectorAll('.count')[1].getAttribute('data-count')).toBe('3');
   });
 
   describe('account action', () => {
@@ -91,7 +91,7 @@ describe('HeaderActionsComponent', () => {
       fixture.detectChanges();
 
       expect(accountLink(fixture).querySelector('.title')!.textContent).toBe('Александра');
-      expect(accountLink(fixture).getAttribute('aria-label')).toBe('Профил');
+      expect(accountLink(fixture).getAttribute('aria-label')).toBe('Профил: Александра');
       expect(accountLink(fixture).getAttribute('href')).toBe('/profil');
     });
 

@@ -45,6 +45,14 @@ Admins edit site texts and images on the storefront itself. The editor is a lazy
 ```
 make prodlike && make smoke    # https://astex.localhost:8443, https://admin.astex.localhost:8443
 ```
+`deploy/local/ensure-env.sh` (called by `make prodlike`) creates the git-ignored `deploy/local/api.env` with random local secrets. The stack also starts Mailpit (http://127.0.0.1:8026, local only).
+
+## End-to-end tests (Playwright, `e2e/`)
+```
+make e2e                              # resets the data (E2eSeeder), then runs every spec in the Playwright Docker image
+make e2e ARGS="specs/05-cart.spec.ts"  # one spec; `CI=1 make e2e` = 2 workers, 1 retry like CI
+```
+Needs a running `make prodlike`. `E2eSeeder` wipes all tables, so it only runs with `E2E_SEEDING=true` and a `*.localhost` `APP_URL` (both set only in `deploy/local/api.env`). After changing storefront code rebuild both images (`ssr` and `nginx`, the latter holds the static files), then recreate the containers. The report is in `e2e/playwright-report/`.
 
 ## Deploys
 Merge to `main` → CI → images pushed to GHCR (tag = short SHA) → manual approval in the `production` environment → `deploy/server/bin/deploy.sh TAG` on the server (healthcheck-gated, automatic container rollback).

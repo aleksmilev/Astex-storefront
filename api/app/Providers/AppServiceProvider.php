@@ -97,7 +97,7 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
-        // Public forms (newsletter now, contact and inquiries in segment 12): 5 per minute and 30 per day per IP.
+        // Public forms (newsletter, contact, inquiries): 5 per minute and 30 per day per IP (config shop.public_forms_*).
         RateLimiter::for('public-forms', function (Request $request) {
             $response = fn (Request $request, array $headers) => response()->json(
                 ['message' => 'Твърде много опити. Опитайте отново по-късно.'],
@@ -106,8 +106,8 @@ class AppServiceProvider extends ServiceProvider
             );
 
             return [
-                Limit::perMinute(5)->by($request->ip())->response($response),
-                Limit::perDay(30)->by($request->ip())->response($response),
+                Limit::perMinute(config('shop.public_forms_per_minute'))->by($request->ip())->response($response),
+                Limit::perDay(config('shop.public_forms_per_day'))->by($request->ip())->response($response),
             ];
         });
     }

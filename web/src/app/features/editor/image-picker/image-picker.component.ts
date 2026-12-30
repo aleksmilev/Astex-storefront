@@ -60,10 +60,6 @@ let nextId = 0;
           class="zone"
           [class.over]="over()"
           [class.busy]="uploading()"
-          tabindex="0"
-          role="button"
-          aria-label="Изберете или плъзнете изображение"
-          (keydown)="onKey($event)"
           (click)="onZoneClick($event)"
           (dragenter)="drag($event, true)"
           (dragover)="drag($event, true)"
@@ -206,13 +202,6 @@ export class ImagePickerComponent {
 
   protected setAlt(alt: string): void {
     this.value.update((v) => ({ ...v, alt }));
-  }
-
-  protected onKey(event: KeyboardEvent): void {
-    if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault();
-      this.fileInput().nativeElement.click();
-    }
   }
 
   protected onZoneClick(event: MouseEvent): void {
