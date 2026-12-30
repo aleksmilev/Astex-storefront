@@ -22,6 +22,24 @@ describe('ContentStore', () => {
     expect(store.image('home.none')()).toBeNull();
   });
 
+  it('refresh() re-reads with a cache-busting parameter, updates the signals and throws on failure', async () => {
+    const { store, ctrl } = setup();
+    store.apply({ texts: { 'shared.phone': 'стар' }, images: {} });
+    const phone = store.text('shared.phone');
+
+    const refreshing = store.refresh();
+    const req = ctrl.expectOne((r) => r.url === '/api/content');
+    expect(req.request.params.has('_')).toBe(true);
+    req.flush({ texts: { 'shared.phone': 'нов' }, images: {} });
+    await refreshing;
+    expect(phone()).toBe('нов');
+
+    const failing = store.refresh();
+    ctrl.expectOne((r) => r.url === '/api/content').flush('x', { status: 500, statusText: 'err' });
+    await expect(failing).rejects.toBeDefined();
+    expect(phone()).toBe('нов');
+  });
+
   it('returns "" for an unknown key and warns once in dev', async () => {
     const { store, ctrl } = setup();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

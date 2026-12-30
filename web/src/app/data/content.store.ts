@@ -41,6 +41,16 @@ export class ContentStore {
     }
   }
 
+  /**
+   * Re-reads `/api/content` after an edit. The `_` parameter keeps the browser from answering with its
+   * 60-second HTTP cache. Unlike `load()` this throws, so the editor can tell the admin.
+   */
+  async refresh(): Promise<void> {
+    this.apply(
+      await firstValueFrom(this.api.get<ContentPayload>('/api/content', { _: Date.now() })),
+    );
+  }
+
   /** Replaces the values (the visual editor calls this after a save). */
   apply(payload: ContentPayload): void {
     this.texts.set(payload.texts ?? {});
