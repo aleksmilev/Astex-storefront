@@ -9,6 +9,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { NotFoundComponent } from '../not-found/not-found.component';
+import { ContactFormComponent } from './contact-form.component';
 import { ContactGridComponent } from './contact-grid.component';
 import { InfoContentLinksDirective } from './info-content-links.directive';
 import { InfoRouteData } from './info.model';
@@ -16,7 +17,7 @@ import { InfoRouteData } from './info.model';
 /**
  * `/info/:slug`: server-rendered info page with the grouped nav. `info` comes from the route resolver; an
  * unknown slug renders the 404 page (and the 404 status). The title comes from the route (`infoTitle`).
- * `contact` swaps its first section for the contact grid and keeps a slot for the contact form (segment 12);
+ * `contact` swaps its first section for the contact grid and shows the contact form under «Изпратете съобщение»;
  * `services` and `how` get their buttons after the content.
  */
 @Component({
@@ -26,6 +27,7 @@ import { InfoRouteData } from './info.model';
     RouterLinkActive,
     BreadcrumbComponent,
     ButtonComponent,
+    ContactFormComponent,
     ContactGridComponent,
     InfoContentLinksDirective,
     NotFoundComponent,
@@ -60,7 +62,8 @@ import { InfoRouteData } from './info.model';
             }
             @switch (p.key) {
               @case ('contact') {
-                <div data-slot="contact-form"></div>
+                <h2>Изпратете съобщение</h2>
+                <astex-contact-form />
               }
               @case ('services') {
                 <p class="info-actions">

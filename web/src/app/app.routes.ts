@@ -9,6 +9,8 @@ import {
 } from './features/catalog/listing.resolvers';
 import { infoResolver, infoTitle } from './features/info/info.resolver';
 import { packsResolver } from './features/packs/packs.resolver';
+import { ProductQuestionFormComponent } from './features/product/product-question-form.component';
+import { PRODUCT_QUESTION_COMPONENT } from './features/product/product-question.token';
 import { productResolver, productTitle } from './features/product/product.resolvers';
 
 const listingPage = () => import('./features/catalog/listing.page').then((m) => m.ListingPage);
@@ -110,6 +112,7 @@ export const routes: Routes = [
     title: productTitle,
     loadComponent: () => import('./features/product/product.page').then((m) => m.ProductPage),
     resolve: { product: productResolver },
+    providers: [{ provide: PRODUCT_QUESTION_COMPONENT, useValue: ProductQuestionFormComponent }],
   },
   {
     path: 'paketi',

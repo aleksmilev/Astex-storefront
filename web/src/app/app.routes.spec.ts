@@ -7,6 +7,8 @@ import { AstexTitleStrategy } from './core/title/astex-title-strategy';
 import { HIDE_NEWSLETTER_PATHS, newsletterData, routes } from './app.routes';
 import { serverRoutes } from './app.routes.server';
 import { RenderMode } from '@angular/ssr';
+import { ProductQuestionFormComponent } from './features/product/product-question-form.component';
+import { PRODUCT_QUESTION_COMPONENT } from './features/product/product-question.token';
 
 // The listing pages (/katalog, /katalog/:slug, /promotsii, /tarsene) and /produkt/:slug need the API: see
 // features/catalog and features/product.
@@ -81,6 +83,16 @@ describe('/izrabotka-na-saitove route', () => {
       'Изработка на сайтове и онлайн магазини',
     );
     expect(TestBed.inject(Title).getTitle()).toBe('Astex – Изработка на сайтове');
+  });
+});
+
+describe('/produkt/:slug route', () => {
+  it('provides the question form through PRODUCT_QUESTION_COMPONENT', () => {
+    const route = routes.find((r) => r.path === 'produkt/:slug')!;
+    const provider = (route.providers as { provide: unknown; useValue: unknown }[]).find(
+      (p) => p.provide === PRODUCT_QUESTION_COMPONENT,
+    );
+    expect(provider?.useValue).toBe(ProductQuestionFormComponent);
   });
 });
 

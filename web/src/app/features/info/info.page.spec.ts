@@ -98,7 +98,7 @@ describe('InfoPage', () => {
     expect(el.querySelector('.info-nav .info-quote')?.getAttribute('href')).toBe('/zapitvane');
   });
 
-  it('contact shows the grid from the content store instead of the first section, plus the form slot', async () => {
+  it('contact shows the grid from the content store instead of the first section, plus the contact form', async () => {
     const { el } = await render({
       page: page({ key: 'contact', slug: 'kontakti', title: 'Контакти' }),
       nav: NAV,
@@ -109,7 +109,9 @@ describe('InfoPage', () => {
     expect(grid?.textContent).toContain('+359 2 111 22 33');
     expect(grid?.textContent).toContain('ЕИК: 123456789');
     expect(el.querySelector('.info-content [innerHTML]')).toBeNull();
-    expect(el.querySelector('[data-slot="contact-form"]')).not.toBeNull();
+    const headings = [...el.querySelectorAll('.info-content h2')].map((h) => h.textContent);
+    expect(headings).toContain('Изпратете съобщение');
+    expect(el.querySelector('astex-contact-form form')).not.toBeNull();
   });
 
   it('services and how show their buttons', async () => {
