@@ -119,7 +119,12 @@ export const routes: Routes = [
     resolve: { info: infoResolver },
   },
   page('zapitvane', 'Запитване за оферта'),
-  page('kolichka', 'Количка'),
+  {
+    path: 'kolichka',
+    title: 'Количка',
+    loadComponent: () => import('./features/cart/cart.page').then((m) => m.CartPage),
+    data: newsletterData('kolichka'),
+  },
   page('lyubimi', 'Любими продукти'),
   page('porachka', 'Поръчка'),
   page('porachka/potvardena', 'Поръчка потвърдена'),

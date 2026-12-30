@@ -51,6 +51,20 @@ describe('BasketStore', () => {
     expect(TestBed.inject(FavoritesStore).favoritesCount()).toBe(1);
   });
 
+  it('load() records a failure and clears it on the next success', async () => {
+    const { ctrl, store } = setup();
+    const failed = store.load();
+    await respond(ctrl, 'GET', '/api/baskets', {}, { status: 500, statusText: 'x' });
+    await failed;
+    expect(store.loaded()).toBe(true);
+    expect(store.loadFailed()).toBe(true);
+
+    const again = store.load();
+    await respond(ctrl, 'GET', '/api/baskets', stateWith([ax1001Line(1, 1)]));
+    await again;
+    expect(store.loadFailed()).toBe(false);
+  });
+
   it('load() sends nothing on the server and keeps the empty state', async () => {
     const { ctrl, store } = setup('server');
     await store.load();

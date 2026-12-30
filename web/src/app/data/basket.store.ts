@@ -50,6 +50,8 @@ export class BasketStore {
 
   readonly state = this.current.asReadonly();
   readonly loaded = signal(false);
+  /** The last `load()` failed: the empty state then means "unknown", not "empty" (the cart page shows a retry). */
+  readonly loadFailed = signal(false);
 
   readonly cart = computed(() => this.current().cart);
   readonly quote = computed(() => this.current().quote);
@@ -66,7 +68,10 @@ export class BasketStore {
     if (!this.browser) {
       return Promise.resolve();
     }
-    return this.enqueue(() => this.api.load(), { silent: true }).then(() => this.loaded.set(true));
+    return this.enqueue(() => this.api.load(), { silent: true }).then((ok) => {
+      this.loadFailed.set(!ok);
+      this.loaded.set(true);
+    });
   }
 
   reload(): Promise<void> {
