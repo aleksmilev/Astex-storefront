@@ -118,4 +118,22 @@ describe('CatalogApi', () => {
     ctrl.expectOne('/api/categories/laptopi').flush({}, { status: 500, statusText: 'x' });
     expect(status).toBe(500);
   });
+
+  it('asks for recommendations with the excluded ids and unwraps the cards', () => {
+    const { api, ctrl } = setup();
+    let cards: unknown;
+    api.recommended([3, 1]).subscribe((c) => (cards = c));
+    const req = ctrl.expectOne((r) => r.url === '/api/products/recommended');
+    expect(req.request.params.getAll('exclude[]')).toEqual(['3', '1']);
+    req.flush({ data: [{ id: 2 }] });
+    expect(cards).toEqual([{ id: 2 }]);
+  });
+
+  it('asks for recommendations without params when nothing is excluded', () => {
+    const { api, ctrl } = setup();
+    api.recommended().subscribe();
+    const req = ctrl.expectOne((r) => r.url === '/api/products/recommended');
+    expect(req.request.params.keys()).toEqual([]);
+    req.flush({ data: [] });
+  });
 });

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, finalize, map, of, shareReplay, throwError } from 'rxjs';
-import { ApiService, toApiError } from '../../core/api/api.service';
+import { ApiService, QueryParams, toApiError } from '../../core/api/api.service';
 import { Card } from '../../data/baskets.api';
 import {
   CategoryHead,
@@ -68,6 +68,14 @@ export class CatalogApi {
         },
       })),
     );
+  }
+
+  /** "Разгледайте още": up to 4 in-stock visible cards, in catalog order, without the excluded product ids. */
+  recommended(exclude: readonly number[] = []): Observable<Card[]> {
+    const params: QueryParams = exclude.length ? { 'exclude[]': exclude.map(String) } : {};
+    return this.api
+      .get<{ data: Card[] }>('/api/products/recommended', params)
+      .pipe(map((r) => r.data));
   }
 
   /**
