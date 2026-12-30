@@ -30,4 +30,15 @@ enum InquiryKind: string
             self::Contact => 'Съобщения',
         };
     }
+
+    /** Filament badge colour. */
+    public function color(): string
+    {
+        return match ($this) {
+            self::Quote => 'primary',
+            self::Website => 'info',
+            self::Question => 'warning',
+            self::Contact => 'gray',
+        };
+    }
 }

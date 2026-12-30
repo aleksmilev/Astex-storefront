@@ -6,6 +6,7 @@ use App\Enums\ContactSubject;
 use App\Enums\InquiryKind;
 use App\Enums\InquiryStatus;
 use App\Enums\SiteType;
+use App\Filament\Support\NavBadge;
 use App\Models\Concerns\HasMicrosecondTimestamps;
 use Database\Factories\InquiryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,6 +30,14 @@ class Inquiry extends Model
     use HasFactory;
 
     use HasMicrosecondTimestamps;
+
+    protected static function booted(): void
+    {
+        // The «Запитвания» navigation badge counts new inquiries; drop its cached count when one changes.
+        $forget = fn () => NavBadge::forget('requests.new');
+        static::saved($forget);
+        static::deleted($forget);
+    }
 
     protected function casts(): array
     {

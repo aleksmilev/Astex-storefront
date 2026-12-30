@@ -2,15 +2,15 @@
 
 namespace App\Services\Inquiries;
 
+use App\Filament\Resources\InquiryResource;
 use App\Models\Inquiry;
-use Filament\Facades\Filament;
 
 /** Links to an inquiry: the admin detail (emails) and the storefront product page. */
 class InquiryLinks
 {
     public function adminUrl(Inquiry $inquiry): string
     {
-        return rtrim(Filament::getPanel('admin')->getUrl() ?? '', '/').'/inquiries/'.$inquiry->id;
+        return InquiryResource::getUrl('view', ['record' => $inquiry], panel: 'admin');
     }
 
     public function productUrl(string $slug): string
