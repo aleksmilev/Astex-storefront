@@ -165,8 +165,20 @@ export const routes: Routes = [
     loadComponent: () => import('./features/favorites/favorites.page').then((m) => m.FavoritesPage),
     data: newsletterData('lyubimi'),
   },
-  page('porachka', 'Поръчка'),
-  page('porachka/potvardena', 'Поръчка потвърдена'),
+  {
+    path: 'porachka',
+    title: 'Поръчка',
+    loadComponent: () =>
+      import('./features/checkout/checkout-page.component').then((m) => m.CheckoutPage),
+    data: newsletterData('porachka'),
+  },
+  {
+    path: 'porachka/potvardena',
+    title: 'Поръчка потвърдена',
+    loadComponent: () =>
+      import('./features/checkout/confirmation-page.component').then((m) => m.ConfirmationPage),
+    data: newsletterData('porachka'),
+  },
   authPage(
     'vhod',
     'Вход',

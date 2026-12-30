@@ -20,7 +20,12 @@ import { ButtonComponent } from '../button/button.component';
     @if (note()) {
       <p>{{ note() }}</p>
     }
-    <a astexBtn [routerLink]="ctaLink()">{{ ctaLabel() }}</a>
+    <div class="actions">
+      <a astexBtn [routerLink]="ctaLink()">{{ ctaLabel() }}</a>
+      @if (secondaryLink()) {
+        <a astexBtn="secondary" [routerLink]="secondaryLink()">{{ secondaryLabel() }}</a>
+      }
+    </div>
   `,
   styles: `
     :host {
@@ -54,7 +59,10 @@ import { ButtonComponent } from '../button/button.component';
     p {
       margin: 0 0 10px;
     }
-    a[astexBtn] {
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-top: 8px;
     }
     @media (max-width: 760px) {
@@ -70,6 +78,9 @@ export class ConfirmationPanelComponent {
   readonly note = input('');
   readonly ctaLabel = input('Към началната страница');
   readonly ctaLink = input('/');
+  /** An optional second, secondary button (the order confirmation links to the customer's orders). */
+  readonly secondaryLabel = input('');
+  readonly secondaryLink = input('');
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 

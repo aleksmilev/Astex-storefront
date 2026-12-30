@@ -9,6 +9,11 @@ export type QueryParams = Record<
   string | number | boolean | readonly (string | number | boolean)[]
 >;
 
+/** Extra request headers, e.g. `Idempotency-Key` on checkout. */
+export interface RequestOptions {
+  headers?: Record<string, string>;
+}
+
 /** Normalized API error. `errors` is Laravel's 422 field map with Bulgarian messages. */
 export class ApiError extends Error {
   constructor(
@@ -54,8 +59,8 @@ export class ApiService {
     return this.request<T>('GET', path, undefined, params);
   }
 
-  post<T>(path: string, body?: unknown): Observable<T> {
-    return this.request<T>('POST', path, body);
+  post<T>(path: string, body?: unknown, options?: RequestOptions): Observable<T> {
+    return this.request<T>('POST', path, body, undefined, options);
   }
 
   put<T>(path: string, body?: unknown): Observable<T> {
@@ -91,6 +96,7 @@ export class ApiService {
     path: string,
     body?: unknown,
     params?: QueryParams,
+    options?: RequestOptions,
   ): Observable<T> {
     if (!this.browser && isPersonal(path)) {
       return throwError(
@@ -102,6 +108,7 @@ export class ApiService {
     const send = () =>
       this.http.request<T>(method, path, {
         body,
+        headers: options?.headers,
         params: params
           ? new HttpParams({ fromObject: params as Record<string, string | string[]> })
           : undefined,

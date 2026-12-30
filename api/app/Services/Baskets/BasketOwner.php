@@ -43,7 +43,7 @@ final class BasketOwner
     {
         // The customer guard arrives with segment 13; until then every owner is a guest.
         $customerId = config('auth.guards.customer') !== null
-            ? Auth::guard('customer')->id()
+            ? Auth::guard('customer')->user()?->getAuthIdentifier()
             : null;
 
         $token = $request->cookie(config('shop.guest_cookie.name'));

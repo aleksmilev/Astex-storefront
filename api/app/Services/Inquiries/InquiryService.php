@@ -255,7 +255,7 @@ class InquiryService
             return null;
         }
 
-        $id = auth('customer')->id();
+        $id = auth('customer')->user()?->getAuthIdentifier();
 
         return $id !== null ? (int) $id : null;
     }

@@ -16,6 +16,7 @@ use App\Services\Orders\CheckoutData;
 use App\Services\Orders\OrderPlacer;
 use App\Support\ConfirmationToken;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -355,5 +356,18 @@ class CheckoutApiTest extends BasketTestCase
         }
 
         $this->checkout()->assertStatus(429);
+    }
+
+    public function test_a_session_of_a_deleted_customer_counts_as_a_guest(): void
+    {
+        $customer = Customer::factory()->create();
+        $this->line($this->cart(), 'AX-1009', 1);
+
+        // The session still names the customer, but the row is gone (e.g. a reseeded dev database).
+        $this->withSession(['login_customer_'.sha1(SessionGuard::class) => $customer->id]);
+        $customer->delete();
+
+        $this->checkout()->assertCreated();
+        $this->assertNull(Order::query()->firstOrFail()->customer_id);
     }
 }

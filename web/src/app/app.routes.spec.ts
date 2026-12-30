@@ -33,7 +33,10 @@ describe('routes', () => {
         provideRouter(routes, withComponentInputBinding()),
         { provide: TitleStrategy, useExisting: AstexTitleStrategy },
         // The guest-only auth pages wait for the session to answer: here it is ready, and nobody is signed in.
-        { provide: SessionStore, useValue: { ready: signal(true), signedIn: signal(false) } },
+        {
+          provide: SessionStore,
+          useValue: { ready: signal(true), signedIn: signal(false), customer: signal(null) },
+        },
       ],
     }),
   );

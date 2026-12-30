@@ -10,6 +10,7 @@ const PERSONAL_PREFIXES = [
   '/api/me',
   '/api/auth',
   '/api/checkout',
+  '/api/orders',
   '/api/editor',
 ];
 

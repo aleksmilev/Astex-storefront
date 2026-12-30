@@ -5,6 +5,11 @@ import { VatModeService } from '../../core/vat-mode.service';
 import { BasketStore } from '../../data/basket.store';
 import { BasketKind, BasketLine } from '../../data/baskets.api';
 
+export const NOT_AVAILABLE = 'Продуктът не е наличен.';
+export const ON_REQUEST_CHECKOUT =
+  'Продуктът е по заявка и не може да бъде поръчан. Премахнете го или го добавете в запитване за оферта.';
+export const OPTIONS_CHANGED = 'Опциите на продукта са променени. Изберете ги отново.';
+
 /**
  * One cart or quote line (demo `itemRows`): thumbnail, name link, config/spec subtitle, − qty + × controls and
  * the line total with the per-piece price. Used by the mini cart (`compact`), the quote list (12) and the
@@ -17,7 +22,7 @@ import { BasketKind, BasketLine } from '../../data/baskets.api';
   selector: 'astex-basket-item-row',
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.compact]': 'compact()' },
+  host: { '[class.compact]': 'compact()', '[class.stacked]': 'checkout()' },
   template: `
     <div class="thumb">
       @if (line().product?.image; as image) {
@@ -34,7 +39,12 @@ import { BasketKind, BasketLine } from '../../data/baskets.api';
       } @else {
         <strong>{{ name() }}</strong>
       }
-      <div class="muted" [class.unavailable]="!line().available">{{ subtitle() }}</div>
+      <div
+        class="muted"
+        [class.unavailable]="!line().available || (checkout() && line().options_changed)"
+      >
+        {{ subtitle() }}
+      </div>
       <div class="qty">
         @if (!gone()) {
           <button type="button" aria-label="Намали количеството" (click)="change(-1)">−</button>
@@ -152,6 +162,17 @@ import { BasketKind, BasketLine } from '../../data/baskets.api';
     :host(.compact) .qty .remove {
       background: transparent;
     }
+    :host(.stacked) {
+      grid-template-columns: 60px minmax(0, 1fr);
+      gap: 10px;
+    }
+    :host(.stacked) .total {
+      grid-column: 2;
+      text-align: left;
+    }
+    :host(.stacked) img {
+      width: 58px;
+    }
     @media (max-width: 760px) {
       :host {
         grid-template-columns: 60px minmax(0, 1fr);
@@ -183,6 +204,8 @@ export class BasketItemRowComponent {
   readonly kind = input.required<BasketKind>();
   /** Show prices with VAT whatever the switch says (checkout, segment 14). */
   readonly forceVat = input(false);
+  /** Checkout summary: unavailable lines get the checkout wording (rule 12) and changed options are flagged. */
+  readonly checkout = input(false);
   /** The small variant used inside the header popover. */
   readonly compact = input(false);
 
@@ -207,6 +230,12 @@ export class BasketItemRowComponent {
 
   protected readonly subtitle = computed(() => {
     const line = this.line();
+    if (this.checkout()) {
+      if (!line.available) {
+        return line.product?.slug && !line.product.in_stock ? ON_REQUEST_CHECKOUT : NOT_AVAILABLE;
+      }
+      if (line.options_changed) return OPTIONS_CHANGED;
+    }
     if (!line.available) return line.unavailable_reason ?? '';
     return line.config || line.product?.short_spec || 'По индивидуална оферта';
   });
