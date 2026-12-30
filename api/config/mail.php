@@ -17,6 +17,15 @@ return [
     'default' => env('MAIL_MAILER', 'log'),
 
     /*
+    | Markdown mail: the Astex theme (accent #5038c4) lives in resources/views/mail-theme, so the
+    | framework's whole mail view tree does not have to be published.
+    */
+    'markdown' => [
+        'theme' => 'astex',
+        'paths' => [resource_path('views/mail-theme')],
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Mailer Configurations
     |--------------------------------------------------------------------------

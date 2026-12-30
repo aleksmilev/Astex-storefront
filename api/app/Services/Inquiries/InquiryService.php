@@ -5,6 +5,8 @@ namespace App\Services\Inquiries;
 use App\Enums\BasketKind;
 use App\Enums\InquiryKind;
 use App\Enums\InquiryStatus;
+use App\Mail\InquiryReceivedMail;
+use App\Mail\NewInquiryMail;
 use App\Models\Inquiry;
 use App\Models\Pack;
 use App\Services\Baskets\BasketOwner;
@@ -14,6 +16,8 @@ use App\Services\Baskets\BasketService;
 use App\Services\Baskets\PricedLine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 /**
  * Creates inquiries from the public lead forms (segment 12, rules 3–6). Every method runs in one transaction:
@@ -56,7 +60,7 @@ class InquiryService
     /** @param  Fields  $data */
     public function createQuote(BasketOwner $owner, array $data): Inquiry
     {
-        return DB::transaction(function () use ($owner, $data) {
+        $inquiry = DB::transaction(function () use ($owner, $data) {
             $lines = $this->quoteLines($owner);
             $inquiry = $this->create(InquiryKind::Quote, $data);
 
@@ -68,24 +72,46 @@ class InquiryService
 
             return $inquiry;
         });
+
+        return $this->notify($inquiry);
     }
 
     /** @param  Fields  $data */
     public function createWebsite(array $data): Inquiry
     {
-        return DB::transaction(fn () => $this->create(InquiryKind::Website, $data));
+        return $this->notify(DB::transaction(fn () => $this->create(InquiryKind::Website, $data)));
     }
 
     /** @param  Fields  $data */
     public function createQuestion(array $data): Inquiry
     {
-        return DB::transaction(fn () => $this->create(InquiryKind::Question, $data));
+        return $this->notify(DB::transaction(fn () => $this->create(InquiryKind::Question, $data)));
     }
 
     /** @param  Fields  $data */
     public function createContact(array $data): Inquiry
     {
-        return DB::transaction(fn () => $this->create(InquiryKind::Contact, $data));
+        return $this->notify(DB::transaction(fn () => $this->create(InquiryKind::Contact, $data)));
+    }
+
+    /**
+     * Queues the customer's auto-reply and the shop's notification (rule 8). A mail problem is reported but never
+     * fails the request: the inquiry is already stored.
+     */
+    private function notify(Inquiry $inquiry): Inquiry
+    {
+        try {
+            Mail::to($inquiry->email)->queue(new InquiryReceivedMail($inquiry));
+
+            $shop = config('shop.notify_email');
+            if (filled($shop)) {
+                Mail::to($shop)->queue(new NewInquiryMail($inquiry));
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return $inquiry;
     }
 
     /** What a honeypot hit gets instead of an inquiry. Nothing is stored or mailed. */
