@@ -153,6 +153,70 @@ describe('BasketStore', () => {
     expect(toast.message()).toBe('Твърде много заявки. Опитайте отново след малко.');
   });
 
+  describe('badge counts with unavailable lines', () => {
+    const gone = (id: number) => ({
+      ...ax1001Line(id, 3),
+      available: false,
+      pricing: null,
+      product: { ...ax1001Line(id, 3).product!, slug: null },
+      unavailable_reason: 'Продуктът не е наличен.',
+    });
+
+    async function loaded(lines = [ax1001Line(1, 2), gone(2)], favoriteIds = [7]) {
+      const { ctrl, store, favorites } = setup();
+      const done = store.load();
+      await respond(ctrl, 'GET', '/api/baskets', stateWith(lines, favoriteIds));
+      await done;
+      return { ctrl, store, favorites };
+    }
+
+    it('the cart badge counts only available lines, but the cart keeps the unavailable one', async () => {
+      const { store } = await loaded();
+      expect(store.cartLines().length).toBe(2);
+      expect(store.cartCount()).toBe(2);
+    });
+
+    it('stays correct after an optimistic qty change and after a removal', async () => {
+      const { ctrl, store } = await loaded();
+
+      const changed = store.setQty('cart', 1, 6);
+      expect(store.cartCount()).toBe(6);
+      expect(store.cartLines().find((l) => l.id === 2)!.qty).toBe(3);
+      await respond(ctrl, 'PATCH', '/api/cart/items/1', stateWith([ax1001Line(1, 6), gone(2)]));
+      await changed;
+      expect(store.cartCount()).toBe(6);
+
+      const removed = store.remove('cart', 1);
+      expect(store.cartCount()).toBe(0);
+      expect(store.cartLines().length).toBe(1);
+      await respond(ctrl, 'DELETE', '/api/cart/items/1', stateWith([gone(2)]));
+      await removed;
+      expect(store.cartCount()).toBe(0);
+    });
+
+    it('the favorites badge counts the visible favorites the server sent, and a pending removal', async () => {
+      const { ctrl, store, favorites } = await loaded([], [7, 8]);
+      expect(favorites.favoritesCount()).toBe(2);
+      expect(favorites.favorites().map((c) => c.id)).toEqual([7, 8]);
+
+      const done = favorites.toggleFavorite(7);
+      expect(favorites.favoritesCount()).toBe(1);
+      await respond(ctrl, 'DELETE', '/api/favorites/7', stateWith([], [8]));
+      await done;
+      expect(favorites.favoritesCount()).toBe(1);
+      expect(store.state().favorites.count).toBe(1);
+    });
+
+    it('a favorite the server stopped listing (archived product) leaves the badge and the list on the next load', async () => {
+      const { ctrl, store, favorites } = await loaded([], [7, 8]);
+      const again = store.reload();
+      await respond(ctrl, 'GET', '/api/baskets', stateWith([], [7]));
+      await again;
+      expect(favorites.favoritesCount()).toBe(1);
+      expect(favorites.favorites().map((c) => c.id)).toEqual([7]);
+    });
+  });
+
   describe('with a loaded cart', () => {
     async function loaded() {
       const ctx = setup();

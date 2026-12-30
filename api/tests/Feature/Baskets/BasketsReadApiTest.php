@@ -105,6 +105,36 @@ class BasketsReadApiTest extends BasketTestCase
         $this->assertArrayHasKey('has_options', $json['items'][0]);
     }
 
+    public function test_a_hidden_favorite_stays_stored_and_comes_back_when_the_product_is_restored(): void
+    {
+        $fav = $this->basket(BasketKind::Favorites);
+        $this->line($fav, 'AX-1001');
+        $this->line($fav, 'AX-1009');
+        $product = $this->product('AX-1009');
+
+        $product->update(['is_archived' => true]);
+        $this->asGuest()->getJson('/api/baskets')->assertOk()->assertJsonPath('favorites.count', 1);
+        $this->assertSame(2, $fav->items()->count());
+
+        $product->update(['is_archived' => false]);
+        $json = $this->asGuest()->getJson('/api/baskets')->assertOk()->json('favorites');
+        $this->assertSame(2, $json['count']);
+        $this->assertEqualsCanonicalizing(['AX-1001', 'AX-1009'], array_column($json['items'], 'sku'));
+    }
+
+    public function test_the_cart_count_leaves_out_unavailable_lines(): void
+    {
+        $cart = $this->basket(BasketKind::Cart);
+        $this->line($cart, 'AX-1001', qty: 2);
+        $this->line($cart, 'AX-1009', qty: 3);
+        $this->product('AX-1009')->update(['is_archived' => true]);
+
+        $json = $this->asGuest()->getJson('/api/baskets')->assertOk()->json('cart');
+
+        $this->assertCount(2, $json['items']);
+        $this->assertSame(2, $json['totals']['count']);
+    }
+
     public function test_another_guests_baskets_are_not_visible(): void
     {
         $this->line($this->basket(BasketKind::Cart), 'AX-1001');
