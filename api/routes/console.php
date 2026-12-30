@@ -20,3 +20,9 @@ Schedule::command('baskets:prune')
     ->name('baskets-prune')
     ->dailyAt('03:30')
     ->timezone(config('shop.business_timezone'));
+
+// Expired password reset tokens (the `customers` broker uses the shared password_reset_tokens table).
+Schedule::command('auth:clear-resets customers')
+    ->name('customer-reset-tokens-prune')
+    ->dailyAt('03:45')
+    ->timezone(config('shop.business_timezone'));

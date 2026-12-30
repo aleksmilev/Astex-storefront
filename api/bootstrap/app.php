@@ -3,6 +3,7 @@
 use App\Http\Middleware\BasketOwnerCookie;
 use App\Http\Middleware\EnsureAdminSessionFresh;
 use App\Http\Middleware\EnsureCustomerPasswordUnchanged;
+use App\Http\Middleware\NoStoreResponse;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -42,6 +43,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: EnsureCustomerPasswordUnchanged::class);
+        // Outside `auth:customer`, so a 401 is marked no-store too.
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: NoStoreResponse::class);
 
         // Admin session limits; also guards /api/editor/* (segment 15).
         $middleware->alias(['admin.fresh' => EnsureAdminSessionFresh::class]);

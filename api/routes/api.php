@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ShopConfigController;
 use App\Http\Middleware\CacheCatalogResponse;
+use App\Http\Middleware\NoStoreResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -104,19 +105,21 @@ Route::middleware('throttle:public-forms')->prefix('inquiries')->group(function 
 });
 
 // Customer accounts (segment 13): stateful cookie auth on the `customer` guard. Responses are never cached.
-Route::get('/me', [CustomerAuthController::class, 'me'])->name('api.me');
-Route::middleware('auth:customer')->group(function () {
-    Route::put('/me', [ProfileController::class, 'update'])->name('api.me.update');
-    Route::put('/me/password', [ProfileController::class, 'changePassword'])->middleware('throttle:10,15')->name('api.me.password');
-});
-Route::prefix('auth')->group(function () {
-    Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:customer-register')->name('api.auth.register');
-    Route::post('/login', [CustomerAuthController::class, 'login'])->name('api.auth.login');
-    Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:customer')->name('api.auth.logout');
-    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->name('api.auth.forgot-password');
-    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,15')->name('api.auth.reset-password');
-    Route::post('/email/verification-notification', [CustomerAuthController::class, 'resendVerification'])
-        ->middleware(['auth:customer', 'throttle:verification-resend'])->name('api.auth.verification-notification');
-    Route::get('/verify-email/{id}/{hash}', [VerifyEmailController::class, 'verify'])
-        ->whereNumber('id')->middleware('throttle:6,1')->name('api.auth.verify-email');
+Route::middleware(NoStoreResponse::class)->group(function () {
+    Route::get('/me', [CustomerAuthController::class, 'me'])->name('api.me');
+    Route::middleware('auth:customer')->group(function () {
+        Route::put('/me', [ProfileController::class, 'update'])->name('api.me.update');
+        Route::put('/me/password', [ProfileController::class, 'changePassword'])->middleware('throttle:10,15')->name('api.me.password');
+    });
+    Route::prefix('auth')->group(function () {
+        Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:customer-register')->name('api.auth.register');
+        Route::post('/login', [CustomerAuthController::class, 'login'])->name('api.auth.login');
+        Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:customer')->name('api.auth.logout');
+        Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->name('api.auth.forgot-password');
+        Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,15')->name('api.auth.reset-password');
+        Route::post('/email/verification-notification', [CustomerAuthController::class, 'resendVerification'])
+            ->middleware(['auth:customer', 'throttle:verification-resend'])->name('api.auth.verification-notification');
+        Route::get('/verify-email/{id}/{hash}', [VerifyEmailController::class, 'verify'])
+            ->whereNumber('id')->middleware('throttle:6,1')->name('api.auth.verify-email');
+    });
 });

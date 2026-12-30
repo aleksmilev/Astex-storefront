@@ -18,6 +18,14 @@ make test         # runs against a separate astex_test database
 ```
 Storefront http://localhost:4200, admin http://localhost:8000/admin, mail http://localhost:8025.
 
+## Accounts
+Customers sign in with a cookie session (Sanctum SPA mode, `customer` guard). Admins use a separate session on the admin host.
+- `make fresh` creates a verified dev customer in `local` only: `demo@astex.local` / `password`. Customers are never seeded elsewhere.
+- Verification and password-reset emails land in Mailpit (http://localhost:8025). The links point to `FRONTEND_URL` (`api/.env`): `/api/auth/verify-email/…` redirects to `/profil?verified=1|0`, and the reset link opens `/nova-parola?token=…&email=…`.
+- Cookie and CORS settings that must match the storefront origin: `FRONTEND_URL`, `SESSION_DOMAIN`, `SANCTUM_STATEFUL_DOMAINS` (see the comments in `api/.env.example`).
+- A password change or reset ends the customer's sessions on other devices (`EnsureCustomerPasswordUnchanged`). Account responses carry `Cache-Control: no-store`.
+- Expired reset tokens are pruned daily (`auth:clear-resets customers`). Account deletion and data export are handled by staff on request.
+
 ## Prod-like run (production images, production Compose, self-signed TLS)
 ```
 make prodlike && make smoke    # https://astex.localhost:8443, https://admin.astex.localhost:8443
