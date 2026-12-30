@@ -169,7 +169,7 @@ function newKey(): string {
                     @if (isPickup()) {
                       <p class="hint">
                         Ще ви се обадим, когато поръчката е готова за вземане от офиса ни в
-                        <span data-cms-group="shared.footer">{{ officeAddress() }}</span>.
+                        <span>{{ officeAddress() }}</span>.
                       </p>
                     }
                   </div>

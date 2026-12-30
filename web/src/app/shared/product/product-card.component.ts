@@ -8,16 +8,16 @@ import { PriceComponent } from '../ui/price/price.component';
 /**
  * The product card (demo `card()`), reused by the home page, listings, related products, favorites and the
  * recommendations. `<astex-product-card [card]="card" />`. It reads favorites and VAT mode from the stores and
- * calls the basket stores itself (the stores show the toasts). The host carries `data-product-id` for the
- * visual editor (segment 15).
+ * calls the basket stores itself (the stores show the toasts). The host carries `data-product` (SKU) and
+ * `data-product-id`, and the image area has the class `product-visual`: hooks for the visual editor (segment 15).
  */
 @Component({
   selector: 'astex-product-card',
   imports: [RouterLink, PriceComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.data-product-id]': 'card().id' },
+  host: { '[attr.data-product-id]': 'card().id', '[attr.data-product]': 'card().sku' },
   template: `
-    <div class="visual" (click)="openProduct($event)">
+    <div class="visual product-visual" (click)="openProduct($event)">
       <a class="image-link" [routerLink]="path()" [attr.aria-label]="card().name">
         @if (card().image; as image) {
           <img

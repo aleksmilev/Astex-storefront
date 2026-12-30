@@ -1,0 +1,14 @@
+[
+  { "id": "shared.topbar", "page": null },
+  { "id": "shared.brand", "page": null },
+  { "id": "shared.footer", "page": null },
+  { "id": "home.hero", "page": "home" },
+  { "id": "home.strip", "page": "home" },
+  { "id": "home.top", "page": "home" },
+  { "id": "home.info.0", "page": "home" },
+  { "id": "home.info.1", "page": "home" },
+  { "id": "home.packs", "page": "home" },
+  { "id": "home.promo", "page": "home" },
+  { "id": "home.how", "page": "home" },
+  { "id": "info.contact", "page": "info.contact" }
+]

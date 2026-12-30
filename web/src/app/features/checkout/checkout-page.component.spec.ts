@@ -130,7 +130,7 @@ describe('CheckoutPage', () => {
     expect(el.textContent).toContain('Адрес за доставка (по избор)');
     expect(el.textContent).toContain('Безплатно – вземане от офис');
     expect(el.textContent).toContain('Ще ви се обадим, когато поръчката е готова за вземане');
-    expect(el.querySelector('[data-cms-group="shared.footer"]')!.textContent).toBe(
+    expect(el.querySelector('.delivery .hint span')!.textContent).toBe(
       'София, Бизнес парк, сграда 7',
     );
   });

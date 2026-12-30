@@ -36,7 +36,7 @@ import { InfoRouteData } from './info.model';
   encapsulation: ViewEncapsulation.None,
   template: `
     @if (page(); as p) {
-      <div class="container info-page">
+      <div class="container info-page" [attr.data-cms-info]="p.slug">
         <astex-breadcrumb [items]="[{ label: p.title }]" />
         <h1>{{ p.title }}</h1>
         <p class="info-lead">{{ p.lead }}</p>

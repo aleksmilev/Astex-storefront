@@ -12,7 +12,10 @@ import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.compo
   template: `
     <astex-breadcrumb [items]="[{ label: 'Каталог', link: '/katalog' }, { label: title() }]" />
     <div class="title-row">
-      <h1 [attr.data-cms-category]="categoryId()">{{ title() }}</h1>
+      <!-- prettier-ignore -->
+      <h1 [attr.data-cms-category]="categoryId()" [attr.data-cms-category-name]="title()"
+        >{{ title() }}</h1
+      >
       @if (subtitle()) {
         <p class="subtitle">{{ subtitle() }}</p>
       }

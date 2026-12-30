@@ -79,6 +79,7 @@ export const routes: Routes = [
     path: '',
     title: 'Начална страница',
     loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
+    data: { cmsPage: 'home' },
     resolve: { home: homeResolver },
   },
   {

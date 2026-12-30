@@ -54,7 +54,7 @@ import { ProductDetail } from './product.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (current(); as p) {
-      <div class="container page" [attr.data-product-id]="p.id">
+      <div class="container page" [attr.data-product-id]="p.id" [attr.data-cms-product]="p.sku">
         <astex-breadcrumb
           [items]="[
             { label: p.category.name, link: '/katalog/' + p.category.slug },
