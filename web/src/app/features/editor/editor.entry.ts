@@ -57,6 +57,8 @@ export async function mountEditor(
   return {
     destroy() {
       destroyed = true;
+      groupDialog.closeAll();
+      infoDialog.closeAll();
       decorator.stop();
       toolbar.destroy();
       styles.destroy();

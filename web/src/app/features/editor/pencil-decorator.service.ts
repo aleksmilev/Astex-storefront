@@ -16,6 +16,8 @@ export interface PencilActions {
 
 interface Spec {
   host: HTMLElement;
+  /** Stable id of what the pencil edits (`group:home.hero`, `info:kontakti`), to find it again after a re-render. */
+  key: string;
   label: string;
   kind: 'group' | 'inline' | 'card';
   click: () => void;
@@ -156,6 +158,7 @@ export class PencilDecoratorService {
       if (host) {
         specs.push({
           host,
+          key: `group:${group.id}`,
           kind: 'group',
           label: `Редактирай: ${group.title}`,
           click: () => actions.openGroup(group.id),
@@ -170,6 +173,7 @@ export class PencilDecoratorService {
       const slug = infoRoot.getAttribute('data-cms-info')!;
       specs.push({
         host: infoH1,
+        key: `info:${slug}`,
         after: infoH1,
         kind: 'inline',
         label: `Редактирай: ${infoH1.textContent?.trim() ?? slug}`,
@@ -184,6 +188,7 @@ export class PencilDecoratorService {
         categoryH1.getAttribute('data-cms-category-name') ?? categoryH1.textContent?.trim();
       specs.push({
         host: categoryH1,
+        key: `category:${id}`,
         after: categoryH1,
         kind: 'inline',
         label: `Редактирай: категория „${name}“`,
@@ -199,6 +204,7 @@ export class PencilDecoratorService {
         const id = card.getAttribute('data-product-id')!;
         specs.push({
           host: visual,
+          key: `product:${id}`,
           kind: 'card',
           label: `Редактирай: продукт ${card.getAttribute('data-product')}`,
           click: () => actions.navigate(urls.product_edit.replace('{id}', id)),
@@ -213,6 +219,7 @@ export class PencilDecoratorService {
     button.type = 'button';
     button.className = 'admin-overlay' + (spec.kind === 'group' ? '' : ` ${spec.kind}`);
     button.setAttribute('aria-label', spec.label);
+    button.setAttribute('data-pencil', spec.key);
     button.title = spec.label;
     button.appendChild(this.icon());
     button.addEventListener('click', (event) => {

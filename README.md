@@ -32,6 +32,15 @@ Guests and signed-in customers check out at `/porachka` (`POST /api/checkout`, i
 - `make fresh` also creates 12 sample orders in `local` only (4 «Нова», some linked to the dev customer), via `DevOrdersSeeder`. They are never seeded elsewhere.
 - Customers see only their own orders under `/profil/porachki`; internal fields (admin note, proforma, idempotency key) never leave the API.
 
+## Visual editor
+Admins edit site texts and images on the storefront itself. The editor is a lazy chunk that only a signed-in admin loads; guests and customers get `{admin: null}` from `GET /api/editor/session` and never download it.
+- **Dev:** log in at http://localhost:8000/admin, then open http://localhost:4200. The admin cookie is shared because both are `localhost`. A toolbar appears on top, with a pencil on every editable block (top bar, logo, footer, hero, home sections, info pages). Category and product pencils open the Filament edit screen.
+- **Preview:** «Потребителски изглед» (or `?preview=1`) hides the editor so you see the site as customers do; the floating «Админ панел» link (or `?preview=0`) brings it back.
+- **Edit:** a text/image group opens a dialog (demo validation, image upload with alt text, replace confirmation). «Върни по подразбиране» removes the group's overrides (shared phone and email are reset from «Горна лента»). Info pages open a section editor with a live preview cleaned like the server cleans it. Every save is audited and bumps the content cache.
+- **Session:** the editor follows the admin session (2 h idle, 12 h total). When it ends the editor shows «Сесията ви е изтекла…» and unloads; the session is re-checked when the tab regains focus (at most once a minute).
+- **Limits:** only registry texts/images and info page sections are editable (`api/config/content.php`); new fields or pages are developer work. No version history besides the audit log. Uploaded images that are never saved are pruned daily (`content:prune-images`).
+- **Production:** needs `SESSION_DOMAIN=.example.bg` and both hosts in `SANCTUM_STATEFUL_DOMAINS` (`deploy/api.env.example`). Hook conventions for templates: `web/src/app/features/editor/README.md`.
+
 ## Prod-like run (production images, production Compose, self-signed TLS)
 ```
 make prodlike && make smoke    # https://astex.localhost:8443, https://admin.astex.localhost:8443

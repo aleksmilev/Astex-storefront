@@ -71,6 +71,10 @@ describe('PencilDecoratorService', () => {
     expect(pencils()[0].querySelector('svg')).not.toBeNull();
     expect(root.querySelectorAll('.admin-edit-host').length).toBe(2);
 
+    expect(pencils().map((p) => p.dataset['pencil'])).toEqual([
+      'group:shared.topbar',
+      'group:home.hero',
+    ]);
     pencils()[1].click();
     expect(actions.openGroup).toHaveBeenCalledWith('home.hero');
   });

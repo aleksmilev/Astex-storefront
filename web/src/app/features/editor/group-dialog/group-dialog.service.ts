@@ -9,6 +9,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../../core/api/api.service';
 import { ToastService } from '../../../core/toast/toast.service';
+import { restoreFocus } from '../ui/restore-focus';
 import { EditorApi } from '../editor-api.service';
 import { GroupDialogComponent } from './group-dialog.component';
 
@@ -21,6 +22,12 @@ export class GroupDialogService {
   private readonly document = inject(DOCUMENT);
   private readonly toast = inject(ToastService);
   private opening = false;
+  private readonly open_ = new Set<() => void>();
+
+  /** Removes every open dialog (the admin session ended). */
+  closeAll(): void {
+    [...this.open_].forEach((close) => close());
+  }
 
   async open(groupId: string): Promise<void> {
     if (this.opening) return;
@@ -31,6 +38,7 @@ export class GroupDialogService {
 
       const host = this.document.createElement('astex-group-dialog');
       host.setAttribute('data-editor-ui', '');
+      const opener = this.document.activeElement;
       this.document.body.append(host);
       const ref = createComponent(GroupDialogComponent, {
         environmentInjector: this.injector,
@@ -39,12 +47,16 @@ export class GroupDialogService {
       ref.setInput('group', group);
       ref.instance.init();
       this.appRef.attachView(ref.hostView);
-      ref.instance.closed.subscribe(() =>
-        setTimeout(() => {
-          ref.destroy();
-          host.remove();
-        }),
-      );
+      const remove = () => {
+        this.open_.delete(remove);
+        ref.destroy();
+        host.remove();
+      };
+      this.open_.add(remove);
+      ref.instance.closed.subscribe(() => {
+        setTimeout(remove);
+        restoreFocus(this.document, opener, `group:${groupId}`);
+      });
       ref.changeDetectorRef.detectChanges();
       ref.instance.open();
     } catch (e) {
