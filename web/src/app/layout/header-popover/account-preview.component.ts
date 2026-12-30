@@ -1,60 +1,88 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { ApiError } from '../../core/api/api.service';
+import { ToastService } from '../../core/toast/toast.service';
+import { SessionStore } from '../../data/session.store';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { HeaderPopoverService } from './header-popover.service';
 
 /**
- * Popover body for a visitor who is not signed in: intro, quick login form and the registration prompt.
- * Segment 13 replaces the submit with a real login and adds the signed-in body here (an `@if` on the session).
- * For now the submit only opens `/vhod?email=<email>`; the password never goes into a URL.
+ * Popover body for the account action. A guest sees the intro, the quick login form and the registration
+ * prompt; a signed-in customer sees their name, three links and «Изход».
+ * The quick login signs in through the session store, closes the popover and stays on the current page.
  */
 @Component({
   selector: 'astex-account-preview',
-  imports: [RouterLink, ButtonComponent, IconComponent],
+  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intro">
-      <strong>Вашето ИТ оборудване на едно място.</strong>
-      <p>Влезте за бърз достъп до вашия профил.</p>
-    </div>
-    <form class="login" (submit)="submit($event)">
-      <label class="field"
-        >Имейл
-        <span class="input">
-          <astex-icon name="mail" [size]="19" />
-          <input
-            type="email"
-            name="email"
-            required
-            placeholder="name@example.com"
-            autocomplete="off"
-          />
-        </span>
-      </label>
-      <label class="field"
-        >Парола
-        <span class="input">
-          <astex-icon name="lock" [size]="19" />
-          <input
-            type="password"
-            name="password"
-            required
-            placeholder="Въведете парола"
-            autocomplete="off"
-          />
-        </span>
-      </label>
-      <a class="forgot" routerLink="/zabravena-parola">Забравена парола?</a>
-      <button astexBtn type="submit" class="block">Вход</button>
-    </form>
-    <div class="footer">
-      <div class="register-text">
-        <strong>Нямате профил?</strong>
-        <p>Създайте личен клиентски профил.</p>
+    @if (session.signedIn()) {
+      <div class="profile">
+        <span class="avatar" aria-hidden="true">{{ session.customer()?.initials }}</span>
+        <div>
+          <strong>{{ session.customer()?.name || 'Моят профил' }}</strong>
+          <small>{{ session.customer()?.email }}</small>
+        </div>
       </div>
-      <a astexBtn="secondary" routerLink="/registratsia" class="block">Регистрация</a>
-      <a class="text-link" routerLink="/vhod">Към страницата за вход</a>
-    </div>
+      <div class="links">
+        <a routerLink="/profil"><astex-icon name="user" [size]="19" />Моят профил</a>
+        <a routerLink="/lyubimi"><astex-icon name="heart" [size]="19" />Любими продукти</a>
+        <a routerLink="/kolichka"><astex-icon name="cart" [size]="19" />Количка</a>
+      </div>
+      <div class="footer">
+        <button astexBtn="secondary" type="button" class="block" data-logout (click)="logout()">
+          Изход
+        </button>
+      </div>
+    } @else {
+      <div class="intro">
+        <strong>Вашето ИТ оборудване на едно място.</strong>
+        <p>Влезте за бърз достъп до вашия профил.</p>
+      </div>
+      <form class="login" [formGroup]="form" (ngSubmit)="submit()">
+        <label class="field"
+          >Имейл
+          <span class="input">
+            <astex-icon name="mail" [size]="19" />
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="name@example.com"
+              autocomplete="username"
+            />
+          </span>
+        </label>
+        <label class="field"
+          >Парола
+          <span class="input">
+            <astex-icon name="lock" [size]="19" />
+            <input
+              type="password"
+              formControlName="password"
+              placeholder="Въведете парола"
+              autocomplete="current-password"
+            />
+          </span>
+        </label>
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        <a class="forgot" routerLink="/zabravena-parola">Забравена парола?</a>
+        <button astexBtn type="submit" class="block" [disabled]="pending()">
+          {{ pending() ? 'Проверка…' : 'Вход' }}
+        </button>
+      </form>
+      <div class="footer">
+        <div class="register-text">
+          <strong>Нямате профил?</strong>
+          <p>Създайте личен клиентски профил.</p>
+        </div>
+        <a astexBtn="secondary" routerLink="/registratsia" class="block">Регистрация</a>
+        <a class="text-link" routerLink="/vhod">Към страницата за вход</a>
+      </div>
+    }
   `,
   styles: `
     .intro {
@@ -132,6 +160,53 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
     .register-text strong {
       font-size: 15px;
     }
+    .error {
+      margin: -2px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #b3261e;
+    }
+    .profile {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 19px;
+    }
+    .avatar {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      font-weight: 800;
+      color: var(--accent);
+      background: #eee9ff;
+      border-radius: 50%;
+    }
+    .profile small {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .links {
+      display: grid;
+      padding: 0 16px 14px;
+    }
+    .links a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid #eeeef2;
+      border-radius: 6px;
+    }
+    .links a:hover {
+      color: var(--accent);
+      text-decoration: none;
+      background: #f7f5ff;
+    }
     .text-link {
       display: block;
       padding: 11px 0 0;
@@ -144,11 +219,52 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
   `,
 })
 export class AccountPreviewComponent {
+  protected readonly session = inject(SessionStore);
+  private readonly popover = inject(HeaderPopoverService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
-  protected submit(event: Event): void {
-    event.preventDefault();
-    const email = new FormData(event.target as HTMLFormElement).get('email');
-    void this.router.navigate(['/vhod'], { queryParams: { email: String(email ?? '').trim() } });
+  protected readonly pending = signal(false);
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly form = new FormGroup({
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+  });
+
+  protected async submit(): Promise<void> {
+    if (this.pending()) return;
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      this.error.set('Въведете имейл и парола.');
+      return;
+    }
+    this.pending.set(true);
+    this.error.set(null);
+    const { email, password } = this.form.getRawValue();
+    try {
+      await this.session.login(email.trim(), password);
+      this.form.reset();
+      this.popover.close(false);
+      this.toast.show('Влязохте в профила си.');
+    } catch (err) {
+      this.error.set(this.messageOf(err));
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
+  protected async logout(): Promise<void> {
+    await this.session.logout();
+    this.popover.close(false);
+    await this.router.navigateByUrl('/');
+    this.toast.show('Излязохте от профила си.');
+  }
+
+  private messageOf(err: unknown): string {
+    if (err instanceof ApiError) {
+      return err.errors?.['email']?.[0] ?? err.message;
+    }
+    return 'Възникна грешка. Опитайте отново.';
   }
 }

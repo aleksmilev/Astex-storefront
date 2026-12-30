@@ -212,7 +212,7 @@ describe('HeaderPopoverComponent', () => {
     expect(text).toContain('Изберете сърцето до продукт, за да го запазите тук.');
   });
 
-  it('the guest account body: form, links, and quick login without the password in the URL', async () => {
+  it('the guest account body: intro, quick login form and links', async () => {
     const { el, action, settle } = await setup(1);
     action('account').click();
     await settle();
@@ -226,14 +226,9 @@ describe('HeaderPopoverComponent', () => {
     expect(dialog.querySelector('a[href="/registratsia"]')).not.toBeNull();
     expect(dialog.querySelector('a[href="/vhod"]')!.textContent).toBe('Към страницата за вход');
     expect(dialog.textContent).not.toContain('Демонстрационен');
-
-    dialog.querySelector<HTMLInputElement>('input[name="email"]')!.value = 'a@b.bg';
-    dialog.querySelector<HTMLInputElement>('input[name="password"]')!.value = 'secret-pass';
-    dialog.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
-    await new Promise((r) => setTimeout(r));
-    const url = TestBed.inject(Router).url;
-    expect(url).toBe('/vhod?email=a@b.bg');
-    expect(url).not.toContain('secret');
+    // The quick login itself is covered in account-preview.component.spec.ts.
+    expect(dialog.querySelector('input[type="email"]')).not.toBeNull();
+    expect(dialog.querySelector('input[type="password"]')).not.toBeNull();
   });
 
   it('a plain click toggles, a modifier click does not open', async () => {

@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 import { plural } from '../../core/format/plural';
 import { BasketStore } from '../../data/basket.store';
 import { FavoritesStore } from '../../data/favorites.store';
+import { SessionStore } from '../../data/session.store';
 import { PopoverComponent } from '../../shared/ui/popover/popover.component';
 import { AccountPreviewComponent } from './account-preview.component';
 import { FavoritesPreviewComponent } from './favorites-preview.component';
@@ -54,11 +55,15 @@ export class HeaderPopoverComponent {
   private readonly basket = inject(BasketStore);
   private readonly favorites = inject(FavoritesStore);
 
+  private readonly session = inject(SessionStore);
+
   protected readonly title = computed(
     () =>
-      ({ cart: 'Вашата количка', favorites: 'Любими продукти', account: 'Вход' })[
-        this.popover.kind() ?? 'cart'
-      ],
+      ({
+        cart: 'Вашата количка',
+        favorites: 'Любими продукти',
+        account: this.session.signedIn() ? 'Моят профил' : 'Вход',
+      })[this.popover.kind() ?? 'cart'],
   );
 
   protected readonly subtitle = computed(() => {

@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { HeaderPopoverService } from '../header-popover/header-popover.service';
 import { PopoverKind } from '../header-ui.service';
 import { BasketStore } from '../../data/basket.store';
 import { FavoritesStore } from '../../data/favorites.store';
+import { SessionStore } from '../../data/session.store';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /**
- * Favorites, login and cart actions with count badges (hidden at 0). The quote list has no badge (demo).
+ * Favorites, account and cart actions with count badges (hidden at 0). The quote list has no badge (demo).
  * Counts are 0 during SSR and fill in after `BasketStore.load()` in the browser. A plain click opens the
  * popover anchored to the action. Plain `href` (no routerLink): only modifier-clicks reach the browser default,
  * and those open the link in a new tab/window.
@@ -34,15 +35,20 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
     </a>
     <a
       class="action"
-      href="/vhod"
+      [attr.href]="signedIn() ? '/profil' : '/vhod'"
       data-preview="account"
       aria-haspopup="dialog"
       aria-expanded="false"
       aria-controls="header-preview"
       (click)="open($event, 'account')"
+      [attr.aria-label]="signedIn() ? 'Профил' : 'Вход'"
     >
       <span class="icon"><astex-icon name="user" [size]="24" /></span>
-      <span class="title">Вход</span>
+      @if (signedIn()) {
+        <span class="title fade-in">{{ accountLabel() }}</span>
+      } @else {
+        <span class="title">Вход</span>
+      }
     </a>
     <a
       class="action"
@@ -94,6 +100,19 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
       display: grid;
       place-items: center;
     }
+    .fade-in {
+      animation: label-in 0.25s ease-out;
+    }
+    @keyframes label-in {
+      from {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in {
+        animation: none;
+      }
+    }
     .count {
       position: absolute;
       top: -7px;
@@ -141,6 +160,15 @@ export class HeaderActionsComponent {
   protected readonly favorites = inject(FavoritesStore).favoritesCount;
   protected readonly cart = inject(BasketStore).cartCount;
   private readonly popover = inject(HeaderPopoverService);
+  private readonly session = inject(SessionStore);
+
+  protected readonly signedIn = this.session.signedIn;
+  /** The first name, cut to 12 characters with «…»; «Моят профил» when the name is empty. */
+  protected readonly accountLabel = computed(() => {
+    const first = this.session.customer()?.first_name ?? '';
+    if (!first) return 'Моят профил';
+    return first.length > 12 ? first.slice(0, 12) + '…' : first;
+  });
 
   protected open(event: MouseEvent, kind: PopoverKind): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
