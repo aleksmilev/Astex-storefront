@@ -75,6 +75,9 @@ describe('IconComponent', () => {
       'minus',
       'plus',
       'trash',
+      'pencil',
+      'up',
+      'down',
     ];
     for (const n of required) expect(Object.keys(ICONS)).toContain(n);
   });

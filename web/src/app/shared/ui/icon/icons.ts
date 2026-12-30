@@ -78,6 +78,9 @@ export const ICONS = {
   check: { paths: ['M5 12.5l4.5 4.5L19 7.5'] },
   minus: { paths: ['M5 12h14'] },
   plus: { paths: ['M12 5v14M5 12h14'] },
+  pencil: { paths: ['M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'] },
+  up: { paths: ['m6 15 6-6 6 6'] },
+  down: { paths: ['m6 9 6 6 6-6'] },
   trash: { paths: ['M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'] },
   // Logo prompt ">_" (demo header logo): own viewBox and a heavier stroke
   'logo-prompt': { paths: ['M6 7l7 7-7 7M17 21h9'], viewBox: '0 0 32 28', strokeWidth: 3 },
