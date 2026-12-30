@@ -46,6 +46,18 @@ class EditOrder extends ViewRecord
         $this->fillProcessingForm();
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('print')
+                ->label('Печат')
+                ->icon('heroicon-o-printer')
+                ->color('gray')
+                ->url(fn (): string => route('filament.admin.orders.print', ['order' => $this->getRecord()]))
+                ->openUrlInNewTab(),
+        ];
+    }
+
     public function getTitle(): string|Htmlable
     {
         return "Поръчка #{$this->order()->number}";
