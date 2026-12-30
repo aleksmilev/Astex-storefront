@@ -6,6 +6,7 @@ x-api: &api
   env_file: ./api.env
   environment:
     DB_PASSWORD: ${DB_PASSWORD}          # single source: /opt/astex/.env
+    SENTRY_RELEASE: ${TAG}               # release = the image tag (errors are grouped per deploy)
   volumes:
     - uploads:/var/www/html/storage/app/public
   depends_on:
@@ -68,6 +69,8 @@ services:
       API_INTERNAL_URL: http://nginx:8080   # SSR -> Laravel without leaving the server
       NG_ALLOWED_HOSTS: ${DOMAIN:-example.bg}  # replaces security.allowedHosts from angular.json
       NG_TRUST_PROXY_HEADERS: x-forwarded-for,x-forwarded-proto   # only nginx can reach ssr
+      SENTRY_DSN_WEB: ${SENTRY_DSN_WEB:-}   # empty = error monitoring off (SSR and browser)
+      SENTRY_RELEASE: ${TAG}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s

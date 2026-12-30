@@ -15,6 +15,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Sentry\Laravel\Integration;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
@@ -53,6 +54,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $wantsJson = fn (Request $request): bool => $request->is('api/*') || $request->expectsJson();
 
         $exceptions->shouldRenderJsonWhen($wantsJson);
+
+        // Reports unhandled exceptions to Sentry; does nothing without SENTRY_LARAVEL_DSN.
+        Integration::handles($exceptions);
 
         $json = fn (string $message, int $status): JsonResponse => response()->json(['message' => $message], $status);
 

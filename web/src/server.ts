@@ -4,6 +4,7 @@ import {
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
+import * as Sentry from '@sentry/node';
 import express from 'express';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,6 +29,40 @@ function fontPreloadHeader(): string | null {
 }
 
 const fontPreload = fontPreloadHeader();
+
+/**
+ * Error monitoring (segment 16 rule 25). `SENTRY_DSN_WEB` is read at run time, so the image is the same everywhere.
+ * Without it nothing is initialised and no request leaves the server. The browser gets the same DSN through a
+ * `<meta name="sentry-dsn">` tag added to every HTML response (see `withSentryMeta`).
+ */
+const sentryDsn = process.env['SENTRY_DSN_WEB']?.trim() || null;
+const sentryRelease = process.env['SENTRY_RELEASE']?.trim() || null;
+if (sentryDsn) {
+  Sentry.init({
+    dsn: sentryDsn,
+    release: sentryRelease || undefined,
+    environment: process.env['NODE_ENV'] || 'production',
+    // Sentry 11: no cookies, headers, bodies, query strings or user info are collected.
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false },
+    tracesSampleRate: 0,
+  });
+}
+
+/** Adds the DSN meta tag to an HTML response so the browser can start Sentry without a build-time value. */
+async function withSentryMeta(response: Response): Promise<Response> {
+  if (!sentryDsn || !(response.headers.get('content-type') ?? '').includes('text/html')) {
+    return response;
+  }
+  const html = (await response.text()).replace(
+    '</head>',
+    `<meta name="sentry-dsn" content="${sentryDsn.replace(/"/g, '&quot;')}">` +
+      (sentryRelease ? `<meta name="sentry-release" content="${sentryRelease.replace(/"/g, '&quot;')}">` : '') +
+      '</head>',
+  );
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  return new Response(html, { status: response.status, statusText: response.statusText, headers });
+}
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
@@ -71,10 +106,27 @@ app.use((req, res, next) => {
   }
   angularApp
     .handle(req)
+    .then((response) => {
+      if (response && response.status >= 500 && sentryDsn) {
+        Sentry.captureMessage(`SSR responded ${response.status} for ${req.method} ${req.path}`, 'error');
+      }
+      return response ? withSentryMeta(response) : null;
+    })
     .then((response) =>
       response ? writeResponseToNodeResponse(response, res) : next(),
     )
     .catch(next);
+});
+
+/** Unhandled errors in the Express chain (only reported when Sentry is on). */
+app.use((error: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (sentryDsn) {
+    Sentry.captureException(error);
+  }
+  if (res.headersSent) {
+    return next(error);
+  }
+  res.status(500).type('text/plain').send('Internal Server Error');
 });
 
 /**

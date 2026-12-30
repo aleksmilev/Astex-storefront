@@ -32,3 +32,15 @@ Schedule::command('content:prune-images')
     ->name('content-images-prune')
     ->dailyAt('04:00')
     ->timezone(config('shop.business_timezone'));
+
+// Failed queue jobs are kept for 30 days.
+Schedule::command('queue:prune-failed --hours=720')
+    ->name('failed-jobs-prune')
+    ->dailyAt('04:15')
+    ->timezone(config('shop.business_timezone'));
+
+// Daily e-mail to the shop while there are failed jobs.
+Schedule::command('queue:failed-alert')
+    ->name('failed-jobs-alert')
+    ->dailyAt('08:00')
+    ->timezone(config('shop.business_timezone'));
