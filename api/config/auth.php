@@ -47,6 +47,8 @@ return [
         'customer' => [
             'driver' => 'session',
             'provider' => 'customers',
+            // Remember-me cookie lifetime in minutes: 30 days (Laravel's default is 5 years). See the cookies page.
+            'remember' => 60 * 24 * 30,
         ],
     ],
 

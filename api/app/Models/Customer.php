@@ -58,7 +58,7 @@ class Customer extends Authenticatable implements MustVerifyEmail
         return preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY)[0] ?? '';
     }
 
-    /** First letters of the first two words, uppercase ("Иван Петров" → "ИП"); "?" when there is no name. */
+    /** First letters of the first two words, uppercase ("Мария Иванова" → "МИ"); "?" when there is no name. */
     public function initials(): string
     {
         $words = array_slice(preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY), 0, 2);

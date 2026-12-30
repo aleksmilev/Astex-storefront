@@ -8,7 +8,7 @@ const isApiPath = (url: string) => url.startsWith('/api/') || url.startsWith('/s
 /**
  * The `/api/...` or `/sanctum/...` path (with query) a request URL points at, or null for anything else.
  * Angular SSR turns relative URLs into absolute ones on the page's own origin before the backend sees them
- * (e.g. `https://astex.example/api/menu`), so same-origin absolute API URLs count too.
+ * (e.g. `https://example.bg/api/menu`), so same-origin absolute API URLs count too.
  */
 function apiPathOf(url: string, origin: string | undefined): string | null {
   if (isApiPath(url)) {

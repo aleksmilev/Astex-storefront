@@ -9,7 +9,7 @@ export interface OrganizationInput {
   phone: string;
   email: string;
   address: string;
-  /** The ЕИК as stored (digits only); the placeholder `000000000` and blanks are ignored. */
+  /** The ЕИК as stored (digits only); an all-zero placeholder and blanks are ignored. */
   eik: string;
 }
 

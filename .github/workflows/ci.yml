@@ -61,6 +61,7 @@ jobs:
       - run: npm ci
       - run: npm run lint --if-present
       - run: npm test -- --watch=false
+      - run: npm run check:demo
       - run: npx ng build
 
   images:

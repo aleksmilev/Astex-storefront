@@ -162,4 +162,14 @@ describe('InfoPage', () => {
     expect(preventedByDirective).toBe(false);
     fixture.destroy();
   });
+
+  it('shows the draft notice only while the page needs legal review', async () => {
+    const draft = await render({ page: { ...page(), needs_legal_review: true }, nav: NAV });
+    expect(draft.el.querySelector('.info-draft')?.textContent).toBe(
+      'Проект – предстои правна проверка.',
+    );
+    TestBed.resetTestingModule();
+    const final = await render({ page: { ...page(), needs_legal_review: false }, nav: NAV });
+    expect(final.el.querySelector('.info-draft')).toBeNull();
+  });
 });

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\InfoPage;
 use App\Services\Content\ContentCache;
+use App\Services\Content\LegalDrafts;
 use App\Services\Media\ImageStorage;
 use Illuminate\Database\Seeder;
 
@@ -37,6 +38,7 @@ class InfoPagesSeeder extends Seeder
                 'nav_group' => $row['nav_group'],
                 'position' => $row['position'],
                 'needs_legal_review' => $row['needs_legal_review'],
+                'seed_hash' => LegalDrafts::hash($row['title'], $row['lead'], $row['sections']),
             ]);
         }
 

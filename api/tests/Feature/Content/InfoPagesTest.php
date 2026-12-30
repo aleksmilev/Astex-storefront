@@ -71,7 +71,7 @@ class InfoPagesTest extends TestCase
         $this->assertStringContainsString('href="/info/dostavka-i-plashtane"', $how->sections[2]['html']);
 
         $this->assertStringStartsWith('<p>Гаранционните срокове са', InfoPage::where('key', 'warranty')->first()->sections[0]['html']);
-        $this->assertSame('Общи условия за поръчки и запитвания от фирмени клиенти в онлайн магазина на Astex.', InfoPage::where('key', 'terms')->first()->lead);
+        $this->assertSame('Общи условия за поръчки и запитвания в онлайн магазина на Astex.', InfoPage::where('key', 'terms')->first()->lead);
         $this->assertStringContainsString('astex_guest', json_encode(InfoPage::where('key', 'cookies')->first()->sections, JSON_UNESCAPED_UNICODE));
     }
 

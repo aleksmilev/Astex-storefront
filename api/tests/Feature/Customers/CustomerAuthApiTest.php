@@ -104,7 +104,10 @@ class CustomerAuthApiTest extends TestCase
 
         $response->assertOk()->assertJsonPath('data.id', $customer->id);
         $this->assertTrue(Auth::guard('customer')->check());
-        $this->assertNotNull($response->getCookie(Auth::guard('customer')->getRecallerName()));
+        $recaller = $response->getCookie(Auth::guard('customer')->getRecallerName());
+        $this->assertNotNull($recaller);
+        // 30 days (config/auth.php guards.customer.remember), not Laravel's five years.
+        $this->assertEqualsWithDelta(now()->addDays(30)->timestamp, $recaller->getExpiresTime(), 120);
         $this->assertNotNull($customer->fresh()->last_login_at);
     }
 

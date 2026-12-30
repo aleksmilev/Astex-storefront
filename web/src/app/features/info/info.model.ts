@@ -8,6 +8,8 @@ export interface InfoPageData {
   slug: string;
   title: string;
   lead: string;
+  /** A draft awaiting legal review: the page shows a notice (flag in the admin, segment 16). */
+  needs_legal_review?: boolean;
   photo: { url: string; alt: string } | null;
   sections: InfoSection[];
 }

@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "check:demo": "node scripts/check-no-demo-strings.mjs",
     "serve:ssr:astex-web": "node dist/astex-web/server/server.mjs"
   },
   "private": true,

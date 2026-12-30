@@ -45,6 +45,9 @@ import { InfoRouteData } from './info.model';
       <div class="container info-page" [attr.data-cms-info]="p.slug">
         <astex-breadcrumb [items]="[{ label: p.title }]" />
         <h1>{{ p.title }}</h1>
+        @if (p.needs_legal_review) {
+          <p class="info-draft" role="note">Проект – предстои правна проверка.</p>
+        }
         <p class="info-lead">{{ p.lead }}</p>
         <div class="info-layout">
           <article class="panel info-content" astexInfoContentLinks>
@@ -114,6 +117,17 @@ import { InfoRouteData } from './info.model';
     .info-page h1 {
       margin: 12px 0 8px;
       font-size: 44px;
+    }
+    .info-draft {
+      display: inline-block;
+      margin: 0 0 12px;
+      padding: 6px 12px;
+      border: 1px solid var(--line, #d7d9e0);
+      border-radius: 6px;
+      background: #fff8dc;
+      color: #5b4a00;
+      font-size: 14px;
+      font-weight: 600;
     }
     .info-lead {
       margin: 0 0 24px;

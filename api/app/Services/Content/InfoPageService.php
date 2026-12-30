@@ -79,6 +79,7 @@ class InfoPageService
             'slug' => $page->slug,
             'title' => $page->title,
             'lead' => $page->lead,
+            'needs_legal_review' => $page->needs_legal_review,
             'photo' => $page->photo_path ? ['url' => $this->images->url($page->photo_path), 'alt' => $page->title] : null,
             'sections' => array_map(fn (array $s) => [
                 'heading' => $s['heading'],

@@ -1,0 +1,6 @@
+{
+  "_comment": "Real placeholders and local-only sample data. Company placeholders are replaced before launch (docs/launch-checklist.md); the seeders below run only in local/dev environments.",
+  "config/content.php": ["astex.example", "000000000"],
+  "database/seeders/CustomerSeeder.php": ["демо"],
+  "database/seeders/DevOrdersSeeder.php": ["примерн", "Иван Петров"]
+}

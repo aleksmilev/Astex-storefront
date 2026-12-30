@@ -9,7 +9,7 @@ export interface WebsitePackage {
   type: SiteType;
 }
 
-/** «Примерни пакети» (demo `websites.html`). */
+/** The three website packages (demo `websites.html`). */
 export const WEBSITE_PACKAGES: readonly WebsitePackage[] = [
   {
     name: 'Визитка',
