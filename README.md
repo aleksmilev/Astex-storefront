@@ -26,6 +26,12 @@ Customers sign in with a cookie session (Sanctum SPA mode, `customer` guard). Ad
 - A password change or reset ends the customer's sessions on other devices (`EnsureCustomerPasswordUnchanged`). Account responses carry `Cache-Control: no-store`.
 - Expired reset tokens are pruned daily (`auth:clear-resets customers`). Account deletion and data export are handled by staff on request.
 
+## Orders
+Guests and signed-in customers check out at `/porachka` (`POST /api/checkout`, idempotent). The confirmation to the customer and the notification to `SHOP_NOTIFY_EMAIL` are queued mails: read them in Mailpit (http://localhost:8025) while a queue worker is running.
+- Staff process orders in the admin under «Поръчки» (default filter «Нова», the badge counts new ones): status, shipment number, proforma, payment and an internal note, with history, audit and an optional status email to the customer. «Печат» opens the printable order; «Експорт CSV» downloads the current filtered list (`;`-separated, UTF-8 with BOM, opens in Excel).
+- `make fresh` also creates 12 sample orders in `local` only (4 «Нова», some linked to the dev customer), via `DevOrdersSeeder`. They are never seeded elsewhere.
+- Customers see only their own orders under `/profil/porachki`; internal fields (admin note, proforma, idempotency key) never leave the API.
+
 ## Prod-like run (production images, production Compose, self-signed TLS)
 ```
 make prodlike && make smoke    # https://astex.localhost:8443, https://admin.astex.localhost:8443
