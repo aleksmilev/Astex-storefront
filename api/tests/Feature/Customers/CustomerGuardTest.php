@@ -27,6 +27,10 @@ class CustomerGuardTest extends TestCase
         // A stateful (SPA) request: the Origin header puts it behind the session middleware.
         $this->withHeaders(['Origin' => 'http://localhost:4200', 'Accept' => 'application/json']);
 
+        Route::middleware('api')->get('/api/_probe/admin', fn () => [
+            'customer' => auth('customer')->id(),
+            'admin' => auth('admin')->id(),
+        ]);
         Route::middleware(['api', 'auth:customer'])->get('/api/_probe/customer', fn () => [
             'customer' => auth('customer')->id(),
             'admin' => auth('admin')->id(),
@@ -91,6 +95,18 @@ class CustomerGuardTest extends TestCase
             ->withSession([EnsureCustomerPasswordUnchanged::SESSION_KEY => 'fingerprint-of-an-older-password'])
             ->getJson('/api/_probe/customer')
             ->assertUnauthorized();
+    }
+
+    public function test_a_stale_customer_login_does_not_end_an_admin_login_in_the_same_session(): void
+    {
+        $customer = Customer::factory()->create();
+        $admin = Admin::factory()->create();
+
+        $this->actingAs($customer, 'customer')->actingAs($admin, 'admin')
+            ->withSession([EnsureCustomerPasswordUnchanged::SESSION_KEY => 'old'])
+            ->getJson('/api/_probe/admin')
+            ->assertOk()
+            ->assertJson(['customer' => null, 'admin' => $admin->id]);
     }
 
     public function test_a_matching_fingerprint_keeps_the_login(): void

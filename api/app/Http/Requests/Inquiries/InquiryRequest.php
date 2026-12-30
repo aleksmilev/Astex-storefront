@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Inquiries;
 
 use App\Enums\InquiryKind;
+use App\Rules\BgPhone;
 use App\Services\Inquiries\InquiryService;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,7 +17,7 @@ use Illuminate\Http\JsonResponse;
 abstract class InquiryRequest extends FormRequest
 {
     /** Letters, digits, spaces and + - ( ), 6–20 characters. */
-    public const PHONE_RULE = 'regex:/^[0-9 +\-()]{6,20}$/';
+    public const PHONE_RULE = 'regex:'.BgPhone::PATTERN;
 
     abstract public function kind(): InquiryKind;
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Auth\CustomerAuthController;
 use App\Http\Controllers\Api\Auth\PasswordResetController;
+use App\Http\Controllers\Api\Auth\ProfileController;
 use App\Http\Controllers\Api\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\BasketController;
 use App\Http\Controllers\Api\CartController;
@@ -104,6 +105,10 @@ Route::middleware('throttle:public-forms')->prefix('inquiries')->group(function 
 
 // Customer accounts (segment 13): stateful cookie auth on the `customer` guard. Responses are never cached.
 Route::get('/me', [CustomerAuthController::class, 'me'])->name('api.me');
+Route::middleware('auth:customer')->group(function () {
+    Route::put('/me', [ProfileController::class, 'update'])->name('api.me.update');
+    Route::put('/me/password', [ProfileController::class, 'changePassword'])->middleware('throttle:10,15')->name('api.me.password');
+});
 Route::prefix('auth')->group(function () {
     Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:customer-register')->name('api.auth.register');
     Route::post('/login', [CustomerAuthController::class, 'login'])->name('api.auth.login');
