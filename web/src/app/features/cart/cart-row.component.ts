@@ -160,10 +160,8 @@ const ON_REQUEST_NOTE =
     }
     .product-brand {
       display: block;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 800;
       color: var(--muted);
     }
     .customer-product-name {
@@ -186,8 +184,7 @@ const ON_REQUEST_NOTE =
     }
     .quick-stock {
       display: inline-block;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
       color: var(--warning);
     }
     .quick-stock.available {
@@ -308,6 +305,8 @@ export class CartRowComponent {
   readonly line = input.required<BasketLine>();
   /** The user pressed «Премахни». The table moves focus and calls the store. */
   readonly remove = output<void>();
+  /** The server confirmed a new quantity (the table announces it to screen readers). */
+  readonly quantityChanged = output<number>();
 
   protected readonly maxQty = MAX_QTY;
   protected readonly onRequestNote = ON_REQUEST_NOTE;
@@ -358,11 +357,13 @@ export class CartRowComponent {
     const next = this.line().qty + delta;
     if (next < 1 || next > MAX_QTY) return;
     this.pending.set(true);
+    let ok = false;
     try {
-      await this.basket.setQty('cart', this.line().id, next);
+      ok = await this.basket.setQty('cart', this.line().id, next);
     } finally {
       this.pending.set(false);
     }
+    if (ok) this.quantityChanged.emit(next);
     // The buttons were disabled while the request ran, so focus was lost: put it back after the re-enable.
     afterNextRender(
       () => {

@@ -6,6 +6,7 @@ import {
   inject,
   input,
   output,
+  signal,
   viewChildren,
 } from '@angular/core';
 import { BasketStore } from '../../data/basket.store';
@@ -26,8 +27,13 @@ import { CartRowComponent } from './cart-row.component';
       <span>Продукт</span><span>Ед. цена</span><span>Количество</span><span>Общо</span>
     </div>
     @for (line of lines(); track line.id) {
-      <astex-cart-row [line]="line" (remove)="onRemove(line)" />
+      <astex-cart-row
+        [line]="line"
+        (remove)="onRemove(line)"
+        (quantityChanged)="announcement.set('Количеството е променено на ' + $event + '.')"
+      />
     }
+    <p class="sr-only" role="status">{{ announcement() }}</p>
   `,
   styles: `
     :host {
@@ -80,6 +86,9 @@ export class CartTableComponent {
   readonly lastRemoved = output<void>();
 
   private readonly rows = viewChildren(CartRowComponent);
+
+  /** Polite live-region text for screen readers (new wording): the new quantity after a change. */
+  protected readonly announcement = signal('');
 
   protected onRemove(line: BasketLine): void {
     const i = this.lines().findIndex((l) => l.id === line.id);

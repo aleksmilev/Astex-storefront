@@ -40,7 +40,7 @@ import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.compo
       align-items: flex-end;
       justify-content: space-between;
       gap: 20px;
-      margin: 12px 0 28px;
+      margin: 0 0 28px;
     }
     h1 {
       margin: 0 0 8px;

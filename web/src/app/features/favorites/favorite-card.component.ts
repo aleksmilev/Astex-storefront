@@ -129,10 +129,9 @@ import { PriceComponent } from '../../shared/ui/price/price.component';
       padding: 18px;
     }
     .product-brand {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
       color: var(--muted);
     }
     .customer-product-name {
@@ -152,8 +151,8 @@ import { PriceComponent } from '../../shared/ui/price/price.component';
       color: var(--muted);
     }
     .quick-stock {
-      font-size: 13px;
-      font-weight: 700;
+      display: inline-block;
+      font-size: 12px;
       color: var(--warning);
     }
     .quick-stock.available {

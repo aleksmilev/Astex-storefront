@@ -58,6 +58,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
       padding: 24px;
       background: #fff;
       border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
       border-radius: var(--radius);
     }
     h2 {

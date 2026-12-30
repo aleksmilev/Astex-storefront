@@ -225,6 +225,27 @@ describe('CartTableComponent', () => {
     expect(el.querySelectorAll('astex-cart-row').length).toBe(2);
   });
 
+  it('announces a confirmed quantity change in a status region', async () => {
+    const { f } = table([ax1001Line(1, 2)]);
+    const el = f.nativeElement as HTMLElement;
+    const region = el.querySelector('[role="status"]')!;
+    expect(region.textContent).toBe('');
+    el.querySelector<HTMLButtonElement>('button[aria-label="Увеличи количеството"]')!.click();
+    await f.whenStable();
+    f.detectChanges();
+    expect(region.textContent).toBe('Количеството е променено на 3.');
+  });
+
+  it('does not announce a change the store refused', async () => {
+    const { f, setQty } = table([ax1001Line(1, 2)]);
+    setQty.mockResolvedValue(false);
+    const el = f.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('button[aria-label="Увеличи количеството"]')!.click();
+    await f.whenStable();
+    f.detectChanges();
+    expect(el.querySelector('[role="status"]')!.textContent).toBe('');
+  });
+
   it("removes through the store and focuses the next row's «Премахни»", async () => {
     const { f, removes, remove } = table([ax1001Line(1, 1), ax1001Line(2, 1), ax1001Line(3, 1)]);
     const buttons = removes();
