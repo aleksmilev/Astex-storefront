@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { ApiError } from '../../../core/api/api.service';
 import { ToastService } from '../../../core/toast/toast.service';
 import { BasketStore } from '../../../data/basket.store';
+import { MyOrdersApi } from '../../../data/my-orders.service';
 import { FavoritesStore } from '../../../data/favorites.store';
 import { Me } from '../../../data/session.model';
 import { SessionStore } from '../../../data/session.store';
@@ -41,6 +42,15 @@ async function open(url: string, me: Partial<Me> = {}) {
     providers: [
       { provide: SessionStore, useValue: session },
       { provide: ToastService, useValue: { show } },
+      {
+        provide: MyOrdersApi,
+        useValue: {
+          list: vi.fn().mockResolvedValue({
+            data: [],
+            meta: { total: 7, page: 1, per_page: 1, last_page: 7 },
+          }),
+        },
+      },
       { provide: BasketStore, useValue: { cartCount: signal(5) } },
       { provide: FavoritesStore, useValue: { favoritesCount: signal(3) } },
       provideRouter([
@@ -83,7 +93,7 @@ describe('profile overview', () => {
     expect(el.querySelector('.avatar')!.textContent).toBe('ИП');
     expect(el.textContent).toContain('Здравейте, Иван!');
     const counts = [...el.querySelectorAll('.stats strong')].map((e) => e.textContent);
-    expect(counts).toEqual(['0', '3', '5']);
+    expect(counts).toEqual(['7', '3', '5']);
     expect(el.textContent).toContain('София, ул. Примерна 12');
   });
 

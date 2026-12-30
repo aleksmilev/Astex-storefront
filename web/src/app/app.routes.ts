@@ -227,7 +227,6 @@ export const routes: Routes = [
             (m) => m.ProfileDetailsComponent,
           ),
       },
-      // Segment 14 replaces `porachki/:number` with the order detail page.
       {
         path: 'porachki',
         loadComponent: () =>
@@ -238,8 +237,8 @@ export const routes: Routes = [
       {
         path: 'porachki/:number',
         loadComponent: () =>
-          import('./features/account/profile/profile-orders.component').then(
-            (m) => m.ProfileOrdersComponent,
+          import('./features/account/profile/order-detail.component').then(
+            (m) => m.OrderDetailComponent,
           ),
       },
     ],

@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { isBrowser } from '../../../core/platform';
+import { MyOrdersApi } from '../../../data/my-orders.service';
 import { BasketStore } from '../../../data/basket.store';
 import { FavoritesStore } from '../../../data/favorites.store';
 import { SessionStore } from '../../../data/session.store';
@@ -191,10 +193,21 @@ export class ProfileOverviewComponent {
   private readonly favorites = inject(FavoritesStore);
 
   protected readonly me = this.session.customer;
-  /** Segment 14 wires `GET /api/me/orders?per_page=1` (`meta.total`) here. */
+  private readonly orders = inject(MyOrdersApi);
+
+  /** `meta.total` of `GET /api/me/orders?per_page=1`; 0 until it has answered (or if it fails). */
   protected readonly ordersCount = signal(0);
   protected readonly favoritesCount = this.favorites.favoritesCount;
   protected readonly cartCount = this.baskets.cartCount;
+
+  constructor() {
+    if (isBrowser()) {
+      this.orders
+        .list(1, 1)
+        .then((res) => this.ordersCount.set(res.meta.total))
+        .catch(() => undefined);
+    }
+  }
 
   protected readonly address = computed(() => {
     const c = this.me();

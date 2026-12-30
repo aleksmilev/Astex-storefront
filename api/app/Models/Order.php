@@ -87,6 +87,11 @@ class Order extends Model
     /** Σ qty of all lines. */
     public function itemsQty(): int
     {
+        // Lists load the sum in the same query (`withSum('items as items_qty_sum', 'qty')`).
+        if (array_key_exists('items_qty_sum', $this->attributes)) {
+            return (int) $this->attributes['items_qty_sum'];
+        }
+
         if ($this->relationLoaded('items')) {
             return (int) $this->items->sum('qty');
         }

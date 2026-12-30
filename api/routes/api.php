@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\InfoPageController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\MenuController;
+use App\Http\Controllers\Api\MeOrdersController;
 use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\PackController;
 use App\Http\Controllers\Api\ProductController;
@@ -114,6 +115,8 @@ Route::middleware(NoStoreResponse::class)->group(function () {
     Route::get('/me', [CustomerAuthController::class, 'me'])->name('api.me');
     Route::middleware('auth:customer')->group(function () {
         Route::put('/me', [ProfileController::class, 'update'])->name('api.me.update');
+        Route::get('/me/orders', [MeOrdersController::class, 'index'])->name('api.me.orders');
+        Route::get('/me/orders/{number}', [MeOrdersController::class, 'show'])->name('api.me.orders.show');
         Route::put('/me/password', [ProfileController::class, 'changePassword'])->middleware('throttle:10,15')->name('api.me.password');
     });
     Route::prefix('auth')->group(function () {

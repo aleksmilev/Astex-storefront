@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core';
-import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
+import { BreadcrumbComponent, Crumb } from '../../shared/ui/breadcrumb/breadcrumb.component';
 
 /**
  * Demo `customerShell`: breadcrumb "Начало › {title}", the page head (`h1`, optional description, optional right-side
@@ -13,7 +13,7 @@ import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.compo
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container customer-shell">
-      <astex-breadcrumb [items]="[{ label: title() }]" />
+      <astex-breadcrumb [items]="crumbs() ?? [{ label: title() }]" />
       <div class="customer-page-head">
         <div>
           <h1 #heading tabindex="-1">{{ title() }}</h1>
@@ -78,6 +78,8 @@ import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.compo
   `,
 })
 export class CustomerShellComponent {
+  /** Replaces the default trail «Начало › {title}» (the order detail adds a third level). */
+  readonly crumbs = input<Crumb[] | null>(null);
   readonly title = input.required<string>();
   readonly description = input('');
 

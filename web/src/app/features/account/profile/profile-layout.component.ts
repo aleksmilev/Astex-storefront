@@ -1,12 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActivatedRoute,
+  NavigationEnd,
   Router,
   RouterLink,
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
+import { Crumb } from '../../../shared/ui/breadcrumb/breadcrumb.component';
 import { ToastService } from '../../../core/toast/toast.service';
 import { SessionStore } from '../../../data/session.store';
 import { CustomerShellComponent } from '../../customer/customer-shell.component';
@@ -31,7 +34,7 @@ import { PanelComponent } from '../../../shared/ui/panel/panel.component';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <astex-customer-shell title="Моят профил">
+    <astex-customer-shell title="Моят профил" [crumbs]="crumbs()">
       @if (me(); as customer) {
         <div class="profile-layout">
           <astex-panel class="sidebar">
@@ -214,6 +217,26 @@ export class ProfileLayoutComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.router.url),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** An order's page adds a third level: «Начало › Моят профил › Поръчка #AX-…». */
+  protected readonly crumbs = computed<Crumb[] | null>(() => {
+    const match = /^\/profil\/porachki\/([^/?#]+)/.exec(this.url());
+    return match
+      ? [
+          { label: 'Моят профил', link: '/profil' },
+          { label: `Поръчка #${decodeURIComponent(match[1])}` },
+        ]
+      : null;
+  });
 
   protected readonly me = this.session.customer;
   protected readonly resending = signal(false);

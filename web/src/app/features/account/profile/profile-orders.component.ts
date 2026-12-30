@@ -1,54 +1,72 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { formatDate } from '../../../core/format/dates';
-import { money } from '../../../core/format/money';
+import { moneyCents } from '../../../core/format/money';
+import { isBrowser } from '../../../core/platform';
+import { MyOrderListItem, MyOrdersApi } from '../../../data/my-orders.service';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { PageLink, PaginationComponent } from '../../../shared/ui/pagination/pagination.component';
 import { PanelComponent } from '../../../shared/ui/panel/panel.component';
 
-/** One row of the orders list. Segment 14 maps `GET /api/me/orders` to this. */
-export interface OrderListItem {
-  number: string;
-  /** ISO timestamp or `YYYY-MM-DD`. */
-  date: string;
-  qty: number;
-  /** Order total in integer cents. */
-  total_cents: number;
-  /** Bulgarian status label. */
-  state: string;
-}
+export const ORDERS_LOAD_ERROR = 'Поръчките не могат да бъдат заредени. Опитайте отново.';
 
-/** `/profil/porachki`: the orders list, or the empty state while there are no orders. */
+/** `/profil/porachki`: the customer's orders, 10 per page, or the empty state while there are none. */
 @Component({
   selector: 'astex-profile-orders',
-  imports: [PanelComponent, IconComponent, ButtonComponent, RouterLink],
+  imports: [PanelComponent, IconComponent, ButtonComponent, RouterLink, PaginationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <astex-panel class="profile-content">
       <h2>Моите поръчки</h2>
-      @if (orders().length) {
-        <div class="profile-order-list">
-          @for (o of orders(); track o.number) {
-            <article>
-              <div>
-                <strong>{{ o.number }}</strong>
-                <small>{{ date(o.date) }}</small>
-              </div>
-              <div>
-                <span>{{ o.qty }} бр.</span>
-                <strong>{{ price(o.total_cents) }}</strong>
-              </div>
-              <span class="profile-order-state">{{ o.state }}</span>
-            </article>
+      @switch (status()) {
+        @case ('loading') {
+          <div class="skeleton" aria-busy="true"><span></span><span></span><span></span></div>
+        }
+        @case ('error') {
+          <div class="failed" role="alert">
+            <p>{{ loadError }}</p>
+            <button astexBtn type="button" (click)="load()">Опитай отново</button>
+          </div>
+        }
+        @default {
+          @if (orders().length) {
+            <div class="profile-order-list">
+              @for (o of orders(); track o.number) {
+                <article>
+                  <div>
+                    <a [routerLink]="['/profil/porachki', o.number]"
+                      ><strong>#{{ o.number }}</strong></a
+                    >
+                    <small>{{ date(o.created_at) }}</small>
+                  </div>
+                  <div>
+                    <span>{{ o.items_qty }} бр.</span>
+                    <strong>{{ price(o.total.inc_vat) }}</strong>
+                  </div>
+                  <span class="profile-order-state">{{ o.status_label }}</span>
+                </article>
+              }
+            </div>
+            <astex-pagination [page]="page()" [lastPage]="lastPage()" [buildLink]="buildLink" />
+          } @else {
+            <div class="profile-no-orders">
+              <astex-icon name="cart" [size]="36" />
+              <h3>Все още нямате поръчки.</h3>
+              <p>Когато направите поръчка, ще я намерите тук.</p>
+              <a astexBtn routerLink="/katalog">Разгледай каталога</a>
+            </div>
           }
-        </div>
-      } @else {
-        <div class="profile-no-orders">
-          <astex-icon name="cart" [size]="36" />
-          <h3>Все още нямате поръчки.</h3>
-          <p>Когато направите поръчка, ще я намерите тук.</p>
-          <a astexBtn routerLink="/katalog">Разгледай каталога</a>
-        </div>
+        }
       }
     </astex-panel>
   `,
@@ -101,6 +119,26 @@ export interface OrderListItem {
       background: #f0edff;
       border-radius: 5px;
     }
+    .skeleton {
+      display: grid;
+      gap: 12px;
+    }
+    .skeleton span {
+      height: 56px;
+      background: #eceef2;
+      border-radius: 4px;
+    }
+    .failed {
+      display: grid;
+      justify-items: start;
+      gap: 12px;
+    }
+    .failed p {
+      margin: 0;
+    }
+    article a {
+      color: inherit;
+    }
     @media (max-width: 650px) {
       article {
         grid-template-columns: 1fr 1fr;
@@ -113,12 +151,47 @@ export interface OrderListItem {
   `,
 })
 export class ProfileOrdersComponent {
-  // Segment 14 wires GET /api/me/orders here.
-  // `withComponentInputBinding()` sets inputs that match no route data to `undefined`: normalize to an empty list.
-  readonly orders = input<OrderListItem[], OrderListItem[] | undefined>([], {
-    transform: (value) => value ?? [],
-  });
+  private readonly api = inject(MyOrdersApi);
+  private readonly route = inject(ActivatedRoute);
+  private readonly browser = isBrowser();
+
+  protected readonly loadError = ORDERS_LOAD_ERROR;
+  protected readonly orders = signal<MyOrderListItem[]>([]);
+  protected readonly lastPage = signal(1);
+  protected readonly status = signal<'loading' | 'error' | 'ready'>('loading');
+
+  /** The page number from `?stranitsa=`; anything invalid is page 1. */
+  protected readonly page = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params) => Math.max(1, Math.floor(Number(params.get('stranitsa'))) || 1)),
+    ),
+    { initialValue: 1 },
+  );
 
   protected readonly date = formatDate;
-  protected readonly price = money;
+  protected readonly price = moneyCents;
+  protected readonly buildLink = (n: number): PageLink => ({
+    path: '/profil/porachki',
+    queryParams: n > 1 ? { stranitsa: n } : {},
+  });
+
+  constructor() {
+    effect(() => {
+      this.page();
+      untracked(() => void this.load());
+    });
+  }
+
+  protected async load(): Promise<void> {
+    if (!this.browser) return;
+    this.status.set('loading');
+    try {
+      const res = await this.api.list(this.page());
+      this.orders.set(res.data);
+      this.lastPage.set(res.meta.last_page);
+      this.status.set('ready');
+    } catch {
+      this.status.set('error');
+    }
+  }
 }
