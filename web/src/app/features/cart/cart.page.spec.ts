@@ -124,6 +124,19 @@ describe('CartPage', () => {
     expect(el.querySelector('astex-customer-empty')).not.toBeNull();
   });
 
+  it('focuses the h1 after the last line was removed', async () => {
+    const { f, el, cartLines } = setup([ax1001Line(1, 1)]);
+    document.body.append(el);
+    const table = f.debugElement.query((d) => d.name === 'astex-cart-table');
+    cartLines.set([]);
+    table.triggerEventHandler('lastRemoved', undefined);
+    await f.whenStable();
+    f.detectChanges();
+    f.detectChanges();
+    expect(document.activeElement).toBe(el.querySelector('h1'));
+    el.remove();
+  });
+
   it('is noindex while open and clears it afterwards', () => {
     const { f } = setup([]);
     const meta = TestBed.inject(Meta);

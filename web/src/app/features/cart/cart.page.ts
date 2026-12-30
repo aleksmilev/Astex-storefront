@@ -2,15 +2,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { SeoService } from '../../core/seo/seo.service';
 import { plural } from '../../core/format/plural';
 import { BasketStore } from '../../data/basket.store';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { PanelComponent } from '../../shared/ui/panel/panel.component';
+import { CartTableComponent } from './cart-table.component';
 import { CheckoutStepsComponent } from '../customer/checkout-steps.component';
 import { CustomerEmptyComponent } from '../customer/customer-empty.component';
 import { CustomerShellComponent } from '../customer/customer-shell.component';
@@ -18,7 +22,7 @@ import { RecommendedProductsComponent } from '../customer/recommended-products.c
 
 /**
  * `/kolichka`, client-rendered (nothing personal is fetched or rendered on the server). The shell, steps, empty
- * state, loading skeleton, error panel and recommendations live here; the table (11.3) and the summary (11.4)
+ * state, loading skeleton, error panel and recommendations live here; the table and the summary (11.4)
  * fill the two slots of the layout. Prices come from the server's priced cart (basket store).
  */
 @Component({
@@ -30,6 +34,7 @@ import { RecommendedProductsComponent } from '../customer/recommended-products.c
     RecommendedProductsComponent,
     PanelComponent,
     ButtonComponent,
+    CartTableComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -62,7 +67,7 @@ import { RecommendedProductsComponent } from '../customer/recommended-products.c
           } @else {
             <astex-checkout-steps [current]="1" />
             <div class="customer-cart-layout">
-              <astex-panel class="customer-cart-table" data-slot="cart-table" />
+              <astex-cart-table [lines]="lines()" (lastRemoved)="focusHeadingAfterRender()" />
               <astex-panel class="customer-summary" data-slot="cart-summary" />
             </div>
           }
@@ -121,7 +126,9 @@ export class CartPage {
   private readonly basket = inject(BasketStore);
   private readonly seo = inject(SeoService);
 
+  private readonly injector = inject(Injector);
   private readonly retrying = signal(false);
+  protected readonly shell = viewChild.required(CustomerShellComponent);
 
   protected readonly lines = this.basket.cartLines;
 
@@ -153,6 +160,11 @@ export class CartPage {
   constructor() {
     this.seo.setRobots('noindex');
     inject(DestroyRef).onDestroy(() => this.seo.setRobots(null));
+  }
+
+  /** The table is gone once the last line is removed: wait for the empty state to render, then focus the h1. */
+  protected focusHeadingAfterRender(): void {
+    afterNextRender(() => this.shell().focusHeading(), { injector: this.injector });
   }
 
   protected async retry(): Promise<void> {
