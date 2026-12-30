@@ -1,5 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { Route, Routes } from '@angular/router';
+import { guestOnlyGuard } from './core/auth/guards';
 import { homeResolver } from './features/home/home.resolver';
 import {
   categoryResolver,
@@ -45,6 +46,20 @@ const page = (path: string, title: string, children?: Routes): Route => ({
   loadComponent: stub,
   data: { heading: title, ...newsletterData(path) },
   ...(children ? { children } : {}),
+});
+
+/** A client-rendered auth page. Guest-only pages send a signed-in customer to `/profil`. */
+const authPage = (
+  path: string,
+  title: string,
+  loadComponent: Route['loadComponent'],
+  guestOnly: boolean,
+): Route => ({
+  path,
+  title,
+  loadComponent,
+  ...(guestOnly ? { canActivate: [guestOnlyGuard] } : {}),
+  data: newsletterData(path),
 });
 
 // URL map from general plan §8. Real pages replace the stubs in later segments.
@@ -152,10 +167,30 @@ export const routes: Routes = [
   },
   page('porachka', 'Поръчка'),
   page('porachka/potvardena', 'Поръчка потвърдена'),
-  page('vhod', 'Вход'),
-  page('registratsia', 'Регистрация'),
-  page('zabravena-parola', 'Забравена парола'),
-  page('nova-parola', 'Нова парола'),
+  authPage(
+    'vhod',
+    'Вход',
+    () => import('./features/account/auth/login.page').then((m) => m.LoginPage),
+    true,
+  ),
+  authPage(
+    'registratsia',
+    'Регистрация',
+    () => import('./features/account/auth/register.page').then((m) => m.RegisterPage),
+    true,
+  ),
+  authPage(
+    'zabravena-parola',
+    'Забравена парола',
+    () => import('./features/account/auth/forgot-password.page').then((m) => m.ForgotPasswordPage),
+    true,
+  ),
+  authPage(
+    'nova-parola',
+    'Нова парола',
+    () => import('./features/account/auth/reset-password.page').then((m) => m.ResetPasswordPage),
+    false,
+  ),
   {
     path: 'profil',
     data: newsletterData('profil'),

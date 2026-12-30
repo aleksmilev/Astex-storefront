@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { SessionStore } from './data/session.store';
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
@@ -34,6 +36,8 @@ describe('routes', () => {
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         { provide: TitleStrategy, useExisting: AstexTitleStrategy },
+        // The guest-only auth pages wait for the session to answer: here it is ready, and nobody is signed in.
+        { provide: SessionStore, useValue: { ready: signal(true), signedIn: signal(false) } },
       ],
     }),
   );
