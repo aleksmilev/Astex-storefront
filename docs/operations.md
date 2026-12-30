@@ -15,10 +15,10 @@ Production data is never reseeded after launch. On the very first deploy, after 
 
 ```bash
 cd /opt/astex
-docker compose run --rm php php artisan db:seed --class=ProductionSeeder --force
+docker compose run --rm --user www-data php php artisan db:seed --class=ProductionSeeder --force
 ```
 
-`ProductionSeeder` (segment 16, task 16.10) loads categories, attributes, the starting catalog and packs, info pages, home content and the first admin (from `ADMIN_SEED_EMAIL`, `ADMIN_SEED_NAME`, `ADMIN_SEED_PASSWORD` in `api.env`). It never creates customers, orders or inquiries, and it refuses to run if products already exist. Remove `ADMIN_SEED_PASSWORD` from `api.env` afterwards.
+Run it as `www-data`: the uploads volume is shared with php-fpm, and files created by root could not be replaced by the admin later. `ProductionSeeder` loads categories, attributes, the starting catalog and packs, info pages, home content and the first admin (from `ADMIN_SEED_EMAIL`, `ADMIN_SEED_NAME`, `ADMIN_SEED_PASSWORD` in `api.env`; checked before anything is written). It never creates customers, orders or inquiries, and it refuses to run if any product exists (the run then changes nothing). Remove `ADMIN_SEED_PASSWORD` from `api.env` afterwards.
 
 ## Monitoring
 
