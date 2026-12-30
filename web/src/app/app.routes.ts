@@ -118,7 +118,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/info/info.page').then((m) => m.InfoPage),
     resolve: { info: infoResolver },
   },
-  page('zapitvane', 'Запитване за оферта'),
+  {
+    path: 'zapitvane',
+    title: 'Запитване за оферта',
+    loadComponent: () => import('./features/quote/quote-page.component').then((m) => m.QuotePage),
+    data: newsletterData('zapitvane'),
+  },
   {
     path: 'kolichka',
     title: 'Количка',

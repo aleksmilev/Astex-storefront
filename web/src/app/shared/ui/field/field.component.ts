@@ -68,6 +68,8 @@ export class FieldComponent {
   readonly label = input.required<string>();
   readonly optional = input(false, { transform: booleanAttribute });
   readonly hint = input('');
+  /** The name used in error messages when the label carries extra text, e.g. «Какво ви е необходимо? (по избор)». */
+  readonly errorLabel = input('');
 
   readonly controlId = `astex-field-${nextId++}`;
   readonly hintId = `${this.controlId}-hint`;
@@ -81,7 +83,7 @@ export class FieldComponent {
     this.tick();
     const control = this.control()?.control;
     return control && control.invalid && (control.touched || control.dirty)
-      ? firstError(control, this.label())
+      ? firstError(control, this.errorLabel() || this.label())
       : '';
   });
 

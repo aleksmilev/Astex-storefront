@@ -36,9 +36,11 @@ import { BasketKind, BasketLine } from '../../data/baskets.api';
       }
       <div class="muted" [class.unavailable]="!line().available">{{ subtitle() }}</div>
       <div class="qty">
-        <button type="button" aria-label="Намали количеството" (click)="change(-1)">−</button>
-        <span>{{ line().qty }}</span>
-        <button type="button" aria-label="Увеличи количеството" (click)="change(1)">+</button>
+        @if (!gone()) {
+          <button type="button" aria-label="Намали количеството" (click)="change(-1)">−</button>
+          <span>{{ line().qty }}</span>
+          <button type="button" aria-label="Увеличи количеството" (click)="change(1)">+</button>
+        }
         <button type="button" class="remove" aria-label="Премахни" (click)="remove()">×</button>
       </div>
     </div>
@@ -187,9 +189,13 @@ export class BasketItemRowComponent {
   private readonly basket = inject(BasketStore);
   private readonly vat = inject(VatModeService);
 
+  /** Archived, hidden or deleted: only «×» is left (an on-request line in the cart still has prices and keeps its controls). */
+  protected readonly gone = computed(() => !this.line().available && this.line().pricing === null);
+
   protected readonly name = computed(() => {
     const line = this.line();
-    return line.product?.name ?? line.pack?.title ?? '';
+    const name = line.product?.name ?? line.pack?.title ?? '';
+    return !line.available && line.product?.sku ? `${name} (${line.product.sku})` : name;
   });
 
   /** Products link to their page (not when hidden: no slug); packs link to the packs page. */
