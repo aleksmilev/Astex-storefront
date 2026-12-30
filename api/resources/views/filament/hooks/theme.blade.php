@@ -30,4 +30,13 @@
     .astex-price-line s { opacity: .6; }
     .astex-tiers { border-collapse: collapse; font-size: .875rem; }
     .astex-tiers th, .astex-tiers td { text-align: left; padding: .25rem 1rem .25rem 0; font-variant-numeric: tabular-nums; }
+    .astex-link { color: var(--primary-500); text-decoration: underline; }
+    .astex-muted { opacity: .7; }
+    .astex-items { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    .astex-items th, .astex-items td { padding: .5rem 1rem .5rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(128,128,128,.2); }
+    .astex-items th { font-weight: 600; }
+    .astex-items .num { text-align: right; white-space: nowrap; padding-right: 0; font-variant-numeric: tabular-nums; }
+    .astex-items-total { margin-top: .75rem; font-size: .875rem; font-weight: 600; }
+    .astex-history { list-style: none; margin: 0; padding: 0; font-size: .875rem; }
+    .astex-history li { padding: .25rem 0; }
 </style>

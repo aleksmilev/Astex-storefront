@@ -5,10 +5,14 @@ namespace App\Services\Inquiries;
 use App\Enums\BasketKind;
 use App\Enums\InquiryKind;
 use App\Enums\InquiryStatus;
+use App\Filament\Support\OptimisticLockGuard;
+use App\Filament\Support\StaleRecordException;
 use App\Mail\InquiryReceivedMail;
 use App\Mail\NewInquiryMail;
+use App\Models\Admin;
 use App\Models\Inquiry;
 use App\Models\Pack;
+use App\Services\Audit\AuditLogger;
 use App\Services\Baskets\BasketOwner;
 use App\Services\Baskets\BasketPricer;
 use App\Services\Baskets\BasketReader;
@@ -35,6 +39,7 @@ class InquiryService
         private readonly BasketReader $reader,
         private readonly BasketPricer $pricer,
         private readonly BasketService $baskets,
+        private readonly AuditLogger $audit,
     ) {}
 
     /**
@@ -112,6 +117,61 @@ class InquiryService
         }
 
         return $inquiry;
+    }
+
+    /**
+     * Saves the processing form (rules 12–13): status and internal note, guarded by the optimistic lock.
+     * The row is locked, compared with the token the form was loaded with, then only real changes are
+     * written: one history event per changed field, and an audit entry only if something changed.
+     *
+     * @param  array{status?: InquiryStatus|string|null, admin_note?: ?string}  $data
+     *
+     * @throws StaleRecordException when someone else saved the inquiry after the form was loaded
+     */
+    public function process(Inquiry $inquiry, array $data, Admin $admin, ?string $expectedToken): Inquiry
+    {
+        return DB::transaction(function () use ($inquiry, $data, $admin, $expectedToken) {
+            /** @var Inquiry $locked */
+            $locked = Inquiry::query()->lockForUpdate()->findOrFail($inquiry->getKey());
+            OptimisticLockGuard::assertFresh($locked, $expectedToken);
+
+            $status = $data['status'] ?? $locked->status;
+            $status = $status instanceof InquiryStatus ? $status : InquiryStatus::from((string) $status);
+            $note = $this->text($data['admin_note'] ?? null);
+
+            $statusChanged = $status !== $locked->status;
+            $noteChanged = $note !== $this->text($locked->admin_note);
+
+            if (! $statusChanged && ! $noteChanged) {
+                return $locked;
+            }
+
+            $changes = [];
+            if ($statusChanged) {
+                $changes['status'] = ['from' => $locked->status->value, 'to' => $status->value];
+                $locked->events()->create([
+                    'type' => 'status', 'from' => $locked->status->value, 'to' => $status->value,
+                    'admin_id' => $admin->getKey(), 'by_name' => $admin->name,
+                ]);
+            }
+            if ($noteChanged) {
+                $changes['admin_note'] = ['from' => $locked->admin_note, 'to' => $note];
+                $locked->events()->create([
+                    'type' => 'note', 'from' => null, 'to' => null,
+                    'admin_id' => $admin->getKey(), 'by_name' => $admin->name,
+                ]);
+            }
+
+            $summary = $statusChanged
+                ? "Запитване {$locked->number}: {$locked->status->label()} → {$status->label()}"
+                : "Обновено запитване {$locked->number}";
+
+            $locked->forceFill(['status' => $status, 'admin_note' => $note])->save();
+
+            $this->audit->log($statusChanged ? 'status' : 'update', 'inquiry', (string) $locked->getKey(), $summary, $changes, $admin);
+
+            return $locked;
+        });
     }
 
     /** What a honeypot hit gets instead of an inquiry. Nothing is stored or mailed. */

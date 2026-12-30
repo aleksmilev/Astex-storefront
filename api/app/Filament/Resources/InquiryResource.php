@@ -150,6 +150,7 @@ class InquiryResource extends Resource
                     }),
             ])
             ->filtersLayout(FiltersLayout::AboveContent)
+            ->deferFilters(false)
             ->filtersFormColumns(3)
             ->filtersResetAction(fn (Action $action) => $action->label('Изчисти'))
             ->recordUrl(fn (Inquiry $record): string => static::getUrl('view', ['record' => $record]))
