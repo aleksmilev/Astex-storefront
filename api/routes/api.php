@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\Auth\CustomerAuthController;
+use App\Http\Controllers\Api\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\BasketController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
@@ -97,4 +99,14 @@ Route::middleware('throttle:public-forms')->prefix('inquiries')->group(function 
     Route::post('/website', [InquiryController::class, 'website'])->name('api.inquiries.website');
     Route::post('/question', [InquiryController::class, 'question'])->name('api.inquiries.question');
     Route::post('/contact', [InquiryController::class, 'contact'])->name('api.inquiries.contact');
+});
+
+// Customer accounts (segment 13): stateful cookie auth on the `customer` guard. Responses are never cached.
+Route::get('/me', [CustomerAuthController::class, 'me'])->name('api.me');
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:customer-register')->name('api.auth.register');
+    Route::post('/login', [CustomerAuthController::class, 'login'])->name('api.auth.login');
+    Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:customer')->name('api.auth.logout');
+    Route::get('/verify-email/{id}/{hash}', [VerifyEmailController::class, 'verify'])
+        ->whereNumber('id')->middleware('throttle:6,1')->name('api.auth.verify-email');
 });

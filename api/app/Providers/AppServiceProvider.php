@@ -65,6 +65,20 @@ class AppServiceProvider extends ServiceProvider
                 $headers,
             )));
 
+        // Registration: 6 per minute and 30 per day per IP.
+        RateLimiter::for('customer-register', function (Request $request) {
+            $response = fn (Request $request, array $headers) => response()->json(
+                ['message' => 'Твърде много опити. Опитайте отново по-късно.'],
+                429,
+                $headers,
+            );
+
+            return [
+                Limit::perMinute(6)->by($request->ip())->response($response),
+                Limit::perDay(30)->by($request->ip())->response($response),
+            ];
+        });
+
         // Public forms (newsletter now, contact and inquiries in segment 12): 5 per minute and 30 per day per IP.
         RateLimiter::for('public-forms', function (Request $request) {
             $response = fn (Request $request, array $headers) => response()->json(

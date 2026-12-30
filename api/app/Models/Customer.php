@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\Customer\VerifyEmailNotification;
 use Database\Factories\CustomerFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -36,6 +37,12 @@ class Customer extends Authenticatable implements MustVerifyEmail
     protected function email(): Attribute
     {
         return Attribute::set(fn (string $value) => mb_strtolower(trim($value)));
+    }
+
+    /** Queued, Bulgarian, with a signed link (replaces the framework's English mail). */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailNotification);
     }
 
     /** The first word of the name ("" when the name is empty). */
