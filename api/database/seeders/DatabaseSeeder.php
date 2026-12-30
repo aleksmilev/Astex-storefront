@@ -19,5 +19,9 @@ class DatabaseSeeder extends Seeder
             InfoPagesSeeder::class,
             HomeLayoutSeeder::class,
         ]);
+
+        if (app()->environment('local')) {
+            $this->call(InquirySampleSeeder::class);
+        }
     }
 }
