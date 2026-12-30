@@ -16,5 +16,17 @@
     "secure": false,
     "changeOrigin": false,
     "cookieDomainRewrite": ""
+  },
+  "/sitemap.xml": {
+    "target": "http://api:8000",
+    "secure": false,
+    "changeOrigin": false,
+    "cookieDomainRewrite": ""
+  },
+  "/robots.txt": {
+    "target": "http://api:8000",
+    "secure": false,
+    "changeOrigin": false,
+    "cookieDomainRewrite": ""
   }
 }
