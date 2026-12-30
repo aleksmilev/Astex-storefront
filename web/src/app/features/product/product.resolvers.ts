@@ -3,6 +3,7 @@ import { RedirectCommand, ResolveFn } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { HttpStatusService } from '../../core/ssr/http-status.service';
 import { NOT_FOUND_TITLE, resolveProductOutcome } from './product-outcome';
+import { productPageTitle as titleOf } from './product-seo';
 import { ProductApi } from './product-api.service';
 import { ProductDetail } from './product.model';
 
@@ -40,6 +41,6 @@ export const productTitle: ResolveFn<string> = (route) =>
   inject(ProductApi)
     .getProduct(route.paramMap.get('slug') ?? '')
     .pipe(
-      map((result) => (result.kind === 'found' ? result.product.name : NOT_FOUND_TITLE)),
+      map((result) => (result.kind === 'found' ? titleOf(result.product) : NOT_FOUND_TITLE)),
       catchError(() => of(NOT_FOUND_TITLE)),
     );

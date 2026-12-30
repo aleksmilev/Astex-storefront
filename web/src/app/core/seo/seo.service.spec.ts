@@ -44,4 +44,39 @@ describe('SeoService', () => {
     });
     expect(TestBed.inject(SeoService).origin()).toBe('https://astex.example');
   });
+
+  it('replaces Open Graph tags and removes them on null', () => {
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+    seo.setOpenGraph({ type: 'product', title: 'A' });
+    seo.setOpenGraph({ title: 'B', image: null });
+    expect(document.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1);
+    expect(meta.getTag('property="og:title"')!.content).toBe('B');
+    expect(meta.getTag('property="og:type"')!.content).toBe('product');
+    seo.clearOpenGraph(['type', 'title']);
+    expect(meta.getTag('property="og:title"')).toBeNull();
+    expect(meta.getTag('property="og:type"')).toBeNull();
+  });
+
+  it('keeps one JSON-LD script per key, escapes "<" and removes on null', () => {
+    const seo = TestBed.inject(SeoService);
+    const blocks = () => document.head.querySelectorAll('script[type="application/ld+json"]');
+    seo.setJsonLd('product', { name: 'A </script><b>' });
+    seo.setJsonLd('product', { name: 'B </script>' });
+    seo.setJsonLd('other', { x: 1 });
+    expect(blocks()).toHaveLength(2);
+    const product = document.head.querySelector('script[data-ld="product"]')!;
+    expect(product.textContent).not.toContain('<');
+    expect(JSON.parse(product.textContent!).name).toBe('B </script>');
+    seo.setJsonLd('product', null);
+    seo.setJsonLd('other', null);
+    expect(blocks()).toHaveLength(0);
+  });
+
+  it('removes the canonical link', () => {
+    const seo = TestBed.inject(SeoService);
+    seo.setCanonical('/x');
+    seo.removeCanonical();
+    expect(canonicals()).toHaveLength(0);
+  });
 });

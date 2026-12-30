@@ -33,7 +33,16 @@ const product = {
   brand: { name: 'Lenovo', slug: 'lenovo' },
   category: { name: 'Лаптопи', slug: 'laptopi' },
   price: { selling: { ex_vat: 68900, inc_vat: 82680 }, regular: null, promo: false, badge: null },
-  images: [],
+  images: [
+    {
+      alt: 'a',
+      thumb: '/t.webp',
+      card: '/c.webp',
+      full: '/storage/p/1-full.webp',
+      width: 1,
+      height: 1,
+    },
+  ],
   spec_lines: [],
   option_groups: [],
   spec_table: [],
@@ -194,5 +203,68 @@ describe('ProductPage', () => {
     expect(slot.querySelector('astex-dummy-question')!.textContent).toBe(
       'Lenovo ThinkPad E16|AX-1001|7',
     );
+  });
+
+  describe('SEO', () => {
+    const head = (sel: string) => document.head.querySelectorAll(sel);
+    afterEach(() => {
+      head(
+        'link[rel="canonical"], meta[property^="og:"], script[type="application/ld+json"]',
+      ).forEach((n) => n.remove());
+    });
+
+    it('sets canonical, Open Graph and JSON-LD for a product', async () => {
+      const { ctrl } = setup();
+      await open('/produkt/lenovo-ax-1001', ctrl, { body: product });
+      expect(head('link[rel="canonical"]')).toHaveLength(1);
+      expect(head('link[rel="canonical"]')[0].getAttribute('href')).toBe(
+        `${location.origin}/produkt/lenovo-ax-1001`,
+      );
+      const og = (n: string) =>
+        document.head.querySelector(`meta[property="og:${n}"]`)?.getAttribute('content');
+      expect(og('type')).toBe('product');
+      expect(og('title')).toBe('Lenovo ThinkPad E16');
+      expect(og('image')).toBe(`${location.origin}/storage/p/1-full.webp`);
+      expect(og('url')).toBe(`${location.origin}/produkt/lenovo-ax-1001`);
+      const ld = JSON.parse(document.head.querySelector('script[data-ld="product"]')!.textContent!);
+      expect(ld.map((b: { '@type': string }) => b['@type'])).toEqual(['Product', 'BreadcrumbList']);
+      expect(document.head.querySelector('meta[name="description"]')).not.toBeNull();
+    });
+
+    it('has no canonical, Open Graph or JSON-LD on the not-found page', async () => {
+      const { ctrl } = setup();
+      await open('/produkt/nyama', ctrl, { body: { message: 'x' }, status: 404 });
+      expect(head('link[rel="canonical"]')).toHaveLength(0);
+      expect(head('meta[property^="og:"]')).toHaveLength(0);
+      expect(head('script[type="application/ld+json"]')).toHaveLength(0);
+    });
+
+    it('replaces the tags when navigating between two products (no duplicates)', async () => {
+      const { ctrl } = setup();
+      const harness = await open('/produkt/lenovo-ax-1001', ctrl, { body: product });
+      const nav = harness.navigateByUrl('/produkt/dell-ax-1004');
+      await vi.waitFor(() =>
+        ctrl
+          .expectOne('/api/products/dell-ax-1004')
+          .flush({ ...product, slug: 'dell-ax-1004', name: 'Dell' }),
+      );
+      await nav;
+      harness.detectChanges();
+      expect(head('link[rel="canonical"]')).toHaveLength(1);
+      expect(head('link[rel="canonical"]')[0].getAttribute('href')).toContain(
+        '/produkt/dell-ax-1004',
+      );
+      expect(head('meta[property="og:title"]')).toHaveLength(1);
+      expect(head('script[data-ld="product"]')).toHaveLength(1);
+      expect(head('script[data-ld="product"]')[0].textContent).toContain('dell-ax-1004');
+    });
+
+    it('removes the tags when leaving the product page', async () => {
+      const { ctrl } = setup();
+      const harness = await open('/produkt/lenovo-ax-1001', ctrl, { body: product });
+      await harness.navigateByUrl('/nigde');
+      expect(head('link[rel="canonical"]')).toHaveLength(0);
+      expect(head('script[type="application/ld+json"]')).toHaveLength(0);
+    });
   });
 });

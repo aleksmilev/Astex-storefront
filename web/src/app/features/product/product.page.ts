@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -22,6 +23,12 @@ import { PRODUCT_QUESTION_COMPONENT } from './product-question.token';
 import { RelatedProductsComponent } from './related-products.component';
 import { SpecTableComponent } from './spec-table.component';
 import { ProductSummaryComponent } from './product-summary.component';
+import {
+  absoluteUrl,
+  buildProductJsonLd,
+  productMetaDescription,
+  productPageTitle,
+} from './product-seo';
 import { ProductDetail } from './product.model';
 
 /**
@@ -195,8 +202,37 @@ export class ProductPage {
   );
 
   constructor() {
-    // Unknown products are not indexed; found products are indexable (the default).
-    effect(() => this.seo.setRobots(this.current() ? null : 'noindex'));
+    effect(() => this.applySeo(this.current()));
+    inject(DestroyRef).onDestroy(() => this.clearSeo());
+  }
+
+  /** Meta description, canonical, Open Graph and JSON-LD of the product; a missing one is just `noindex`. */
+  private applySeo(p: ProductDetail | null): void {
+    if (!p) {
+      this.seo.setRobots('noindex');
+      this.clearSeo();
+      return;
+    }
+    const origin = this.seo.origin();
+    const description = productMetaDescription(p);
+    const url = absoluteUrl(origin, `/produkt/${p.slug}`);
+    this.seo.setRobots(null);
+    this.seo.setDescription(description);
+    this.seo.setCanonical(`/produkt/${p.slug}`);
+    this.seo.setOpenGraph({
+      type: 'product',
+      title: productPageTitle(p),
+      description,
+      url,
+      image: p.images[0] ? absoluteUrl(origin, p.images[0].full) : null,
+    });
+    this.seo.setJsonLd('product', buildProductJsonLd(p, origin));
+  }
+
+  private clearSeo(): void {
+    this.seo.removeCanonical();
+    this.seo.clearOpenGraph(['type', 'title', 'description', 'url', 'image']);
+    this.seo.setJsonLd('product', null);
   }
 
   /**
