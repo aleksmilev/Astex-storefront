@@ -131,7 +131,7 @@ import { PROFILE_CONTENT_STYLES } from './profile.styles';
         color: var(--accent);
       }
       .stats strong {
-        font-family: 'Sofia Sans Condensed', sans-serif;
+        font-family: var(--font-condensed);
         font-size: 34px;
         line-height: 1;
       }

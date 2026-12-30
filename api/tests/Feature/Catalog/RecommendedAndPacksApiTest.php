@@ -80,7 +80,7 @@ class RecommendedAndPacksApiTest extends TestCase
         $this->assertSame('Цена според избраната конфигурация', $packs[0]['note']);
         $this->assertSame('Поискай оферта за пакета', $packs[0]['cta_label']);
         $this->assertCount(5, $packs[0]['items']);
-        $this->assertSame(['url', 'alt'], array_keys($packs[0]['image']));
+        $this->assertSame(['url', 'card', 'alt'], array_keys($packs[0]['image']));
         $this->assertStringEndsWith('-full.webp', $packs[0]['image']['url']);
     }
 

@@ -23,7 +23,7 @@ class PackResource extends JsonResource
             'id' => $p->id,
             'title' => $p->title,
             'seats' => $p->seats,
-            'image' => $p->imageUrl('full') ? ['url' => $p->imageUrl('full'), 'alt' => (string) $p->image_alt] : null,
+            'image' => $p->imageUrl('full') ? ['url' => $p->imageUrl('full'), 'card' => $p->imageUrl('card'), 'alt' => (string) $p->image_alt] : null,
             'items' => array_values($p->items ?? []),
             'note' => $p->note,
             'cta_label' => $p->cta_label,

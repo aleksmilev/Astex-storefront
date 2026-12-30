@@ -130,4 +130,22 @@ describe('SeoService', () => {
       expect(seo.consumeTouched()).toBe(false);
     });
   });
+
+  describe('setImagePreload()', () => {
+    const link = () => document.head.querySelector('link[rel="preload"][data-preload="lcp"]');
+    afterEach(() => link()?.remove());
+
+    it('creates one preload link, updates it and removes it', () => {
+      const seo = TestBed.inject(SeoService);
+      seo.setImagePreload('lcp', { href: '/a.webp', srcset: '/a.webp 480w', sizes: '50vw' });
+      seo.setImagePreload('lcp', { href: '/b.webp' });
+      expect(document.head.querySelectorAll('link[data-preload="lcp"]')).toHaveLength(1);
+      expect(link()!.getAttribute('href')).toBe('/b.webp');
+      expect(link()!.getAttribute('as')).toBe('image');
+      expect(link()!.getAttribute('fetchpriority')).toBe('high');
+      expect(link()!.hasAttribute('imagesrcset')).toBe(false);
+      seo.setImagePreload('lcp', null);
+      expect(link()).toBeNull();
+    });
+  });
 });

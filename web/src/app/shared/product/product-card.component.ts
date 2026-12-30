@@ -4,6 +4,7 @@ import { BasketStore } from '../../data/basket.store';
 import { Card } from '../../data/baskets.api';
 import { FavoritesStore } from '../../data/favorites.store';
 import { PriceComponent } from '../ui/price/price.component';
+import { VariantImageDirective } from '../ui/variant-image/variant-image.directive';
 
 /**
  * The product card (demo `card()`), reused by the home page, listings, related products, favorites and the
@@ -13,7 +14,7 @@ import { PriceComponent } from '../ui/price/price.component';
  */
 @Component({
   selector: 'astex-product-card',
-  imports: [RouterLink, PriceComponent],
+  imports: [RouterLink, PriceComponent, VariantImageDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.data-product-id]': 'card().id', '[attr.data-product]': 'card().sku' },
   template: `
@@ -21,11 +22,10 @@ import { PriceComponent } from '../ui/price/price.component';
       <a class="image-link" [routerLink]="path()" [attr.aria-label]="card().name">
         @if (card().image; as image) {
           <img
-            [src]="image.card"
+            [astexVariant]="image"
             [alt]="image.alt"
-            [attr.width]="image.width"
-            [attr.height]="image.height"
-            loading="lazy"
+            [priority]="priority()"
+            sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 280px"
           />
         }
       </a>
@@ -231,6 +231,8 @@ import { PriceComponent } from '../ui/price/price.component';
 })
 export class ProductCardComponent {
   readonly card = input.required<Card>();
+  /** The image is likely the largest paint of the page (first row of a listing): load it first. */
+  readonly priority = input(false);
 
   private readonly router = inject(Router);
   private readonly basket = inject(BasketStore);

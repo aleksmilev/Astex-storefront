@@ -142,7 +142,7 @@ class ContentRepositoryTest extends TestCase
     public function test_image_slot_defaults_and_override(): void
     {
         $default = $this->repo->all()['images']['home.hero'];
-        $this->assertSame('/storage/content/defaults/hero.jpg', $default['url']);
+        $this->assertSame('/storage/content/defaults/hero.webp', $default['url']);
         $this->assertSame('Модерно работно пространство с лаптоп и монитор', $default['alt']);
 
         Bus::fake();
@@ -161,7 +161,7 @@ class ContentRepositoryTest extends TestCase
     {
         Bus::fake();
 
-        $this->repo->saveGroup('home.hero', [], ['home.hero' => ['path' => 'content/defaults/hero.jpg', 'alt' => 'Друг текст']], $this->admin);
+        $this->repo->saveGroup('home.hero', [], ['home.hero' => ['path' => 'content/defaults/hero.webp', 'alt' => 'Друг текст']], $this->admin);
 
         Bus::assertNotDispatched(GenerateContentImageVariants::class);
         $this->assertSame('Друг текст', $this->repo->all()['images']['home.hero']['alt']);
@@ -169,8 +169,8 @@ class ContentRepositoryTest extends TestCase
 
     public function test_image_back_to_default_deletes_the_row(): void
     {
-        $this->repo->saveGroup('home.hero', [], ['home.hero' => ['path' => 'content/defaults/hero.jpg', 'alt' => 'Друг']], $this->admin);
-        $this->repo->saveGroup('home.hero', [], ['home.hero' => ['path' => 'content/defaults/hero.jpg', 'alt' => 'Модерно работно пространство с лаптоп и монитор']], $this->admin);
+        $this->repo->saveGroup('home.hero', [], ['home.hero' => ['path' => 'content/defaults/hero.webp', 'alt' => 'Друг']], $this->admin);
+        $this->repo->saveGroup('home.hero', [], ['home.hero' => ['path' => 'content/defaults/hero.webp', 'alt' => 'Модерно работно пространство с лаптоп и монитор']], $this->admin);
 
         $this->assertNull(ContentEntry::find('home.hero'));
     }
@@ -185,7 +185,7 @@ class ContentRepositoryTest extends TestCase
         }
 
         try {
-            $this->repo->saveGroup('home.hero', [], ['home.hero' => ['path' => 'content/defaults/hero.jpg', 'alt' => str_repeat('а', 251)]], $this->admin);
+            $this->repo->saveGroup('home.hero', [], ['home.hero' => ['path' => 'content/defaults/hero.webp', 'alt' => str_repeat('а', 251)]], $this->admin);
             $this->fail();
         } catch (ValidationException $e) {
             $this->assertSame(['home.hero' => ['„Алтернативен текст“ е твърде дълго.']], $e->errors());

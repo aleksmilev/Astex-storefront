@@ -28,8 +28,10 @@
   --radius-sm: 5px;
   --radius-pop: 7px;
   --container: 1368px;
-  --font-body: 'Sofia Sans', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-condensed: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
+  --font-body:
+    'Sofia Sans', 'Sofia Sans Fallback', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-condensed:
+    'Sofia Sans Condensed', 'Sofia Sans Condensed Fallback', 'Arial Narrow', sans-serif;
 }
 
 *,

@@ -5,9 +5,29 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
+
+/**
+ * `Link: rel=preload` entries for the variable Sofia Sans body font (Cyrillic and Latin subsets). The file names carry a build
+ * hash, so they are read from the build output at start. Preloading starts the download with the HTML instead of
+ * after the CSS (segment 16 rule 11). The condensed face is for headings only; its fallback in fonts.css keeps the
+ * layout stable until it arrives.
+ */
+function fontPreloadHeader(): string | null {
+  try {
+    const links = readdirSync(join(browserDistFolder, 'media'))
+      .filter((file) => /^sofia-sans-(cyrillic|latin)-wght-normal-.+\.woff2$/.test(file))
+      .map((file) => `</media/${file}>; rel=preload; as=font; type="font/woff2"; crossorigin`);
+    return links.length ? links.join(', ') : null;
+  } catch {
+    return null;
+  }
+}
+
+const fontPreload = fontPreloadHeader();
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
@@ -46,6 +66,9 @@ app.use(
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
+  if (fontPreload) {
+    res.setHeader('Link', fontPreload);
+  }
   angularApp
     .handle(req)
     .then((response) =>

@@ -77,17 +77,23 @@ server {
         return 301 /$1$is_args$args;
     }
 
+    # Uploaded images: variant names carry a content hash ({hash}-card.webp), so they never change.
     location ^~ /storage/ {
         alias /var/www/uploads/;
-        expires 30d;
-        add_header Cache-Control "public";
+        add_header Cache-Control "public, max-age=2592000, immutable" always;
+        access_log off;
+    }
+    # The seeded default content images keep fixed names: a day, not a month.
+    location ^~ /storage/content/defaults/ {
+        alias /var/www/uploads/content/defaults/;
+        add_header Cache-Control "public, max-age=86400" always;
         access_log off;
     }
 
-    # Angular hashed bundles (verify the hash pattern against the real build output)
-    location ~* "-[A-Z0-9]{8}\.(?:js|css)$" {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
+    # Angular hashed files: main-GSWIHH2H.js, styles-2RIBFJXN.css, chunk-C4VjNPfM.js (8 characters of
+    # [A-Za-z0-9_-]), and the fonts under /media. Checked against `ng build` output in segment 16.
+    location ~* "-[A-Za-z0-9_-]{8}\.(?:js|css|woff2)$" {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
         access_log off;
         try_files $uri =404;
     }
@@ -97,6 +103,8 @@ server {
     }
 
     location @ssr {
+        # HTML carries prices and content that change: always revalidate (Cloudflare does not cache HTML anyway)
+        add_header Cache-Control "no-cache" always;
         add_header X-Robots-Tag $storefront_robots always;
         proxy_pass $ssr_upstream;
         proxy_http_version 1.1;

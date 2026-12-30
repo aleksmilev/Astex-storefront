@@ -8,4 +8,4 @@ packs and the home / info page promos, and **they are placeholders until real ph
   them with owned or licensed photos.
 - Product and pack images are read by `CatalogSeeder` and `PackSeeder`, which store them with `ImageStorage`
   (content-hashed names) and generate the WebP variants.
-- `web.jpg` and `software.png` are used by the home and info page content seeded in segment 06.
+- `hero.webp`, `server.webp` and `software.webp` are WebP copies of the home images (segment 16, smaller downloads). `web.jpg` and `software.png` are used by the home and info page content seeded in segment 06.

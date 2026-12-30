@@ -13,7 +13,14 @@ import { Pack } from '../../data/pack.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (pack().image; as image) {
-      <img class="pack-photo" [src]="image.url" [alt]="image.alt" loading="lazy" />
+      <img
+        class="pack-photo"
+        [src]="image.card ?? image.url"
+        [attr.srcset]="image.card ? image.card + ' 480w, ' + image.url + ' 1200w' : null"
+        [attr.sizes]="image.card ? '(max-width: 700px) 100vw, 400px' : null"
+        [alt]="image.alt"
+        loading="lazy"
+      />
     }
     <div class="bar">
       <span class="title">{{ pack().title }}</span>

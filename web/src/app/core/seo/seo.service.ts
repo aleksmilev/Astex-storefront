@@ -133,6 +133,41 @@ export class SeoService {
     script.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
   }
 
+  /**
+   * `<link rel="preload" as="image">` for the page's LCP image, one per `key` (`null` removes it). Rendered in SSR,
+   * so the browser starts the download from the HTML head. Give `srcset`/`sizes` for a responsive image.
+   */
+  setImagePreload(
+    key: string,
+    spec: { href: string; srcset?: string | null; sizes?: string | null } | null,
+  ): void {
+    const selector = `link[rel="preload"][data-preload="${key}"]`;
+    let link = this.doc.head.querySelector<HTMLLinkElement>(selector);
+    if (spec === null) {
+      link?.remove();
+      return;
+    }
+    if (!link) {
+      link = this.doc.createElement('link');
+      link.setAttribute('rel', 'preload');
+      link.setAttribute('as', 'image');
+      link.setAttribute('data-preload', key);
+      this.doc.head.appendChild(link);
+    }
+    link.setAttribute('href', spec.href);
+    link.setAttribute('fetchpriority', 'high');
+    for (const [attr, value] of [
+      ['imagesrcset', spec.srcset],
+      ['imagesizes', spec.srcset ? spec.sizes : null],
+    ] as const) {
+      if (value) {
+        link.setAttribute(attr, value);
+      } else {
+        link.removeAttribute(attr);
+      }
+    }
+  }
+
   /** `noindex,follow` and the like; `null` removes the tag (indexable is the default). */
   setRobots(value: string | null): void {
     if (value) {

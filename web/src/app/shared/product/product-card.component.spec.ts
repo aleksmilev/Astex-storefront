@@ -35,7 +35,8 @@ describe('ProductCardComponent', () => {
     const img = el.querySelector('img')!;
     expect(img.getAttribute('src')).toBe('/c.webp');
     expect(img.getAttribute('loading')).toBe('lazy');
-    expect(img.getAttribute('width')).toBe('512');
+    expect(img.getAttribute('width')).toBe('480'); // the card variant of a 512 px original
+    expect(img.getAttribute('srcset')).toContain('480w');
     expect(el.querySelector('.image-link')!.getAttribute('aria-label')).toBe('Монитор 24"');
   });
 

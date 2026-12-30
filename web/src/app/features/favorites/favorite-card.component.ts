@@ -13,6 +13,7 @@ import { Card } from '../../data/baskets.api';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { PriceComponent } from '../../shared/ui/price/price.component';
+import { VariantImageDirective } from '../../shared/ui/variant-image/variant-image.directive';
 
 /**
  * A saved product on the favorites page (demo `.customer-favorite`): image, remove button, brand, name, short
@@ -21,19 +22,13 @@ import { PriceComponent } from '../../shared/ui/price/price.component';
  */
 @Component({
   selector: 'astex-favorite-card',
-  imports: [RouterLink, ButtonComponent, IconComponent, PriceComponent],
+  imports: [RouterLink, ButtonComponent, IconComponent, PriceComponent, VariantImageDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'customer-favorite', '[attr.data-product-id]': 'card().id' },
   template: `
     <a class="customer-favorite-image" [routerLink]="path()" tabindex="-1" aria-hidden="true">
       @if (card().image; as image) {
-        <img
-          [src]="image.card"
-          [alt]="''"
-          [attr.width]="image.width"
-          [attr.height]="image.height"
-          loading="lazy"
-        />
+        <img [astexVariant]="image" [alt]="''" sizes="(max-width: 640px) 40vw, 200px" />
       }
     </a>
     <button

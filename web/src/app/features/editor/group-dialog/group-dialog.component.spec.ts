@@ -21,8 +21,8 @@ beforeAll(() => {
 });
 
 const IMG = {
-  url: '/storage/content/defaults/hero.jpg',
-  path: 'content/defaults/hero.jpg',
+  url: '/storage/content/defaults/hero.webp',
+  path: 'content/defaults/hero.webp',
   alt: 'Стар',
 };
 

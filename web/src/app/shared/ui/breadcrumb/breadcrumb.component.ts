@@ -28,7 +28,7 @@ export interface Crumb {
   styles: `
     nav {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       gap: 8px;
       font-size: 14px;
@@ -38,8 +38,19 @@ export interface Crumb {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
+      flex: none;
+      white-space: nowrap;
     }
+    span {
+      flex: none;
+    }
+    /* One fixed line: the web-font swap can't re-wrap it and shift the page. */
     .current {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       font-weight: 700;
       color: var(--text);
     }

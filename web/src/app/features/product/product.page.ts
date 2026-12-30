@@ -13,7 +13,11 @@ import { SeoService } from '../../core/seo/seo.service';
 import { ContentStore } from '../../data/content.store';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
-import { ProductGalleryComponent } from '../../shared/ui/gallery/product-gallery.component';
+import {
+  PRODUCT_IMAGE_SIZES,
+  ProductGalleryComponent,
+} from '../../shared/ui/gallery/product-gallery.component';
+import { variantSrcset } from '../../shared/ui/variant-image/variant-image.directive';
 import { EMPTY, catchError } from 'rxjs';
 import { ProductApi } from './product-api.service';
 import { defaultChoiceIds } from './product-options.component';
@@ -224,11 +228,23 @@ export class ProductPage {
       image: p.images[0] ? absoluteUrl(origin, p.images[0].full) : null,
     });
     const [product, breadcrumb] = buildProductJsonLd(p, origin, this.company());
+    const hero = p.images[0];
+    this.seo.setImagePreload(
+      'lcp',
+      hero
+        ? {
+            href: hero.full,
+            srcset: variantSrcset(hero),
+            sizes: PRODUCT_IMAGE_SIZES,
+          }
+        : null,
+    );
     this.seo.setJsonLd('product', product);
     this.seo.setJsonLd('breadcrumb', breadcrumb);
   }
 
   private clearJsonLd(): void {
+    this.seo.setImagePreload('lcp', null);
     this.seo.setJsonLd('product', null);
     this.seo.setJsonLd('breadcrumb', null);
   }

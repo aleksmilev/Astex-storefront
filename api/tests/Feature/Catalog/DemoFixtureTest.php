@@ -33,7 +33,7 @@ class DemoFixtureTest extends TestCase
         $this->assertFileExists($dir.'web.jpg');
         $this->assertFileExists($dir.'software.png');
         $this->assertFileExists($dir.'README.md');
-        $this->assertCount(22, array_diff(scandir($dir), ['.', '..', 'README.md']));
+        $this->assertCount(25, array_diff(scandir($dir), ['.', '..', 'README.md']));
     }
 
     public function test_skus_are_unique_ignoring_case(): void

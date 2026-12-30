@@ -8,6 +8,10 @@ import {
   viewChildren,
 } from '@angular/core';
 import { CardImage } from '../../../data/baskets.api';
+import { VariantImageDirective } from '../variant-image/variant-image.directive';
+
+/** How wide the main image is laid out; also the `imagesizes` of its preload link. */
+export const PRODUCT_IMAGE_SIZES = '(max-width: 900px) 100vw, 600px';
 
 /**
  * Product images: one large frame plus a thumbnail row (only with two or more images). The thumbnails are a
@@ -15,17 +19,17 @@ import { CardImage } from '../../../data/baskets.api';
  */
 @Component({
   selector: 'astex-product-gallery',
+  imports: [VariantImageDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="frame">
       @if (current(); as image) {
         <img
-          [src]="image.full"
+          [astexVariant]="image"
+          variant="full"
           [alt]="image.alt || productName()"
-          [attr.width]="image.width"
-          [attr.height]="image.height"
-          loading="eager"
-          fetchpriority="high"
+          [priority]="true"
+          [sizes]="sizes"
         />
       } @else {
         <span class="placeholder">Няма снимка</span>
@@ -125,6 +129,7 @@ import { CardImage } from '../../../data/baskets.api';
   `,
 })
 export class ProductGalleryComponent {
+  protected readonly sizes = PRODUCT_IMAGE_SIZES;
   readonly images = input<CardImage[]>([]);
   readonly productName = input('');
   /** Show the promotion tag (the product has an active promotion). */

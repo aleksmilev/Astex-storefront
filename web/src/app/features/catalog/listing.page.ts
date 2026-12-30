@@ -125,7 +125,7 @@ type PoolKind = 'all' | 'category' | 'promo' | 'search';
                 @if (l.response.data.length) {
                   <div id="catalog-grid" class="catalog-grid">
                     @for (card of l.response.data; track card.id) {
-                      <astex-product-card [card]="card" />
+                      <astex-product-card [card]="card" [priority]="$index < 4" />
                     }
                   </div>
                 } @else {

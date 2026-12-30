@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SeoService } from '../../../core/seo/seo.service';
 import { ContentStore } from '../../../data/content.store';
 import { MenuStore } from '../../../data/menu.store';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
@@ -194,4 +202,14 @@ export class HeroRowComponent {
   protected readonly titleLines = computed(() =>
     this.content.text('home.hero.title')().split('\n'),
   );
+
+  constructor() {
+    // The hero image is the LCP element: start loading it from the HTML head.
+    const seo = inject(SeoService);
+    effect(() => {
+      const url = this.image()?.url;
+      seo.setImagePreload('lcp', url ? { href: url } : null);
+    });
+    inject(DestroyRef).onDestroy(() => seo.setImagePreload('lcp', null));
+  }
 }
