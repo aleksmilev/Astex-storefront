@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Admin;
+use App\Models\Customer;
 
 return [
 
@@ -16,9 +17,8 @@ return [
     */
 
     'defaults' => [
-        // Segment 13 adds the `customer` guard and makes it the default (the storefront API).
-        'guard' => env('AUTH_GUARD', 'admin'),
-        // Segment 13 adds the `customers` broker (password_reset_tokens is kept for it).
+        // The storefront API is the default consumer; the admin panel names its `admin` guard explicitly.
+        'guard' => env('AUTH_GUARD', 'customer'),
         'passwords' => env('AUTH_PASSWORD_BROKER', 'customers'),
     ],
 
@@ -40,10 +40,13 @@ return [
     */
 
     'guards' => [
-        // Segment 13 adds the `customer` guard next to this one.
         'admin' => [
             'driver' => 'session',
             'provider' => 'admins',
+        ],
+        'customer' => [
+            'driver' => 'session',
+            'provider' => 'customers',
         ],
     ],
 
@@ -69,6 +72,10 @@ return [
             'driver' => 'eloquent',
             'model' => Admin::class,
         ],
+        'customers' => [
+            'driver' => 'eloquent',
+            'model' => Customer::class,
+        ],
     ],
 
     /*
@@ -90,8 +97,15 @@ return [
     |
     */
 
-    // Admins have no password reset. Segment 13 adds the `customers` broker (table password_reset_tokens).
-    'passwords' => [],
+    // Admins have no password reset; only customers do (tokens expire after 60 minutes, one request per minute).
+    'passwords' => [
+        'customers' => [
+            'provider' => 'customers',
+            'table' => 'password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------

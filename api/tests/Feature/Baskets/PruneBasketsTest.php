@@ -4,6 +4,7 @@ namespace Tests\Feature\Baskets;
 
 use App\Models\Basket;
 use App\Models\BasketItem;
+use App\Models\Customer;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,7 +18,7 @@ class PruneBasketsTest extends TestCase
         $old = Basket::factory()->idleFor(91)->create();
         $item = BasketItem::factory()->create(['basket_id' => $old->id]);
         $recent = Basket::factory()->idleFor(89)->create();
-        $oldCustomer = Basket::factory()->forCustomer(7)->idleFor(400)->create();
+        $oldCustomer = Basket::factory()->forCustomer(Customer::factory()->create()->id)->idleFor(400)->create();
 
         $this->artisan('baskets:prune')->assertSuccessful();
 

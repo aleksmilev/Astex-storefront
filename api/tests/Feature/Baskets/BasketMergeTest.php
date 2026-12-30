@@ -5,6 +5,7 @@ namespace Tests\Feature\Baskets;
 use App\Enums\BasketKind;
 use App\Models\Basket;
 use App\Models\BasketItem;
+use App\Models\Customer;
 use App\Models\Pack;
 use App\Services\Baskets\BasketMergeService;
 use Illuminate\Support\Facades\Log;
@@ -12,12 +13,18 @@ use Illuminate\Support\Str;
 
 class BasketMergeTest extends BasketTestCase
 {
-    private const CUSTOMER = 42;
+    private int $customerId;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->customerId = Customer::factory()->create()->id;
+    }
 
     private function customerBasket(BasketKind $kind): Basket
     {
         return Basket::query()->firstOrCreate(
-            ['customer_id' => self::CUSTOMER, 'kind' => $kind->value],
+            ['customer_id' => $this->customerId, 'kind' => $kind->value],
             ['last_activity_at' => now()],
         );
     }
@@ -29,7 +36,7 @@ class BasketMergeTest extends BasketTestCase
 
     private function merge()
     {
-        return app(BasketMergeService::class)->merge($this->token, self::CUSTOMER);
+        return app(BasketMergeService::class)->merge($this->token, $this->customerId);
     }
 
     public function test_identical_lines_are_summed(): void
@@ -111,7 +118,7 @@ class BasketMergeTest extends BasketTestCase
 
         $this->merge();
 
-        $this->assertSame(['cart'], Basket::where('customer_id', self::CUSTOMER)->get()->map(fn ($b) => $b->kind->value)->all());
+        $this->assertSame(['cart'], Basket::where('customer_id', $this->customerId)->get()->map(fn ($b) => $b->kind->value)->all());
     }
 
     public function test_merging_a_token_without_baskets_does_nothing(): void

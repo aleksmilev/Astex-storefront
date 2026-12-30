@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * A lead from the storefront: a quote request, website request, product question or contact message.
  * Created by InquiryService; `updated_at` is the optimistic-lock token of the admin form.
- * The `customer()` relation arrives with the `customers` table in segment 13.
  */
 #[Fillable([
     'number', 'kind', 'status', 'name', 'company', 'email', 'phone', 'message',
@@ -48,6 +47,12 @@ class Inquiry extends Model
             'subject' => ContactSubject::class,
             'created_at' => 'immutable_datetime',
         ];
+    }
+
+    /** @return BelongsTo<Customer, $this> The signed-in customer who sent it, if any. */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     /** @return HasMany<InquiryItem, $this> */

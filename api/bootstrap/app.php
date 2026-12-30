@@ -2,7 +2,9 @@
 
 use App\Http\Middleware\BasketOwnerCookie;
 use App\Http\Middleware\EnsureAdminSessionFresh;
+use App\Http\Middleware\EnsureCustomerPasswordUnchanged;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
@@ -30,7 +32,16 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // The guest basket cookie must be readable and encrypted on every API request, stateful or not
         // (curl, tests). Laravel de-duplicates these classes when the stateful group adds them too.
-        $middleware->api(append: [EncryptCookies::class, AddQueuedCookiesToResponse::class, BasketOwnerCookie::class]);
+        // EnsureCustomerPasswordUnchanged drops a stale customer login. It must run before `auth:customer` (so the
+        // priority entry below) and before BasketOwnerCookie (so it is listed ahead of it).
+        $middleware->api(append: [
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            EnsureCustomerPasswordUnchanged::class,
+            BasketOwnerCookie::class,
+        ]);
+
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: EnsureCustomerPasswordUnchanged::class);
 
         // Admin session limits; also guards /api/editor/* (segment 15).
         $middleware->alias(['admin.fresh' => EnsureAdminSessionFresh::class]);

@@ -37,8 +37,8 @@ return [
     |
     */
 
-    // Cookie (SPA) auth only, no personal access tokens. Segment 13 switches this to ['customer'].
-    'guard' => ['web'],
+    // Cookie (SPA) auth only, no personal access tokens. The editor routes (segment 15) use `auth:admin` explicitly.
+    'guard' => ['customer'],
 
     /*
     |--------------------------------------------------------------------------

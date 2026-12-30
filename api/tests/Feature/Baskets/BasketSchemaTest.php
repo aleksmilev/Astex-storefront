@@ -5,6 +5,7 @@ namespace Tests\Feature\Baskets;
 use App\Enums\BasketKind;
 use App\Models\Basket;
 use App\Models\BasketItem;
+use App\Models\Customer;
 use App\Models\Pack;
 use App\Models\Product;
 use Illuminate\Database\QueryException;
@@ -49,10 +50,11 @@ class BasketSchemaTest extends TestCase
 
     public function test_one_basket_per_customer_and_kind(): void
     {
-        Basket::factory()->forCustomer(5)->create();
+        $customerId = Customer::factory()->create()->id;
+        Basket::factory()->forCustomer($customerId)->create();
 
         $this->expectException(QueryException::class);
-        Basket::factory()->forCustomer(5)->create();
+        Basket::factory()->forCustomer($customerId)->create();
     }
 
     public function test_a_basket_needs_an_owner(): void
