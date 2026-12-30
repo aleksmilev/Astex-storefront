@@ -18,6 +18,16 @@ export interface QuoteInquiryBody {
   website: string;
 }
 
+export interface WebsiteInquiryBody {
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  site_type: 'card' | 'site' | 'shop' | 'other';
+  message: string;
+  website: string;
+}
+
 /**
  * Typed calls to `POST /api/inquiries/*` (general plan §7). The quote endpoint converts the visitor's quote list;
  * the others (website, question, contact) are added by the tasks that build their forms. Failures reject with an
@@ -29,5 +39,9 @@ export class InquiryApi {
 
   submitQuote(body: QuoteInquiryBody): Promise<InquiryResult> {
     return firstValueFrom(this.api.post<InquiryResult>('/api/inquiries/quote', body));
+  }
+
+  submitWebsite(body: WebsiteInquiryBody): Promise<InquiryResult> {
+    return firstValueFrom(this.api.post<InquiryResult>('/api/inquiries/website', body));
   }
 }

@@ -11,7 +11,6 @@ import { RenderMode } from '@angular/ssr';
 // The listing pages (/katalog, /katalog/:slug, /promotsii, /tarsene) and /produkt/:slug need the API: see
 // features/catalog and features/product.
 const pages: [string, string][] = [
-  ['/izrabotka-na-saitove', 'Изработка на сайтове'],
   ['/zapitvane', 'Запитване за оферта'],
   ['/kolichka', 'Количка'],
   ['/porachka', 'Поръчка'],
@@ -65,6 +64,23 @@ describe('/paketi route', () => {
     await harness.navigateByUrl('/paketi');
     expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toBe('Готови офис пакети');
     expect(TestBed.inject(Title).getTitle()).toBe('Astex – Готови пакети');
+  });
+});
+
+describe('/izrabotka-na-saitove route', () => {
+  it('shows the h1 «Изработка на сайтове и онлайн магазини» under the title «Astex – Изработка на сайтове»', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: TitleStrategy, useExisting: AstexTitleStrategy },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/izrabotka-na-saitove');
+    expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toBe(
+      'Изработка на сайтове и онлайн магазини',
+    );
+    expect(TestBed.inject(Title).getTitle()).toBe('Astex – Изработка на сайтове');
   });
 });
 

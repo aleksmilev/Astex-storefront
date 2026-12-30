@@ -117,7 +117,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/packs/packs-page.component').then((m) => m.PacksPage),
     resolve: { packs: packsResolver },
   },
-  page('izrabotka-na-saitove', 'Изработка на сайтове'),
+  {
+    path: 'izrabotka-na-saitove',
+    title: 'Изработка на сайтове',
+    loadComponent: () =>
+      import('./features/websites/websites-page.component').then((m) => m.WebsitesPage),
+  },
   {
     path: 'info/:slug',
     title: infoTitle,
