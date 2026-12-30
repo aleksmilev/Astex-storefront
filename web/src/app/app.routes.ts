@@ -125,7 +125,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cart/cart.page').then((m) => m.CartPage),
     data: newsletterData('kolichka'),
   },
-  page('lyubimi', 'Любими продукти'),
+  {
+    path: 'lyubimi',
+    title: 'Любими',
+    loadComponent: () => import('./features/favorites/favorites.page').then((m) => m.FavoritesPage),
+    data: newsletterData('lyubimi'),
+  },
   page('porachka', 'Поръчка'),
   page('porachka/potvardena', 'Поръчка потвърдена'),
   page('vhod', 'Вход'),

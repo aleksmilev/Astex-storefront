@@ -15,7 +15,6 @@ const pages: [string, string][] = [
   ['/izrabotka-na-saitove', 'Изработка на сайтове'],
   ['/zapitvane', 'Запитване за оферта'],
   ['/kolichka', 'Количка'],
-  ['/lyubimi', 'Любими продукти'],
   ['/porachka', 'Поръчка'],
   ['/porachka/potvardena', 'Поръчка потвърдена'],
   ['/vhod', 'Вход'],
@@ -45,6 +44,13 @@ describe('routes', () => {
     expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toBe(heading);
     expect(TestBed.inject(Title).getTitle()).toBe(`Astex – ${heading}`);
     expect(TestBed.inject(Location).path()).toBe(url === '/' ? '' : url);
+  });
+
+  it('/lyubimi shows the h1 «Любими продукти» under the document title «Astex – Любими»', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/lyubimi');
+    expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toBe('Любими продукти');
+    expect(TestBed.inject(Title).getTitle()).toBe('Astex – Любими');
   });
 });
 
