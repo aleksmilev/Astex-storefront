@@ -290,13 +290,13 @@ export function poolPath(pool: Pool): string {
 
 /**
  * The canonical URL (site-relative) of a listing: the pool URL without filters or sort, plus `stranitsa` above
- * page 1. A search keeps its `q`.
+ * page 1. A search has none (it is `noindex`).
  */
-export function canonicalFor(pool: Pool, state: ListingState): string {
-  const query = new URLSearchParams();
+export function canonicalFor(pool: Pool, state: ListingState): string | null {
   if (pool.kind === 'search') {
-    query.set('q', pool.q.trim());
+    return null;
   }
+  const query = new URLSearchParams();
   if (state.page > 1) {
     query.set('stranitsa', String(state.page));
   }

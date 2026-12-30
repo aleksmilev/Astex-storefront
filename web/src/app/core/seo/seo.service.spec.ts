@@ -79,4 +79,55 @@ describe('SeoService', () => {
     seo.removeCanonical();
     expect(canonicals()).toHaveLength(0);
   });
+
+  describe('set()', () => {
+    const og = (n: string) =>
+      document.head.querySelector(`meta[property="og:${n}"]`)?.getAttribute('content') ?? null;
+    afterEach(() => {
+      document.head
+        .querySelectorAll('meta[property^="og:"], meta[name="description"]')
+        .forEach((n) => n.remove());
+    });
+
+    it('writes description, canonical, robots and the Open Graph tags together', () => {
+      const seo = TestBed.inject(SeoService);
+      seo.set({
+        title: 'Лаптопи',
+        description: 'Описание',
+        canonicalPath: '/katalog/laptopi',
+        robots: 'noindex,follow',
+        image: '/storage/x.webp',
+      });
+      expect(document.querySelector('meta[name="description"]')!.getAttribute('content')).toBe(
+        'Описание',
+      );
+      expect(canonicals()[0].getAttribute('href')).toBe(`${location.origin}/katalog/laptopi`);
+      expect(TestBed.inject(Meta).getTag('name="robots"')!.content).toBe('noindex,follow');
+      expect(og('type')).toBe('website');
+      expect(og('title')).toBe('Лаптопи');
+      expect(og('description')).toBe('Описание');
+      expect(og('url')).toBe(`${location.origin}/katalog/laptopi`);
+      expect(og('image')).toBe(`${location.origin}/storage/x.webp`);
+    });
+
+    it('removes whatever the next call leaves out', () => {
+      const seo = TestBed.inject(SeoService);
+      seo.set({ description: 'A', canonicalPath: '/a', robots: 'noindex', image: '/i.webp' });
+      seo.set({});
+      expect(document.querySelector('meta[name="description"]')).toBeNull();
+      expect(canonicals()).toHaveLength(0);
+      expect(TestBed.inject(Meta).getTag('name="robots"')).toBeNull();
+      expect(og('url')).toBeNull();
+      expect(og('description')).toBeNull();
+      expect(og('image')).toBeNull();
+    });
+
+    it('reports a touch once', () => {
+      const seo = TestBed.inject(SeoService);
+      seo.consumeTouched();
+      seo.set({});
+      expect(seo.consumeTouched()).toBe(true);
+      expect(seo.consumeTouched()).toBe(false);
+    });
+  });
 });

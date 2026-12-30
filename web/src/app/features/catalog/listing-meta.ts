@@ -1,3 +1,4 @@
+import { metaText } from '../../core/seo/seo-text';
 import { CategoryHead, CategoryResult, Pool } from './catalog.model';
 
 /** What the page does with a category lookup (segment 09 rule 18). */
@@ -44,27 +45,31 @@ export function listingSubtitle(pool: Pool): string {
   }
 }
 
-const DESCRIPTION_LENGTH = 155;
-
-/** Meta description: category meta, then the start of its description, then a fallback per pool. */
-export function listingDescription(pool: Pool, head: CategoryHead | null): string {
-  if (pool.kind === 'category' && head) {
-    const meta = head.meta_description?.trim();
-    if (meta) {
-      return meta;
-    }
-    const text = head.description?.trim();
-    if (text) {
-      return text.length > DESCRIPTION_LENGTH ? text.slice(0, DESCRIPTION_LENGTH).trimEnd() : text;
-    }
-    return `${head.name} за бизнеса — с фактура, гаранция и цена за количество в Astex.`;
-  }
+/**
+ * Meta description (segment 16 rule 2): the category's `meta_description`, else the start of its description,
+ * else "{name} с фактура, гаранция и цена за количество от Astex."; fixed texts for all products and promotions;
+ * none for a search (it is `noindex`).
+ */
+export function listingDescription(pool: Pool, head: CategoryHead | null): string | null {
   switch (pool.kind) {
+    case 'category': {
+      if (!head) {
+        return null;
+      }
+      const meta = head.meta_description?.trim();
+      if (meta) {
+        return meta;
+      }
+      const text = head.description?.trim();
+      return text
+        ? metaText(text)
+        : `${head.name} с фактура, гаранция и цена за количество от Astex.`;
+    }
     case 'promo':
-      return 'Актуални промоции в Astex — техника и софтуер за бизнеса на намалени цени.';
+      return 'Актуални промоции на ИТ техника и софтуер за бизнеса.';
     case 'search':
-      return `Резултати от търсене за „${pool.q}“ в Astex.`;
-    default:
-      return 'Всички продукти в каталога на Astex: лаптопи, компютри, монитори, мрежово оборудване, софтуер и още — с фактура и цени за количество.';
+      return null;
+    case 'all':
+      return 'Лаптопи, компютри, монитори, мрежово оборудване, софтуер и услуги за фирми с фактура и отстъпки за количество.';
   }
 }

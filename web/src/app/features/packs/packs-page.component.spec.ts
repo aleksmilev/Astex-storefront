@@ -19,19 +19,18 @@ const pack = (id: number, title: string): Pack =>
 
 function setup(packs: Pack[]) {
   const addToQuote = vi.fn().mockResolvedValue(true);
-  const setDescription = vi.fn();
-  const setCanonical = vi.fn();
+  const set = vi.fn();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: 'zapitvane', children: [] }]),
       { provide: ActivatedRoute, useValue: { data: of({ packs }) } },
       { provide: BasketStore, useValue: { addToQuote } },
-      { provide: SeoService, useValue: { setDescription, setCanonical } },
+      { provide: SeoService, useValue: { set } },
     ],
   });
   const f = TestBed.createComponent(PacksPage);
   f.detectChanges();
-  return { el: f.nativeElement as HTMLElement, addToQuote, setDescription, setCanonical };
+  return { el: f.nativeElement as HTMLElement, addToQuote, set };
 }
 
 describe('PacksPage', () => {
@@ -57,8 +56,7 @@ describe('PacksPage', () => {
   });
 
   it('sets the description to the intro and the canonical URL', () => {
-    const { setDescription, setCanonical } = setup([]);
-    expect(setDescription).toHaveBeenCalledWith(PACKS_INTRO);
-    expect(setCanonical).toHaveBeenCalledWith('/paketi');
+    const { set } = setup([]);
+    expect(set).toHaveBeenCalledWith({ description: PACKS_INTRO, canonicalPath: '/paketi' });
   });
 });

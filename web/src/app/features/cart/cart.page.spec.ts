@@ -1,4 +1,3 @@
-import { Meta } from '@angular/platform-browser';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -154,13 +153,5 @@ describe('CartPage', () => {
     f.detectChanges();
     expect(document.activeElement).toBe(el.querySelector('h1'));
     el.remove();
-  });
-
-  it('is noindex while open and clears it afterwards', () => {
-    const { f } = setup([]);
-    const meta = TestBed.inject(Meta);
-    expect(meta.getTag('name="robots"')!.content).toBe('noindex');
-    f.destroy();
-    expect(meta.getTag('name="robots"')).toBeNull();
   });
 });

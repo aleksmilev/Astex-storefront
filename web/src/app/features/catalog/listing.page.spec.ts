@@ -98,7 +98,7 @@ describe('ListingPage', () => {
     expect(el.querySelector('[role=status]')!.textContent).toContain('9 от 9 продукта');
     expect(TestBed.inject(Title).getTitle()).toBe('Astex – Лаптопи');
     expect(TestBed.inject(Meta).getTag('name="description"')!.content).toBe(
-      'Бизнес лаптопи.\nС фактура.',
+      'Бизнес лаптопи. С фактура.',
     );
   });
 
@@ -131,13 +131,11 @@ describe('ListingPage', () => {
     expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
   });
 
-  it('a search page is noindex with q in the canonical', async () => {
+  it('a search page is noindex and has no canonical', async () => {
     const { ctrl } = setup();
     const harness = await RouterTestingHarness.create();
     await visit(harness, ctrl, '/tarsene?q=dell');
-    expect(document.head.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(
-      `${location.origin}/tarsene?q=dell`,
-    );
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
     expect(TestBed.inject(Meta).getTag('name="robots"')!.content).toBe('noindex,follow');
   });
 

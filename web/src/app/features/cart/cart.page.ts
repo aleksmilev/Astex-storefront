@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   Injector,
   afterNextRender,
   computed,
@@ -9,7 +8,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { SeoService } from '../../core/seo/seo.service';
 import { plural } from '../../core/format/plural';
 import { ShopConfigStore } from '../../core/pricing/shop-config.store';
 import { BasketStore } from '../../data/basket.store';
@@ -131,7 +129,6 @@ import { RecommendedProductsComponent } from '../customer/recommended-products.c
 })
 export class CartPage {
   private readonly basket = inject(BasketStore);
-  private readonly seo = inject(SeoService);
 
   private readonly shop = inject(ShopConfigStore);
   private readonly injector = inject(Injector);
@@ -176,10 +173,7 @@ export class CartPage {
       : `${plural(n, 'продукт', 'продукта')} във вашата количка`;
   });
 
-  constructor() {
-    this.seo.setRobots('noindex');
-    inject(DestroyRef).onDestroy(() => this.seo.setRobots(null));
-  }
+  constructor() {}
 
   /** The table is gone once the last line is removed: wait for the empty state to render, then focus the h1. */
   protected focusHeadingAfterRender(): void {

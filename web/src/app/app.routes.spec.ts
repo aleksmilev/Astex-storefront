@@ -134,8 +134,11 @@ describe('server routes', () => {
 
   it('flags the cart, account and checkout pages to hide the newsletter band', () => {
     for (const path of HIDE_NEWSLETTER_PATHS) {
-      expect(newsletterData(path)).toEqual({ hideNewsletter: true });
-      expect(newsletterData(`${path}/x`)).toEqual({ hideNewsletter: true });
+      expect(newsletterData(path)).toEqual({ hideNewsletter: true, robots: 'noindex,nofollow' });
+      expect(newsletterData(`${path}/x`)).toEqual({
+        hideNewsletter: true,
+        robots: 'noindex,nofollow',
+      });
       expect(routes.some((r) => r.path === path)).toBe(true);
     }
     expect(newsletterData('katalog')).toEqual({});

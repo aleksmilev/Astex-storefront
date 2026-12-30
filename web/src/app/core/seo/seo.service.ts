@@ -1,6 +1,21 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, REQUEST, inject } from '@angular/core';
-import { Meta } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
+import { ContentStore } from '../../data/content.store';
+
+/** Everything a page says about itself to crawlers (segment 16 rules 1–4). Omitted or `null` means "nothing". */
+export interface SeoOptions {
+  /** `og:title`; defaults to the document title. */
+  title?: string;
+  description?: string | null;
+  /** Site-relative canonical (`/katalog/laptopi?stranitsa=2`); `null` = no canonical (search, 404). */
+  canonicalPath?: string | null;
+  /** `noindex,follow` and the like; `null` = indexable. */
+  robots?: string | null;
+  /** Absolute or site-relative; defaults to the home hero image. */
+  image?: string | null;
+  type?: 'website' | 'product';
+}
 
 /**
  * Meta tags a page sets after its data has loaded. Every call replaces the previous value, so client-side
@@ -11,9 +26,58 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly doc = inject(DOCUMENT);
   private readonly request = inject(REQUEST, { optional: true });
+  private readonly title = inject(Title);
+  private readonly content = inject(ContentStore);
 
-  setDescription(text: string): void {
-    this.meta.updateTag({ name: 'description', content: text });
+  private touched = false;
+  private explicitTitle = false;
+
+  /**
+   * Sets the whole page state in one call: description, canonical, robots, Open Graph (`og:type|title|description|
+   * url|image`). Anything not given is removed, so nothing of the previous page survives. `og:site_name`,
+   * `og:locale` and `twitter:card` are static in `index.html`.
+   */
+  set(options: SeoOptions): void {
+    this.touched = true;
+    this.explicitTitle = options.title !== undefined;
+    const canonical = options.canonicalPath ?? null;
+    this.setDescription(options.description ?? null);
+    if (canonical) {
+      this.setCanonical(canonical);
+    } else {
+      this.removeCanonical();
+    }
+    this.setRobots(options.robots ?? null);
+    const image = options.image ?? this.content.image('home.hero')()?.url ?? null;
+    this.setOpenGraph({
+      type: options.type ?? 'website',
+      title: options.title ?? this.title.getTitle(),
+      description: options.description ?? null,
+      url: canonical ? this.origin() + canonical : null,
+      image: image ? new URL(image, this.origin() || undefined).href : null,
+    });
+  }
+
+  /** Whether a page called `set()` since the last call here; reading resets it (used by `SeoRouteService`). */
+  consumeTouched(): boolean {
+    const was = this.touched;
+    this.touched = false;
+    return was;
+  }
+
+  /** The route title is applied after the page is created: bring `og:title` in line unless the page chose one. */
+  syncOgTitle(): void {
+    if (!this.explicitTitle) {
+      this.setOpenGraph({ title: this.title.getTitle() });
+    }
+  }
+
+  setDescription(text: string | null): void {
+    if (text) {
+      this.meta.updateTag({ name: 'description', content: text });
+    } else {
+      this.meta.removeTag('name="description"');
+    }
   }
 
   /** `<link rel="canonical">` for a site-relative URL (`/katalog/laptopi?stranitsa=2`). */

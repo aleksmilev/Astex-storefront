@@ -305,8 +305,7 @@ export class WebsitesPage {
 
   constructor() {
     const seo = inject(SeoService);
-    seo.setDescription(WEBSITES_DESCRIPTION);
-    seo.setCanonical('/izrabotka-na-saitove');
+    seo.set({ description: WEBSITES_DESCRIPTION, canonicalPath: '/izrabotka-na-saitove' });
   }
 
   protected choose(event: Event, type: SiteType): void {

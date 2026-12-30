@@ -265,11 +265,9 @@ describe('canonicalFor and robotsFor', () => {
     expect(canonicalFor(cat, { ...emptyListingState(), page: 1 })).toBe('/katalog/laptopi');
   });
 
-  it('canonical of a search keeps q (encoded) and the page', () => {
-    expect(canonicalFor({ kind: 'search', q: 'dell xps' }, filtered)).toBe('/tarsene?q=dell+xps');
-    expect(canonicalFor({ kind: 'search', q: 'dell' }, { ...filtered, page: 3 })).toBe(
-      '/tarsene?q=dell&stranitsa=3',
-    );
+  it('a search has no canonical (it is noindex)', () => {
+    expect(canonicalFor({ kind: 'search', q: 'dell xps' }, filtered)).toBeNull();
+    expect(canonicalFor({ kind: 'search', q: 'dell' }, { ...filtered, page: 3 })).toBeNull();
   });
 
   it('is indexable only without filters and with the default sort', () => {

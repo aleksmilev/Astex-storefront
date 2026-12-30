@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
@@ -20,7 +19,6 @@ import { toApiError } from '../../core/api/api.service';
 import { CheckoutApi, CheckoutBody, DeliveryMethod } from '../../core/api/checkout-api.service';
 import { isBrowser } from '../../core/platform';
 import { ShopConfigStore } from '../../core/pricing/shop-config.store';
-import { SeoService } from '../../core/seo/seo.service';
 import { VatModeService } from '../../core/vat-mode.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { BasketStore } from '../../data/basket.store';
@@ -349,7 +347,6 @@ export class CheckoutPage {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly vat = inject(VatModeService);
-  private readonly seo = inject(SeoService);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly browser = isBrowser();
@@ -417,9 +414,6 @@ export class CheckoutPage {
   });
 
   constructor() {
-    this.seo.setRobots('noindex');
-    inject(DestroyRef).onDestroy(() => this.seo.setRobots(null));
-
     this.restoreDraft();
     this.applyAddressRules(this.form.controls.delivery_method.value);
 

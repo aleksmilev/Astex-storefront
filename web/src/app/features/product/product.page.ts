@@ -203,36 +203,25 @@ export class ProductPage {
 
   constructor() {
     effect(() => this.applySeo(this.current()));
-    inject(DestroyRef).onDestroy(() => this.clearSeo());
+    inject(DestroyRef).onDestroy(() => this.seo.setJsonLd('product', null));
   }
 
-  /** Meta description, canonical, Open Graph and JSON-LD of the product; a missing one is just `noindex`. */
+  /** Meta description, canonical, Open Graph and JSON-LD of the product; a missing one is `noindex,follow`. */
   private applySeo(p: ProductDetail | null): void {
     if (!p) {
-      this.seo.setRobots('noindex');
-      this.clearSeo();
+      this.seo.set({ robots: 'noindex,follow' });
+      this.seo.setJsonLd('product', null);
       return;
     }
     const origin = this.seo.origin();
-    const description = productMetaDescription(p);
-    const url = absoluteUrl(origin, `/produkt/${p.slug}`);
-    this.seo.setRobots(null);
-    this.seo.setDescription(description);
-    this.seo.setCanonical(`/produkt/${p.slug}`);
-    this.seo.setOpenGraph({
+    this.seo.set({
       type: 'product',
       title: productPageTitle(p),
-      description,
-      url,
+      description: productMetaDescription(p),
+      canonicalPath: `/produkt/${p.slug}`,
       image: p.images[0] ? absoluteUrl(origin, p.images[0].full) : null,
     });
     this.seo.setJsonLd('product', buildProductJsonLd(p, origin));
-  }
-
-  private clearSeo(): void {
-    this.seo.removeCanonical();
-    this.seo.clearOpenGraph(['type', 'title', 'description', 'url', 'image']);
-    this.seo.setJsonLd('product', null);
   }
 
   /**

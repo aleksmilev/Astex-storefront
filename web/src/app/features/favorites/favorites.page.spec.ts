@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Meta } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { VatModeService } from '../../core/vat-mode.service';
@@ -144,14 +143,6 @@ describe('FavoritesPage', () => {
     f.detectChanges();
     expect(load).toHaveBeenCalledTimes(1);
     expect(el.querySelector('[role="alert"]')).toBeNull();
-  });
-
-  it('is noindex while open and clears it afterwards', () => {
-    const { f } = setup([]);
-    const meta = TestBed.inject(Meta);
-    expect(meta.getTag('name="robots"')!.content).toBe('noindex');
-    f.destroy();
-    expect(meta.getTag('name="robots"')).toBeNull();
   });
 });
 

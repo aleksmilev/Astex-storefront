@@ -15,7 +15,7 @@ function setup() {
     providers: [
       provideRouter([]),
       { provide: InquiryApi, useValue: { submitWebsite } },
-      { provide: SeoService, useValue: { setDescription: vi.fn(), setCanonical: vi.fn() } },
+      { provide: SeoService, useValue: { set: vi.fn() } },
       {
         provide: ContentStore,
         useValue: {

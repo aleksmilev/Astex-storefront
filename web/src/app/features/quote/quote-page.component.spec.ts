@@ -4,7 +4,6 @@ import { provideRouter } from '@angular/router';
 import { ApiError } from '../../core/api/api.service';
 import { InquiryApi } from '../../core/api/inquiry-api.service';
 import { ShopConfigStore } from '../../core/pricing/shop-config.store';
-import { SeoService } from '../../core/seo/seo.service';
 import { totalsOf } from '../../data/basket.math';
 import { BasketStore, EMPTY_BASKETS } from '../../data/basket.store';
 import { BasketLine } from '../../data/baskets.api';
@@ -31,7 +30,6 @@ function setup(lines: BasketLine[]) {
   const quoteLines = signal(lines);
   const reload = vi.fn().mockResolvedValue(undefined);
   const submitQuote = vi.fn();
-  const setRobots = vi.fn();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -56,13 +54,12 @@ function setup(lines: BasketLine[]) {
       },
       { provide: ShopConfigStore, useValue: { config: signal(SHOP_CONFIG) } },
       { provide: InquiryApi, useValue: { submitQuote } },
-      { provide: SeoService, useValue: { setRobots } },
     ],
   });
   const f = TestBed.createComponent(QuotePage);
   f.detectChanges();
   const el = f.nativeElement as HTMLElement;
-  return { f, el, quoteLines, reload, submitQuote, setRobots };
+  return { f, el, quoteLines, reload, submitQuote };
 }
 
 function type(el: HTMLElement, selector: string, value: string): void {
@@ -89,11 +86,10 @@ const submit = async (
 describe('QuotePage', () => {
   beforeEach(() => sessionStorage.clear());
 
-  it('shows a row per line with the plural heading and is noindex', () => {
-    const { el, setRobots } = setup([onRequest(1), pack(2)]);
+  it('shows a row per line with the plural heading', () => {
+    const { el } = setup([onRequest(1), pack(2)]);
     expect(el.querySelectorAll('astex-basket-item-row').length).toBe(2);
     expect(el.querySelector('astex-quote-list h2')!.textContent).toBe('2 продукта');
-    expect(setRobots).toHaveBeenCalledWith('noindex');
   });
 
   it('shows the empty panel and a required message when the list is empty', () => {

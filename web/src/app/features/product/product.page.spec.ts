@@ -150,7 +150,7 @@ describe('ProductPage', () => {
     }
     expect(el.querySelector('[data-product-id]')).toBeNull();
     expect(TestBed.inject(Title).getTitle()).toBe('Astex – Продуктът не е наличен');
-    expect(TestBed.inject(Meta).getTag('name="robots"')!.content).toBe('noindex');
+    expect(TestBed.inject(Meta).getTag('name="robots"')!.content).toBe('noindex,follow');
   });
 
   it('redirects a renamed product with 301 to the new slug', async () => {
@@ -231,11 +231,10 @@ describe('ProductPage', () => {
       expect(document.head.querySelector('meta[name="description"]')).not.toBeNull();
     });
 
-    it('has no canonical, Open Graph or JSON-LD on the not-found page', async () => {
+    it('has no canonical or JSON-LD on the not-found page', async () => {
       const { ctrl } = setup();
       await open('/produkt/nyama', ctrl, { body: { message: 'x' }, status: 404 });
       expect(head('link[rel="canonical"]')).toHaveLength(0);
-      expect(head('meta[property^="og:"]')).toHaveLength(0);
       expect(head('script[type="application/ld+json"]')).toHaveLength(0);
     });
 
@@ -259,11 +258,10 @@ describe('ProductPage', () => {
       expect(head('script[data-ld="product"]')[0].textContent).toContain('dell-ax-1004');
     });
 
-    it('removes the tags when leaving the product page', async () => {
+    it('removes the JSON-LD when leaving the product page', async () => {
       const { ctrl } = setup();
       const harness = await open('/produkt/lenovo-ax-1001', ctrl, { body: product });
       await harness.navigateByUrl('/nigde');
-      expect(head('link[rel="canonical"]')).toHaveLength(0);
       expect(head('script[type="application/ld+json"]')).toHaveLength(0);
     });
   });

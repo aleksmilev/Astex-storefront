@@ -63,21 +63,27 @@ describe('listingDescription', () => {
   it('prefers the category meta description', () => {
     expect(listingDescription(cat, head({ meta_description: 'Мета' }))).toBe('Мета');
   });
-  it('cuts the category description to 155 characters', () => {
-    const long = 'а'.repeat(300);
-    expect(listingDescription(cat, head({ description: long }))).toHaveLength(155);
+  it('cuts a long category description at a word to at most 160 characters', () => {
+    const long = 'дума '.repeat(60);
+    const out = listingDescription(cat, head({ description: long }))!;
+    expect(out.length).toBeLessThanOrEqual(160);
+    expect(out.endsWith('…')).toBe(true);
   });
-  it('uses a short description whole', () => {
-    expect(listingDescription(cat, head())).toBe('Бизнес лаптопи.');
+  it('uses a short description whole (whitespace collapsed)', () => {
+    expect(listingDescription(cat, head({ description: 'Бизнес лаптопи.\n  С фактура.' }))).toBe(
+      'Бизнес лаптопи. С фактура.',
+    );
   });
   it('falls back per pool', () => {
     expect(listingDescription(cat, head({ description: null }))).toBe(
-      'Лаптопи за бизнеса — с фактура, гаранция и цена за количество в Astex.',
+      'Лаптопи с фактура, гаранция и цена за количество от Astex.',
     );
-    expect(listingDescription({ kind: 'promo' }, null)).toContain('Актуални промоции');
-    expect(listingDescription({ kind: 'search', q: 'dell' }, null)).toBe(
-      'Резултати от търсене за „dell“ в Astex.',
+    expect(listingDescription({ kind: 'promo' }, null)).toBe(
+      'Актуални промоции на ИТ техника и софтуер за бизнеса.',
     );
-    expect(listingDescription({ kind: 'all' }, null)).toContain('Всички продукти в каталога');
+    expect(listingDescription({ kind: 'search', q: 'dell' }, null)).toBeNull();
+    expect(listingDescription({ kind: 'all' }, null)).toBe(
+      'Лаптопи, компютри, монитори, мрежово оборудване, софтуер и услуги за фирми с фактура и отстъпки за количество.',
+    );
   });
 });

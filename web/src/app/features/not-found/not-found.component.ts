@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SeoService } from '../../core/seo/seo.service';
 import { setNotFoundStatus } from '../../core/ssr/not-found';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
@@ -54,5 +55,6 @@ import { ButtonComponent } from '../../shared/ui/button/button.component';
 export class NotFoundComponent {
   constructor() {
     setNotFoundStatus();
+    inject(SeoService).set({ robots: 'noindex,follow' });
   }
 }

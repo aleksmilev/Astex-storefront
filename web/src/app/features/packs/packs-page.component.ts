@@ -52,7 +52,6 @@ export class PacksPage {
 
   constructor() {
     const seo = inject(SeoService);
-    seo.setDescription(PACKS_INTRO);
-    seo.setCanonical('/paketi');
+    seo.set({ description: PACKS_INTRO, canonicalPath: '/paketi' });
   }
 }

@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   Injector,
   afterNextRender,
   computed,
@@ -9,7 +8,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { SeoService } from '../../core/seo/seo.service';
 import { BasketStore } from '../../data/basket.store';
 import { ConfirmationPanelComponent } from '../../shared/ui/confirmation-panel/confirmation-panel.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
@@ -114,7 +112,6 @@ import { QuoteSummaryComponent } from './quote-summary.component';
 })
 export class QuotePage {
   private readonly basket = inject(BasketStore);
-  private readonly seo = inject(SeoService);
   private readonly injector = inject(Injector);
   private readonly retrying = signal(false);
   private readonly confirmation = viewChild(ConfirmationPanelComponent);
@@ -130,10 +127,7 @@ export class QuotePage {
     return this.basket.loadFailed() ? 'error' : 'ready';
   });
 
-  constructor() {
-    this.seo.setRobots('noindex');
-    inject(DestroyRef).onDestroy(() => this.seo.setRobots(null));
-  }
+  constructor() {}
 
   protected onSubmitted(number: string): void {
     this.confirmedNumber.set(number);

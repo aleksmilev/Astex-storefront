@@ -5,6 +5,7 @@ import {
   LOCALE_ID,
   inject,
   provideAppInitializer,
+  provideEnvironmentInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
@@ -15,6 +16,7 @@ import {
   withInMemoryScrolling,
 } from '@angular/router';
 import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
+import { SeoRouteService } from './core/seo/seo-route.service';
 import { AstexTitleStrategy } from './core/title/astex-title-strategy';
 import { routes } from './app.routes';
 import { API_BASE_URL } from './core/api/api-base';
@@ -37,6 +39,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() =>
       Promise.all([inject(ContentStore).load(), inject(MenuStore).load()]).then(() => undefined),
     ),
+    // Baseline SEO tags for every route (canonical, robots, Open Graph).
+    provideEnvironmentInitializer(() => void inject(SeoRouteService)),
     provideRouter(
       routes,
       withComponentInputBinding(),

@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnInit } from '@angular/core';
-import { Meta } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
+import { SeoService } from '../../core/seo/seo.service';
+import { metaText } from '../../core/seo/seo-text';
+import { ContentStore } from '../../data/content.store';
 import { HomeData } from './home.model';
 import { HeroRowComponent } from './sections/hero-row.component';
 import { HowComponent } from './sections/how.component';
@@ -8,12 +10,9 @@ import { PacksSectionComponent } from './sections/packs-section.component';
 import { ProductsSectionComponent } from './sections/products-section.component';
 import { StripComponent } from './sections/strip.component';
 
-export const HOME_DESCRIPTION =
-  'ИТ оборудване, софтуер и услуги за фирми – цени без ДДС, отстъпки за количество и фактура за всяка поръчка.';
-
 /**
  * The home page. `data` comes from the route resolver (`GET /api/home`); the sections render in the
- * admin-defined order and hidden ones are skipped. The title comes from the route ("Astex – Начална страница").
+ * admin-defined order and hidden ones are skipped. The title comes from the route; the meta description is the hero lead (rule 2 of segment 16).
  */
 @Component({
   selector: 'astex-home-page',
@@ -58,12 +57,13 @@ export const HOME_DESCRIPTION =
     }
   `,
 })
-export class HomePage implements OnInit {
+export class HomePage {
   /** Bound from the route's `home` resolver result (null when the API call failed). */
   readonly data = input<HomeData | null>(null, { alias: 'home' });
-  private readonly meta = inject(Meta);
+  private readonly seo = inject(SeoService);
+  private readonly lead = inject(ContentStore).text('home.hero.lead');
 
-  ngOnInit(): void {
-    this.meta.updateTag({ name: 'description', content: HOME_DESCRIPTION });
+  constructor() {
+    effect(() => this.seo.set({ description: metaText(this.lead()) || null, canonicalPath: '/' }));
   }
 }

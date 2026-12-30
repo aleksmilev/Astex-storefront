@@ -7,6 +7,13 @@ gzip_comp_level 5;
 gzip_min_length 1024;
 gzip_types text/css application/javascript application/json image/svg+xml text/plain application/xml;
 
+# Pages that must stay out of the index (segment 16 rule 4). They are client-rendered, so the static HTML cannot
+# carry a per-route robots meta tag: send the same decision as a header (the app also sets the meta tag at runtime).
+map $uri $storefront_robots {
+    default "";
+    ~^/(zapitvane|kolichka|lyubimi|porachka|vhod|registratsia|zabravena-parola|nova-parola|profil|abonament)(/|$) "noindex, nofollow";
+}
+
 # Unknown hostnames (scanners, requests to the bare IP): close without answering
 server {
     listen 80 default_server;
@@ -60,6 +67,12 @@ server {
         fastcgi_pass $php_upstream;
     }
 
+    # /path/ -> /path (301), query kept. /api, /sanctum and /storage are matched before this.
+    location ~ "^/(.+)/$" {
+        absolute_redirect off;
+        return 301 /$1$is_args$args;
+    }
+
     location ^~ /storage/ {
         alias /var/www/uploads/;
         expires 30d;
@@ -80,6 +93,7 @@ server {
     }
 
     location @ssr {
+        add_header X-Robots-Tag $storefront_robots always;
         proxy_pass $ssr_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;

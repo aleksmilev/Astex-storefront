@@ -3,9 +3,13 @@ import {
   Component,
   ViewEncapsulation,
   computed,
+  effect,
+  inject,
   input,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { SeoService } from '../../core/seo/seo.service';
+import { metaText } from '../../core/seo/seo-text';
 import { BreadcrumbComponent } from '../../shared/ui/breadcrumb/breadcrumb.component';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { NotFoundComponent } from '../not-found/not-found.component';
@@ -244,4 +248,19 @@ export class InfoPage {
 
   protected readonly page = computed(() => this.info()?.page ?? null);
   protected readonly nav = computed(() => this.info()?.nav ?? []);
+  private readonly seo = inject(SeoService);
+
+  constructor() {
+    // A missing page renders NotFoundComponent, which sets its own tags.
+    effect(() => {
+      const p = this.page();
+      if (p) {
+        this.seo.set({
+          description: metaText(p.lead) || null,
+          canonicalPath: `/info/${p.slug}`,
+          image: p.photo?.url ?? null,
+        });
+      }
+    });
+  }
 }

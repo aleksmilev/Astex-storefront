@@ -35,9 +35,14 @@ export const HIDE_NEWSLETTER_PATHS: readonly string[] = [
   'profil',
 ];
 
-/** `{ hideNewsletter: true }` for the paths above, otherwise nothing. */
-export const newsletterData = (path: string): { hideNewsletter?: true } =>
-  HIDE_NEWSLETTER_PATHS.includes(path.split('/')[0]) ? { hideNewsletter: true } : {};
+/** Robots value of every personal and auth page (segment 16 rule 4); the SeoRouteService applies it. */
+const PERSONAL_ROBOTS = 'noindex,nofollow';
+
+/** `{ hideNewsletter: true, robots }` for the paths above, otherwise nothing. */
+export const newsletterData = (path: string): { hideNewsletter?: true; robots?: string } =>
+  HIDE_NEWSLETTER_PATHS.includes(path.split('/')[0])
+    ? { hideNewsletter: true, robots: PERSONAL_ROBOTS }
+    : {};
 
 /** A placeholder page: the h1 and the document title are the same Bulgarian text. */
 const page = (path: string, title: string, children?: Routes): Route => ({
@@ -77,7 +82,7 @@ export const routes: Routes = [
     : []),
   {
     path: '',
-    title: 'Начална страница',
+    title: 'ИТ техника и решения за бизнеса',
     loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
     data: { cmsPage: 'home' },
     resolve: { home: homeResolver },
@@ -249,6 +254,7 @@ export const routes: Routes = [
   {
     path: 'abonament',
     title: 'Абонамент',
+    data: { robots: PERSONAL_ROBOTS },
     loadComponent: () =>
       import('./features/newsletter/subscription-result.page').then(
         (m) => m.SubscriptionResultPage,
@@ -257,6 +263,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Страницата не е намерена',
+    data: { robots: 'noindex,follow', canonical: false },
     loadComponent: () =>
       import('./features/not-found/not-found.component').then((m) => m.NotFoundComponent),
   },

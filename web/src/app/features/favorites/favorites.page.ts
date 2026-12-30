@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   Injector,
   afterNextRender,
   computed,
@@ -12,7 +11,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { plural } from '../../core/format/plural';
-import { SeoService } from '../../core/seo/seo.service';
 import { BasketStore } from '../../data/basket.store';
 import { Card } from '../../data/baskets.api';
 import { FavoritesStore } from '../../data/favorites.store';
@@ -121,7 +119,6 @@ import { FavoriteCardComponent } from './favorite-card.component';
 export class FavoritesPage {
   private readonly basket = inject(BasketStore);
   private readonly favorites = inject(FavoritesStore);
-  private readonly seo = inject(SeoService);
   private readonly injector = inject(Injector);
 
   private readonly retrying = signal(false);
@@ -147,10 +144,7 @@ export class FavoritesPage {
       : `${plural(n, 'запазен продукт', 'запазени продукта')}`;
   });
 
-  constructor() {
-    this.seo.setRobots('noindex');
-    inject(DestroyRef).onDestroy(() => this.seo.setRobots(null));
-  }
+  constructor() {}
 
   protected onRemove(card: Card): void {
     const i = this.cards().findIndex((c) => c.id === card.id);

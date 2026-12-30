@@ -304,9 +304,11 @@ export class ListingPage {
       if (this.missing() || !l) {
         return;
       }
-      this.seo.setDescription(listingDescription(l.pool, this.head()));
-      this.seo.setCanonical(canonicalFor(l.pool, l.state));
-      this.seo.setRobots(robotsFor(l.pool, l.state));
+      this.seo.set({
+        description: listingDescription(l.pool, this.head()),
+        canonicalPath: canonicalFor(l.pool, l.state),
+        robots: robotsFor(l.pool, l.state),
+      });
     });
     // After a client-side move to another page, show the top of the results, not the top of the document.
     effect(() => {
