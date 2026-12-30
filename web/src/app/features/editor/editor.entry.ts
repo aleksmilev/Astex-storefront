@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { EditorApi } from './editor-api.service';
 import { EditorStylesComponent } from './editor-styles.component';
 import { GroupDialogService } from './group-dialog/group-dialog.service';
+import { InfoDialogService } from './info-dialog/info-dialog.service';
 import { PencilDecoratorService } from './pencil-decorator.service';
 import { EditorToolbarComponent } from './toolbar/editor-toolbar.component';
 
@@ -36,14 +37,14 @@ export async function mountEditor(
   // The pencils appear once the registry has loaded; the toolbar does not wait for it.
   const decorator = injector.get(PencilDecoratorService);
   const groupDialog = injector.get(GroupDialogService);
+  const infoDialog = injector.get(InfoDialogService);
   let destroyed = false;
   firstValueFrom(injector.get(EditorApi).registry()).then(
     (groups) => {
       if (!destroyed) {
         decorator.start(groups, session, {
           openGroup: (id) => void groupDialog.open(id),
-          // The info page dialog arrives in 15.6.
-          openInfo: () => undefined,
+          openInfo: (slug) => void infoDialog.open(slug),
           navigate: (url) => document.defaultView?.location.assign(url),
         });
       }

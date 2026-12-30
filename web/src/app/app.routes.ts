@@ -147,6 +147,8 @@ export const routes: Routes = [
     title: infoTitle,
     loadComponent: () => import('./features/info/info.page').then((m) => m.InfoPage),
     resolve: { info: infoResolver },
+    // The visual editor reloads the page data after a save (same URL).
+    runGuardsAndResolvers: 'always',
   },
   {
     path: 'zapitvane',

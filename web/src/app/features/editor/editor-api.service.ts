@@ -15,6 +15,23 @@ export interface UploadedImage {
   height: number;
 }
 
+export interface InfoSectionBody {
+  heading: string;
+  html: string;
+}
+
+export interface InfoPageBody {
+  title: string;
+  lead: string;
+  sections: InfoSectionBody[];
+}
+
+/** An info page as stored: `{{phone}}`-style placeholders are kept. */
+export interface RawInfoPage extends InfoPageBody {
+  key: string;
+  slug: string;
+}
+
 /** The admin-only `/api/editor/*` endpoints (segment 15.2). */
 @Injectable({ providedIn: 'root' })
 export class EditorApi {
@@ -40,5 +57,17 @@ export class EditorApi {
     const form = new FormData();
     form.append('image', file);
     return this.api.post<UploadedImage>('/api/editor/images', form);
+  }
+
+  infoPage(slug: string): Observable<RawInfoPage> {
+    return this.api
+      .get<{ data: RawInfoPage }>(`/api/editor/info-pages/${encodeURIComponent(slug)}`)
+      .pipe(map((r) => r.data));
+  }
+
+  saveInfoPage(slug: string, body: InfoPageBody): Observable<RawInfoPage> {
+    return this.api
+      .put<{ data: RawInfoPage }>(`/api/editor/info-pages/${encodeURIComponent(slug)}`, body)
+      .pipe(map((r) => r.data));
   }
 }
