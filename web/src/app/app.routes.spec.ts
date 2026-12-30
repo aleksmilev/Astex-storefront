@@ -11,7 +11,6 @@ import { RenderMode } from '@angular/ssr';
 // The listing pages (/katalog, /katalog/:slug, /promotsii, /tarsene) and /produkt/:slug need the API: see
 // features/catalog and features/product.
 const pages: [string, string][] = [
-  ['/paketi', 'Готови офис пакети'],
   ['/izrabotka-na-saitove', 'Изработка на сайтове'],
   ['/zapitvane', 'Запитване за оферта'],
   ['/kolichka', 'Количка'],
@@ -51,6 +50,21 @@ describe('routes', () => {
     await harness.navigateByUrl('/lyubimi');
     expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toBe('Любими продукти');
     expect(TestBed.inject(Title).getTitle()).toBe('Astex – Любими');
+  });
+});
+
+describe('/paketi route', () => {
+  it('shows the h1 «Готови офис пакети» under the document title «Astex – Готови пакети»', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: TitleStrategy, useExisting: AstexTitleStrategy },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/paketi');
+    expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toBe('Готови офис пакети');
+    expect(TestBed.inject(Title).getTitle()).toBe('Astex – Готови пакети');
   });
 });
 

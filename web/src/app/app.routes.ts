@@ -8,6 +8,7 @@ import {
   searchGuard,
 } from './features/catalog/listing.resolvers';
 import { infoResolver, infoTitle } from './features/info/info.resolver';
+import { packsResolver } from './features/packs/packs.resolver';
 import { productResolver, productTitle } from './features/product/product.resolvers';
 
 const listingPage = () => import('./features/catalog/listing.page').then((m) => m.ListingPage);
@@ -110,7 +111,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/product/product.page').then((m) => m.ProductPage),
     resolve: { product: productResolver },
   },
-  page('paketi', 'Готови офис пакети'),
+  {
+    path: 'paketi',
+    title: 'Готови пакети',
+    loadComponent: () => import('./features/packs/packs-page.component').then((m) => m.PacksPage),
+    resolve: { packs: packsResolver },
+  },
   page('izrabotka-na-saitove', 'Изработка на сайтове'),
   {
     path: 'info/:slug',
