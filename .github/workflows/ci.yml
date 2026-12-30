@@ -115,10 +115,42 @@ jobs:
           P="docker compose -f deploy/compose.yaml -f deploy/compose.local.yaml --env-file deploy/local/.env"
           export TAG=ci
           ./deploy/local/gen-certs.sh
+          ./deploy/local/ensure-env.sh
           $P up -d postgres redis --wait
           $P run --rm php php artisan migrate --force
           $P up -d --wait --wait-timeout 180 --no-build
           ./deploy/local/smoke.sh
+      # End-to-end suite on the same stack (segment 16). The seeder wipes the data, so it runs after the smoke test.
+      - name: Seed the e2e data
+        env:
+          TAG: ci
+        run: docker compose -f deploy/compose.yaml -f deploy/compose.local.yaml --env-file deploy/local/.env exec -T php php artisan db:seed --class=E2eSeeder --force
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: e2e/package-lock.json }
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm ci
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('e2e/package-lock.json') }}
+      - name: Install Chromium (with system packages)
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+      - name: Run the e2e suite
+        working-directory: e2e
+        run: npx playwright test --workers=2 --retries=1 --reporter=line,html
+      - name: Upload the e2e report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
       - name: Logs on failure
         if: failure()
         run: docker compose -f deploy/compose.yaml -f deploy/compose.local.yaml --env-file deploy/local/.env logs --tail=100
