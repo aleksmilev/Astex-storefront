@@ -24,6 +24,21 @@ map $request_uri $astex_gate {
     ~^/up(\?|$) off;
 }
 
+# Pre-launch IP gate for the public site. A file in /etc/nginx/extra (server on the host:
+# /opt/astex/nginx/extra/00-ip-gate.conf) turns it on with
+#   set $astex_blocked "$astex_ip_ok$astex_open"; if ($astex_blocked = "00") { return 403; }
+# Without that file nothing is blocked. Allowed: ADMIN_ALLOWED_IP (the real client IP, see cloudflare-realip.conf);
+# /api/health and /up stay open for the deploy check and the uptime monitors.
+geo $remote_addr $astex_ip_ok {
+    default 0;
+    ${ADMIN_ALLOWED_IP} 1;
+}
+map $request_uri $astex_open {
+    default 0;
+    ~^/api/health(\?|$) 1;
+    ~^/up(\?|$) 1;
+}
+
 # Unknown hostnames (scanners, requests to the bare IP): close without answering
 server {
     listen 80 default_server;
