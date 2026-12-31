@@ -56,10 +56,6 @@ services:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
 
-  mailpit:
-    image: axllent/mailpit
-    ports: ["127.0.0.1:8025:8025"]         # web UI; SMTP on mailpit:1025
-
   adminer:
     image: adminer:latest
     environment:
