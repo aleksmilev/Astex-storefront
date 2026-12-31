@@ -60,6 +60,15 @@ services:
     image: axllent/mailpit
     ports: ["127.0.0.1:8025:8025"]         # web UI; SMTP on mailpit:1025
 
+  adminer:
+    image: adminer:latest
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres     # login: system PostgreSQL, db astex
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:
   web_node_modules:

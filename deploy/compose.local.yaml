@@ -46,3 +46,13 @@ services:
     environment:
       MP_MAX_MESSAGES: "500"
 
+  # DB browser for the local stack on http://127.0.0.1:8082 (server "postgres"). Local only, never add to compose.yaml.
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8082}:8080"
+    depends_on:
+      - postgres
