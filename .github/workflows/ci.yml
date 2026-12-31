@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_call:
+    inputs:
+      e2e:
+        description: "Run the Playwright e2e suite (the deploy workflow turns it off)"
+        type: boolean
+        default: true
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -122,28 +127,34 @@ jobs:
           ./deploy/local/smoke.sh
       # End-to-end suite on the same stack (segment 16). The seeder wipes the data, so it runs after the smoke test.
       - name: Seed the e2e data
+        if: ${{ inputs.e2e != false }}
         env:
           TAG: ci
         run: docker compose -f deploy/compose.yaml -f deploy/compose.local.yaml --env-file deploy/local/.env exec -T php php artisan db:seed --class=E2eSeeder --force
       - uses: actions/setup-node@v4
+        if: ${{ inputs.e2e != false }}
         with: { node-version: 24, cache: npm, cache-dependency-path: e2e/package-lock.json }
       - name: Install e2e dependencies
+        if: ${{ inputs.e2e != false }}
         working-directory: e2e
         run: npm ci
       - name: Cache Playwright browsers
+        if: ${{ inputs.e2e != false }}
         id: playwright-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('e2e/package-lock.json') }}
       - name: Install Chromium (with system packages)
+        if: ${{ inputs.e2e != false }}
         working-directory: e2e
         run: npx playwright install --with-deps chromium
       - name: Run the e2e suite
+        if: ${{ inputs.e2e != false }}
         working-directory: e2e
         run: npx playwright test --workers=2 --retries=1 --reporter=line,html
       - name: Upload the e2e report
-        if: failure()
+        if: ${{ failure() && inputs.e2e != false }}
         uses: actions/upload-artifact@v4
         with:
           name: e2e-report

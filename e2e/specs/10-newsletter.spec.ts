@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { linkIn, uniqueEmail, waitForMail } from "../helpers/mail";
 import { go } from "../helpers/page";
 
-test("subscribe, confirm from the mail, see the confirmed page", async ({
+// SKIPPED: this spec reads mail through Mailpit, which was removed from the stack. Re-enable once mail is set up again.
+test.skip("subscribe, confirm from the mail, see the confirmed page", async ({
   page,
 }) => {
   const email = uniqueEmail("news");

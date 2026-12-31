@@ -18,6 +18,8 @@ jobs:
   ci:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.tag == '' }}
     uses: ./.github/workflows/ci.yml
+    with:
+      e2e: false   # e2e still runs on pull requests and on pushes to main (ci workflow); it does not gate a deploy
 
   push:
     needs: ci
