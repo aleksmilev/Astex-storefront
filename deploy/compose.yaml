@@ -19,6 +19,7 @@ services:
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:-example.bg}
+      ADMIN_ALLOWED_IP: ${ADMIN_ALLOWED_IP:?set ADMIN_ALLOWED_IP in /opt/astex/.env}  # IP (or CIDR) allowed on admin.DOMAIN
     ports:
       - "80:80"
       - "443:443"

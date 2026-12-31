@@ -129,6 +129,18 @@ server {
     root /var/www/api-public;
     set $php_upstream php:9000;
 
+    # Only the office/VPN address may reach the panel ($remote_addr is the real client IP via cloudflare-realip.conf)
+    allow ${ADMIN_ALLOWED_IP};
+    deny all;
+
+    # Health check for the deploy and uptime monitors: nothing but "up", open to everyone
+    location = /up {
+        allow all;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/public/index.php;
+        fastcgi_pass $php_upstream;
+    }
+
     location ^~ /storage/ {
         alias /var/www/uploads/;
         expires 30d;
