@@ -14,6 +14,16 @@ map $uri $storefront_robots {
     ~^/(zapitvane|kolichka|lyubimi|porachka|vhod|registratsia|zabravena-parola|nova-parola|profil|abonament)(/|$) "noindex, nofollow";
 }
 
+# Pre-launch gate. A file in /etc/nginx/extra (server on the host: /opt/astex/nginx/extra/00-basic-auth.conf) turns it on with
+#   auth_basic $astex_gate; auth_basic_user_file /etc/nginx/extra/.htpasswd;
+# Without that file nothing is gated. The health endpoints stay open for the deploy check and the uptime monitors.
+# $request_uri is the original URI: $uri is already /index.php by the time auth runs.
+map $request_uri $astex_gate {
+    default "Astex";
+    ~^/api/health(\?|$) off;
+    ~^/up(\?|$) off;
+}
+
 # Unknown hostnames (scanners, requests to the bare IP): close without answering
 server {
     listen 80 default_server;
