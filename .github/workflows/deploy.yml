@@ -21,7 +21,7 @@ jobs:
 
   push:
     needs: ci
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: { contents: read, packages: write }
     outputs:
       tag: ${{ steps.vars.outputs.tag }}
@@ -65,7 +65,7 @@ jobs:
   deploy:
     needs: push
     if: ${{ always() && (needs.push.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: production        # required reviewers = manual approval
     env:
       TAG: ${{ inputs.tag || needs.push.outputs.tag }}

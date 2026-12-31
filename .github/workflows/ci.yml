@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   api:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:18-bookworm
@@ -51,7 +51,7 @@ jobs:
       - run: php artisan test
 
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run: { working-directory: web }
     steps:
@@ -65,7 +65,7 @@ jobs:
       - run: npx ng build
 
   images:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: hadolint/hadolint-action@v3.1.0
