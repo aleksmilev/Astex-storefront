@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 ARG WEB_PROJECT=astex-web
 
-FROM node:24-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 WORKDIR /app
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
@@ -17,7 +17,7 @@ COPY web/ .
 RUN npx ng build
 
 # ---- prod ----
-FROM node:24-bookworm-slim AS prod
+FROM node:26-bookworm-slim AS prod
 ARG WEB_PROJECT
 WORKDIR /app
 ENV NODE_ENV=production
